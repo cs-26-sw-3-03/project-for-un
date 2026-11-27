@@ -1,4 +1,4 @@
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.Collection;
 import java.util.Map;
@@ -34,14 +34,14 @@ import java.util.Map;
 
 
 public class QueryConfig {
-    private HashSet<Attribute> showSet;
+    private LinkedHashSet<Attribute> showSet;
     private LinkedHashMap<Attribute, Boolean> sortMap;
     private AttributeFilterMap filterMap;
     private int offset;
     private int limit;
     
     public QueryConfig(int offset, int limit) {
-        showSet = new HashSet<Attribute>();
+        showSet = new LinkedHashSet<Attribute>();
         sortMap = new LinkedHashMap<Attribute, Boolean>();
         filterMap = new AttributeFilterMap();
         this.offset = offset;
@@ -56,8 +56,8 @@ public class QueryConfig {
     public void Hide(Attribute attribute) {showSet.remove(attribute);}
     public boolean IsHidden(Attribute attribute) {return showSet.contains(attribute);}
     public int ShownCount() {return showSet.size();}
-    public HashSet<Attribute> GetShowSet() {
-        HashSet<Attribute> out = new HashSet<Attribute>();
+    public LinkedHashSet<Attribute> GetShowSet() {
+        LinkedHashSet<Attribute> out = new LinkedHashSet<Attribute>();
         for(Attribute attribute : showSet)
             out.add(attribute);
         return out;
@@ -71,10 +71,8 @@ public class QueryConfig {
     public int SortCount() {return sortMap.size();}
     public LinkedHashMap<Attribute, Boolean> GetSortMap() {
         LinkedHashMap<Attribute, Boolean> out = new LinkedHashMap<Attribute, Boolean>();
-        for(Attribute attribute : Attribute.values()) {
-            if(sortMap.containsKey(attribute))
-                out.put(attribute, (Boolean) (boolean) sortMap.get(attribute));
-        }
+        for(Map.Entry<Attribute, Boolean> entry : sortMap.entrySet())
+            out.put(entry.getKey(), entry.getValue());
         return out;
     }
     
