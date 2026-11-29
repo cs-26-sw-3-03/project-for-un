@@ -1,4 +1,5 @@
-import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Collection;
 import java.util.Map;
@@ -9,7 +10,7 @@ import java.util.Map;
 //    Hide
 //    IsHidden
 //    ShownCount
-//    GetShowSet - returns Set<Attribute>
+//    GetshowList - returns Set<Attribute>
 //  sorted attributes:
 //    Sort
 //    UnSort
@@ -34,31 +35,34 @@ import java.util.Map;
 
 
 public class QueryConfig {
-    private LinkedHashSet<Attribute> showSet;
+    private ArrayList<Attribute> showList;
     private LinkedHashMap<Attribute, Boolean> sortMap;
     private AttributeFilterMap filterMap;
     private int offset;
     private int limit;
     
     public QueryConfig(int offset, int limit) {
-        showSet = new LinkedHashSet<Attribute>();
+        showList = new ArrayList<Attribute>();
         sortMap = new LinkedHashMap<Attribute, Boolean>();
         filterMap = new AttributeFilterMap();
         this.offset = offset;
         this.limit = limit;
     }
     
-    public void Show(Attribute attribute) {showSet.add(attribute);}
+    public void Show(Attribute attribute) {showList.add(attribute);}
+    public void ShowAt(int i, Attribute attribute) {showList.set(i, attribute);}
     public void ShowCollection(Collection<Attribute> attributes) {
       for(Attribute attribute : attributes)
-        showSet.add(attribute);
+        showList.add(attribute);
     }
-    public void Hide(Attribute attribute) {showSet.remove(attribute);}
-    public boolean IsHidden(Attribute attribute) {return showSet.contains(attribute);}
-    public int ShownCount() {return showSet.size();}
-    public LinkedHashSet<Attribute> GetShowSet() {
-        LinkedHashSet<Attribute> out = new LinkedHashSet<Attribute>();
-        for(Attribute attribute : showSet)
+    public void Hide(Attribute attribute) {showList.remove(attribute);}
+    public void HideAt(int i, Attribute attribute) {showList.set(i, null);}
+    public boolean IsHidden(Attribute attribute) {return showList.contains(attribute);}
+    public Attribute GetShow(int i) {return showList.get(i);}
+    public int ShownCount() {return showList.size();}
+    public List<Attribute> GetShowList() {
+        ArrayList<Attribute> out = new ArrayList<Attribute>();
+        for(Attribute attribute : showList)
             out.add(attribute);
         return out;
     }
@@ -95,7 +99,7 @@ public class QueryConfig {
     //Shallow clone
     public QueryConfig Clone() {
         QueryConfig out = new QueryConfig(GetOffset(), GetLimit());
-        for (Attribute attribute : showSet)
+        for (Attribute attribute : showList)
             out.Show(attribute);
         for (Map.Entry<Attribute, Boolean> mapEntry : sortMap.entrySet())
             out.Sort(mapEntry.getKey(), mapEntry.getValue());
