@@ -18,6 +18,7 @@ public class SelectedProductsPopup extends JPanel {
   final static ImageIcon DECREASE = new ImageIcon("Images/Decrease.png");
   final static Font FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static int PRODUCTS_MARGIN = INCREASE.getIconHeight() + DECREASE.getIconHeight() + 10;
+  final static int PRODUCT_WIDTH = 450; //eyeballing :)
 
   public SelectedProductsPopup() {
     setBackground(new Color(0,0,0,120));
@@ -25,32 +26,33 @@ public class SelectedProductsPopup extends JPanel {
 
     // setOpaque(true);
 
-    
     SpringLayout productsLayout = new SpringLayout();
     JPanel productsPanel = new JPanel(); 
 
     productsPanel.setLayout(productsLayout);
     productsPanel.setBackground(new Color(0,0,0,120));
 
+    CreateProductLabels(productsPanel, productsLayout, HighlightManager.HighlightHashSize());
+
+    JScrollPane scrollPane = new JScrollPane(productsPanel);
+    scrollPane.getViewport().setBackground(new Color(0,0,0,120));
+    scrollPane.setBackground(new Color(0,0,0,0));
+
     JPanel buttonPanel = new JPanel();
     buttonPanel.setBackground(new Color(0,0,0,120));
-
-    CreateProductLabels(productsPanel, productsLayout, HighlightManager.HighlightHashSize());
 
     JButton cancelButton = new JButton("Cancel");
     JButton confirmButton = new JButton("Confirm");
 
     buttonPanel.add(cancelButton);
     buttonPanel.add(confirmButton);
-
-    add(productsPanel, BorderLayout.CENTER);
+    
+    add(scrollPane, BorderLayout.CENTER);
     add(buttonPanel, BorderLayout.SOUTH);
 
   }
 
   private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, Integer amount){
-
-    int number = 0;
 
     if(amount < 1) {
       
@@ -62,27 +64,40 @@ public class SelectedProductsPopup extends JPanel {
     JTextField[] productsArr = new JTextField[amount];
     String[] productIds = HighlightManager.GetHighlightProductsString();
     
-    productsArr[number] = new JTextField(productIds[number], PRODUCT_TEXTFIELD_COLUMNS);
+    int offset = 0;
 
-    productsArr[number].setEditable(false);
-    productsArr[number].setFont(FONT);
+    for(int number = 0; number < amount; number += 5) {
 
-    productsLayout.putConstraint(SpringLayout.WEST, productsArr[number], FIRST_PRODUCT_X_AXIS, SpringLayout.WEST, productsPanel);
-    productsLayout.putConstraint(SpringLayout.NORTH, productsArr[number], FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
-
-    productsPanel.add(productsArr[number]);
-
-    for (number = 1; number < amount; number++) {
-      
       productsArr[number] = new JTextField(productIds[number], PRODUCT_TEXTFIELD_COLUMNS);
-      
+
       productsArr[number].setEditable(false);
       productsArr[number].setFont(FONT);
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsArr[number], FIRST_PRODUCT_X_AXIS, SpringLayout.WEST, productsPanel);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsArr[number], PRODUCTS_MARGIN, SpringLayout.SOUTH, productsArr[number-1]);
-      
+      productsLayout.putConstraint(SpringLayout.WEST, productsArr[number], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsArr[number], FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
+
       productsPanel.add(productsArr[number]);
+         
+      int i;
+      if (amount - number < 5) {
+        i = amount - number;
+      } else {
+        i = 5;
+      }
+
+      for (int row = 1; row < i; row++) {
+      
+        productsArr[number + row] = new JTextField(productIds[number + row], PRODUCT_TEXTFIELD_COLUMNS);
+      
+        productsArr[number + row].setEditable(false);
+        productsArr[number + row].setFont(FONT);
+
+        productsLayout.putConstraint(SpringLayout.WEST, productsArr[number + row], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
+        productsLayout.putConstraint(SpringLayout.NORTH, productsArr[number + row], PRODUCTS_MARGIN, SpringLayout.SOUTH, productsArr[number + row-1]);
+      
+        productsPanel.add(productsArr[number + row]);
+      }
+      offset += PRODUCT_WIDTH; //next column
     }
 
     CreateProductAmounts(productsPanel, productsLayout, productsArr, amount);
@@ -113,12 +128,6 @@ public class SelectedProductsPopup extends JPanel {
       productsLayout.putConstraint(SpringLayout.WEST, productsAmountArr[number], PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
       productsLayout.putConstraint(SpringLayout.NORTH, productsAmountArr[number], 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the textfield for the amount,
                                                                                                                                // paralel with the textfield for the id.
-      /*productsAmountArr[number].addActionListener(new ActionListener(){
-        public void actionPerformed(ActionEvent e) {
-          HighlightManager.HighlightProductChangeAmount(productsArr[n], Integer.parseInt(productsAmountArr[n].getText()));
-        }
-      });*/
-
       productsAmountIncreaseArr[number] = new JLabel(INCREASE); 
 
       productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncreaseArr[number], PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
@@ -142,12 +151,26 @@ public class SelectedProductsPopup extends JPanel {
         }
 
       });
-      
       productsPanel.add(productsAmountArr[number]);
       productsPanel.add(productsAmountIncreaseArr[number]);
       productsPanel.add(productsAmountDecreaseArr[number]);
 
     }
+
+      // does not work, array seems to not like to work when longer than 1 entry.
+      /*
+      Double x = productsAmountArr[HighlightManager.HighlightHashSize() - 1].getBounds(new Rectangle()).getX();
+      Double width = productsAmountArr[HighlightManager.HighlightHashSize() - 1].getBounds(new Rectangle()).getWidth();
+      Double totalWidth = x + width;
+      
+      System.out.println(totalWidth);
+      */
+
+      int width = ((amount/5) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
+      int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
+
+      productsPanel.setPreferredSize(new Dimension(width, height));
+
            
   }
 
