@@ -81,7 +81,7 @@ public class SelectedProductsPopup extends JPanel {
 
       productsPanel.add(productsArr[number]);
          
-      int i;
+      int i; //makes sure that the correct amount of labels are created, and that there are no more than five rows at a time
       if (amount - number < 5) {
         i = amount - number;
       } else {
@@ -102,12 +102,12 @@ public class SelectedProductsPopup extends JPanel {
       }
       offset += PRODUCT_WIDTH; //next column
     }
-    RemoveProductButton(productsPanel, productsLayout, productsArr, amount);
+    CreateProductButtons(productsPanel, productsLayout, productsArr, amount);
     CreateProductAmounts(productsPanel, productsLayout, productsArr, amount);
     
   }
 
-  private void RemoveProductButton(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
+  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
   
     JButton[] removeProductButtonArr = new JButton[amount];
 
@@ -131,6 +131,29 @@ public class SelectedProductsPopup extends JPanel {
       productsPanel.add(removeProductButtonArr[number]);
     }
 
+    JButton[] detailProductButtonArr = new JButton[amount];
+
+    for(int number = 0; number < amount; number++){
+      final int i = number;// used to make number effectively final. needed for line 14 of this function/class/whatever
+      detailProductButtonArr[number] = new JButton("#");
+      detailProductButtonArr[number].setForeground(Color.BLACK);
+      
+      productsLayout.putConstraint(SpringLayout.WEST, detailProductButtonArr[number], 3, SpringLayout.EAST, removeProductButtonArr[number]);
+      productsLayout.putConstraint(SpringLayout.SOUTH, detailProductButtonArr[number], 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
+                                                                                                                                    // paralel with the textfield for the id.
+      detailProductButtonArr[number].addMouseListener(new MouseAdapter() {
+        public void mouseClicked(MouseEvent e) {
+          String stringId = productsArr[i].getText().toString();
+          int intId = IdLinker.idMap.get(stringId);
+
+          PopupManager.Hide(Popups.SelectedProduct);
+
+          PageSwitcher.switchPage(Pages.PRODUCT_DETAILS, intId);
+        }
+      });
+
+      productsPanel.add(detailProductButtonArr[number]);
+    }
   }
 
   private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
