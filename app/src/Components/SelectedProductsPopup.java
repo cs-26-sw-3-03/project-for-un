@@ -19,27 +19,26 @@ public class SelectedProductsPopup extends JPanel {
   final static Font FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static int PRODUCTS_MARGIN = INCREASE.getIconHeight() + DECREASE.getIconHeight() + 10;
   final static int PRODUCT_WIDTH = 450; //eyeballing :)
+  final static Color BAKCGROUND_COLOR = new Color(0,0,0,120);
 
   public SelectedProductsPopup() {
     setBackground(new Color(0,0,0,120));
     setLayout(new BorderLayout());
 
-    // setOpaque(true);
-
     SpringLayout productsLayout = new SpringLayout();
     JPanel productsPanel = new JPanel(); 
 
     productsPanel.setLayout(productsLayout);
-    productsPanel.setBackground(new Color(0,0,0,120));
+    productsPanel.setBackground(BAKCGROUND_COLOR);
 
     CreateProductLabels(productsPanel, productsLayout, HighlightManager.HighlightHashSize());
 
     JScrollPane scrollPane = new JScrollPane(productsPanel);
-    scrollPane.getViewport().setBackground(new Color(0,0,0,120));
-    scrollPane.setBackground(new Color(0,0,0,0));
+    scrollPane.getViewport().setBackground(BAKCGROUND_COLOR);
+    scrollPane.setBackground(new Color(0,0,0,0)); //has to be completely invisible
 
     JPanel buttonPanel = CreateButtons();
-    buttonPanel.setBackground(new Color(0,0,0,120));
+    buttonPanel.setBackground(BAKCGROUND_COLOR);
     
     add(scrollPane, BorderLayout.CENTER);
     add(buttonPanel, BorderLayout.SOUTH);
@@ -48,10 +47,20 @@ public class SelectedProductsPopup extends JPanel {
 
   private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, Integer amount){
 
-    if(amount < 1) {
+    if(amount < 1) { // i.e. no products selected
       
       System.out.println("reeeeee");
 
+      JLabel warningText = new JLabel();
+      warningText.setText("Add products using the 'highlight button' buttons on the left side of the home page");
+      warningText.setFont(new Font("times new roman", Font.BOLD, FONT_SIZE));
+      warningText.setForeground(Color.WHITE);
+
+      productsLayout.putConstraint(SpringLayout.WEST, warningText, FIRST_PRODUCT_X_AXIS, SpringLayout.WEST, productsPanel);
+      productsLayout.putConstraint(SpringLayout.NORTH, warningText, FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
+
+
+      productsPanel.add(warningText);
       return;
     }
 
@@ -93,9 +102,35 @@ public class SelectedProductsPopup extends JPanel {
       }
       offset += PRODUCT_WIDTH; //next column
     }
-
+    RemoveProductButton(productsPanel, productsLayout, productsArr, amount);
     CreateProductAmounts(productsPanel, productsLayout, productsArr, amount);
     
+  }
+
+  private void RemoveProductButton(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
+  
+    JButton[] removeProductButtonArr = new JButton[amount];
+
+    for(int number = 0; number < amount; number++){
+      final int i = number;// used to make number effectively final. needed for line 14 of this function/class/whatever
+      removeProductButtonArr[number] = new JButton("X");
+      removeProductButtonArr[number].setForeground(Color.RED);
+      
+      productsLayout.putConstraint(SpringLayout.WEST, removeProductButtonArr[number], 0, SpringLayout.WEST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.SOUTH, removeProductButtonArr[number], 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
+                                                                                                                                    // paralel with the textfield for the id.
+      removeProductButtonArr[number].addMouseListener(new MouseAdapter() {
+        public void mouseClicked(MouseEvent e) {
+          HighlightManager.HighlightRemoveProduct(HighlightManager.HighlightGetRow(productsArr[i].getText()));
+
+          PopupManager.Hide(Popups.SelectedProduct);
+          PopupManager.Show(Popups.SelectedProduct);
+          }
+      });
+
+      productsPanel.add(removeProductButtonArr[number]);
+    }
+
   }
 
   private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
@@ -159,7 +194,7 @@ public class SelectedProductsPopup extends JPanel {
       
       System.out.println(totalWidth);
       */
-
+      //currently eyeballing the width and height of the scrollable, better solutions welcome :)
       int width = ((amount/5) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
       int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
 

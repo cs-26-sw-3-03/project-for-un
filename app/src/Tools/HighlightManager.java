@@ -5,19 +5,24 @@ public class HighlightManager {
 	static final Integer STARTING_AMOUNT = 0;
 
 	private static HashMap<Integer, Object> highlightsHash = new HashMap<Integer, Object>();
+	private static HashMap<Object, Integer> highlightsHashReverse = new HashMap<Object, Integer>();
 	private static HashMap<Object, Integer> highlightsAmount = new HashMap<Object, Integer>();
 
 	public static void HighlightAddProduct(Integer row, Object id){
 		if (!CheckHighlightProduct(id)) {
 			highlightsHash.remove(row); //failsafe
+			highlightsHashReverse.remove(highlightsHash.get(id));
+
 			highlightsHash.put(row, id);
+			highlightsHashReverse.put(id, row);
 			highlightsAmount.put(id, STARTING_AMOUNT);
 		}
 	}
 
 	public static void HighlightRemoveProduct(Integer row){
-			highlightsAmount.remove(HighlightGetProduct(row));	//since hashmap does nothing if no key with this value is found
-			highlightsHash.remove(row);													//there is no reason to care for failsafes in this case.
+		highlightsHashReverse.remove(HighlightGetProduct(row));
+		highlightsAmount.remove(HighlightGetProduct(row));	//since hashmap does nothing if no key with this value is found
+		highlightsHash.remove(row);													//there is no reason to care for failsafes in this case.
 	}															
 
 	public static Boolean CheckHighlightProduct(Object id){
@@ -57,6 +62,10 @@ public class HighlightManager {
 
 	public static Object HighlightGetProduct(Integer row){
 		return highlightsHash.get(row);
+	}
+
+	public static Integer HighlightGetRow(Object id){
+		return highlightsHashReverse.get(id);
 	}
 
 	public static void HighlightProductsDebug(){
