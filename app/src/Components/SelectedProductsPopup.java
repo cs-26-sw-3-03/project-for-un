@@ -38,14 +38,8 @@ public class SelectedProductsPopup extends JPanel {
     scrollPane.getViewport().setBackground(new Color(0,0,0,120));
     scrollPane.setBackground(new Color(0,0,0,0));
 
-    JPanel buttonPanel = new JPanel();
+    JPanel buttonPanel = CreateButtons();
     buttonPanel.setBackground(new Color(0,0,0,120));
-
-    JButton cancelButton = new JButton("Cancel");
-    JButton confirmButton = new JButton("Confirm");
-
-    buttonPanel.add(cancelButton);
-    buttonPanel.add(confirmButton);
     
     add(scrollPane, BorderLayout.CENTER);
     add(buttonPanel, BorderLayout.SOUTH);
@@ -186,6 +180,49 @@ public class SelectedProductsPopup extends JPanel {
     if (text > 0) text--;
     HighlightManager.HighlightProductChangeAmount(productsArr.getText(), text);
     productsAmountArr.setText(Integer.toString(HighlightManager.HighlightProductAmount(productsArr.getText())));
+  }
+
+  private JPanel CreateButtons(){
+    JPanel buttonPanel = new JPanel();
+
+    JButton returnButton = new JButton("Return");
+    returnButton.addMouseListener(new MouseAdapter() {
+      
+      public void mouseClicked(MouseEvent e) {
+        PopupManager.Hide(Popups.SelectedProduct);
+      }
+
+    });
+
+    JButton costumerButton = new JButton("Add to customer order");
+    costumerButton.addMouseListener(new MouseAdapter() {
+      
+      public void mouseClicked(MouseEvent e) {
+
+        //Add highighlighted products and amounts to new/ongoing customer order
+
+        PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
+      }
+
+    });
+
+    JButton supplierButton = new JButton("Add to supplier order");
+    supplierButton.addMouseListener(new MouseAdapter() {
+      
+      public void mouseClicked(MouseEvent e) {
+
+        //Add highighlighted products and amounts to new/ongoing supplier order      
+
+        PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
+      }
+
+    });
+
+    buttonPanel.add(costumerButton);
+    buttonPanel.add(returnButton);
+    buttonPanel.add(supplierButton);
+
+    return buttonPanel;
   }
 
 }
