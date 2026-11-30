@@ -6,12 +6,11 @@ import java.awt.event.MouseEvent;
 import java.math.BigDecimal;
 
 public class ProductDetailsPage extends JPanel {
-  private static HashMap<String, java.awt.Color> themeColors = CustomTheme.getTheme();
   private static HashMap<Attribute, JComponent> attributeObjects = new HashMap<>();
 
   public ProductDetailsPage(int int_id) {
     setLayout(new BorderLayout());
-    setBackground(themeColors.get("primær_baggrund"));
+    setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     if (int_id == 0) {
       JLabel info = new JLabel("Tryk på '#' på 'Home' eller 'Selected Products' siden for at se dets detaljer", SwingConstants.CENTER);
@@ -39,13 +38,14 @@ public class ProductDetailsPage extends JPanel {
     }
 
     JPanel tempPanel = new JPanel(new GridLayout(10, 4, 6, 6));
+    tempPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
     tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
 
     for (Attribute attribute : Attribute.values()) {
       JPanel subPanel = new JPanel(new GridLayout(1,2, 10, 10));
       JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
-      aName.setBackground(themeColors.get("accent_farve"));
+      aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
       aName.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
@@ -68,9 +68,8 @@ public class ProductDetailsPage extends JPanel {
             field.setText(content == null ? "" : content.toString());
             break;
           }
-          field = (attributeType == Type.INT ? new IntTextField() : new FloatTextField());
-          field.setText(content == null ? "0" : content.toString());
-
+          field = (attributeType == Type.INT ? new IntTextField("0") : new FloatTextField("0"));
+          field.setText(content == null ? "" : content.toString());
           break;
 
         case Type.BOOL:
@@ -95,68 +94,62 @@ public class ProductDetailsPage extends JPanel {
     JLabel confirm = new JLabel("Save Changes");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
-
     // Handle updating db with new details
-    confirm.addMouseListener(new LabelButtonListener(confirm) {
-      @Override
-      public void mouseClicked(MouseEvent e) {
+    confirm.addMouseListener(new ButtonListener(confirm, (e) -> {
+      AttributeValueMap attributeValueMap = new AttributeValueMap();
+      // Spoink
+      for (Attribute attribute : Attribute.values()) {
+        JComponent obj = attributeObjects.get(attribute);
 
-        AttributeValueMap attributeValueMap = new AttributeValueMap();
-        // Spoink
-        for (Attribute attribute : Attribute.values()) {
-          JComponent obj = attributeObjects.get(attribute);
+        Object productValue = product.GetObject(attribute);
 
-          Object productValue = product.GetObject(attribute);
+        String objText;
 
-          String objText;
+        switch(AttributeDescriber.TypeOf(attribute)) {
+          case Type.STRING: 
+            objText = ((JTextComponent)obj).getText();
+            if (objText.equals(""))
+              continue;
 
-          switch(AttributeDescriber.TypeOf(attribute)) {
-            case Type.STRING: 
-              objText = ((JTextComponent)obj).getText();
-              if (objText.equals(""))
-                continue;
+            if (productValue == null|| !productValue.equals(objText))
+              attributeValueMap.Put(attribute, objText);
+            break;
 
-              if (productValue == null|| !productValue.equals(objText))
-                attributeValueMap.Put(attribute, objText);
-              break;
+          case Type.INT:
+            objText = ((JTextComponent)obj).getText();
+            if (objText.equals(""))
+              continue;
 
-            case Type.INT:
-              objText = ((JTextComponent)obj).getText();
-              if (objText.equals(""))
-                continue;
+            Object value = Integer.parseInt(objText);
+            if (productValue == null|| !productValue.equals(value))
+              attributeValueMap.Put(attribute, value);
+            break;
 
-              Object value = Integer.parseInt(objText);
-              if (productValue == null|| !productValue.equals(value))
-                attributeValueMap.Put(attribute, value);
-              break;
+          case Type.DECIMAL:
+            objText = ((JTextComponent)obj).getText();
+            if (objText.equals(""))
+              continue;
 
-            case Type.DECIMAL:
-              objText = ((JTextComponent)obj).getText();
-              objText = objText.replace(",", ".");
-              if (objText.equals(""))
-                continue;
+            value = new BigDecimal(objText);
+            if (productValue == null|| !productValue.equals(value))
+              attributeValueMap.Put(attribute, value);
+            break;
 
-              value = new BigDecimal(objText);
-              if (productValue == null|| !productValue.equals(value))
-                attributeValueMap.Put(attribute, value);
-              break;
-
-            case Type.BOOL:
-              value = ((AbstractButton)obj).isSelected();
-              if (productValue == null|| !productValue.equals(value) || productValue == null)
-                attributeValueMap.Put(attribute, value);
-              break;
-          }
-        }
-        System.out.println("Changed attributes: " + attributeValueMap.Values());
-        try {
-          ProductQuerier.SetAttributes(int_id, attributeValueMap);
-        } catch (java.sql.SQLException sqlE) {
-          System.out.println(sqlE);
-          // Show popup to warn user
+          case Type.BOOL:
+            value = ((AbstractButton)obj).isSelected();
+            if (productValue == null|| !productValue.equals(value) || productValue == null)
+              attributeValueMap.Put(attribute, value);
+            break;
         }
       }
-    });
+      System.out.println("Changed attributes: " + attributeValueMap.Values());
+      try {
+        ProductQuerier.SetAttributes(int_id, attributeValueMap);
+      } catch (java.sql.SQLException sqlE) {
+        System.out.println(sqlE);
+        // Show popup to warn user
+      }
+    }));
     tempPanel.add(confirm);
 
     add(tempPanel);
