@@ -7,6 +7,7 @@ public abstract class Order {
     protected OrderStatus status;
     protected LocalDate date;
 
+
     public Order() {
         this.id = null;
         this.transactions = new ArrayList<>();
@@ -51,12 +52,54 @@ public abstract class Order {
         return date;
     }
 
-    public void SetId(Integer id) {
+    // Sets the order id and changes its status to ONGOING
+    protected void SetOngoing(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("order ID can not be null");
+        }
+
+        if (this.status != OrderStatus.DRAFT || this.id != null) {
+            throw new IllegalStateException("Only draft orders can be set to ongoing");
+        }
+
         this.id = id;
+        this.status = OrderStatus.ONGOING;
     }
 
-    public void SetStatus(OrderStatus status) {
-        this.status = status;
+    // Same here but changes its status to COMPLETED
+    protected void SetDone(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Order ID can not be null");
+        }
+
+        if (this.status != OrderStatus.DRAFT || this.id != null) {
+            throw new IllegalStateException("Only draft orders can be completed");
+        }
+
+        this.id = id;
+        this.status = OrderStatus.COMPLETED;
+    }
+
+    // Changes an existing order to ongoing
+    public void SetOngoing() {
+        if (this.id == null) {
+            throw new IllegalStateException("Can not change a draft order to ongoing");
+        }
+
+        this.status = OrderStatus.ONGOING;
+    }
+
+    // changes an existing order to COMPLETED
+    public void SetDone() {
+        if (this.id == null) {
+            throw new IllegalStateException("can not complete a draft order");
+        }
+
+        this.status = OrderStatus.COMPLETED;
+    }
+
+    public void SetDate(LocalDate date) {
+        this.date = date;
     }
 
     public void AddTransaction(Transaction transaction) {

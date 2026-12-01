@@ -21,6 +21,7 @@ public abstract class OrderQuerier {
 
         // this metheod equals() compares the product Id and price,
         // using compareTo() so that fx the price 50.0 and 50.00 are considered equal 
+        @Override 
         public boolean equals(Object obj) { 
             if (this == obj) return true;
             if (!(obj instanceof TransactionKey)) return false;
@@ -32,6 +33,7 @@ public abstract class OrderQuerier {
 
         // hashcode() uses stripTrailingZeros() to confirm that equal prices have the same hash value, 
         // then this allows HashMap to group them corretly
+        @Override 
         public int hashCode() {
             return 31 * productId + price.stripTrailingZeros().hashCode();
         }
@@ -91,6 +93,8 @@ public abstract class OrderQuerier {
          }
     }
 
+    // Get transaction details and product information for a specific order
+    // Each returned row is then converted into a transaction object
     protected static ArrayList<Transaction> GetTransactions(int orderId, String tableName, String orderNameId) throws SQLException {
         
         Querier querier = Querier.GetInstance();
