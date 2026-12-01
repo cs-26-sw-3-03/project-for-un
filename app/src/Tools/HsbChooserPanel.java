@@ -29,16 +29,16 @@ public class HsbChooserPanel extends AbstractColorChooserPanel {
   @Override
   protected void buildChooser() {
     setLayout(new GridBagLayout());
-    addRow(0, "Hue (H)", hue, hueValue);
-    addRow(1, "Saturation (S)", sat, satValue);
-    addRow(2, "Brightness (B)", bri, briValue);
+    addRow(0, "Farvetone (F)", hue, hueValue);
+    addRow(1, "Mætning (M)", sat, satValue);
+    addRow(2, "Lysstyrke (S)", bri, briValue);
 
     javax.swing.event.ChangeListener l = e -> onSlide();
     hue.addChangeListener(l);
     sat.addChangeListener(l);
     bri.addChangeListener(l);
   }
-
+  //the 4,6,4,6 are inset margins, just to make it look a little nicer, found manually 
   private void addRow(int row, String name, JSlider slider, JLabel value) {
     GridBagConstraints c = new GridBagConstraints();
     c.gridy = row;
@@ -56,7 +56,7 @@ public class HsbChooserPanel extends AbstractColorChooserPanel {
     c.gridx = 2;
     c.weightx = 0;
     c.fill = GridBagConstraints.NONE;
-    value.setPreferredSize(new Dimension(36, value.getPreferredSize().height));
+    value.setPreferredSize(new Dimension(36, value.getPreferredSize().height)); //the 36 is to make the width constant and not be dependant on the font, where it does not matter wioth the height
     add(value, c);
   }
 
@@ -72,10 +72,17 @@ public class HsbChooserPanel extends AbstractColorChooserPanel {
   }
 
   private void updateLabels() {
-    hueValue.setText(hue.getValue() + "\u00B0");
+    hueValue.setText(hue.getValue() + "\u00B0"); //Adds the degree sign
     satValue.setText(sat.getValue() + "%");
     briValue.setText(bri.getValue() + "%");
   }
+
+/*
+* HSV/HSB works as a cylinder, so the;
+* Hue is where on the outer perimeter of the circle you are (360 degrees)
+* Saturation is the distance from the middle of the circle (from 0-100)
+* Brightness being the height of the cylinder (from 0-100)
+*/
 
   @Override
   public void updateChooser() {

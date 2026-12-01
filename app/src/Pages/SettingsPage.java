@@ -91,7 +91,9 @@ public class SettingsPage extends JPanel {
     return result[0];
   }
 
-  /** Black or white, whichever is easier to read on the given background. */
+  /** Black or white, whichever is easier to read on the given background. 
+   * Numbers are from the BT.601 luma coefficients, which is a standard for percived light/brightness
+  */
   private static Color readableTextColor(Color bg) {
     double luminance = (0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue()) / 255.0;
     return luminance > 0.5 ? Color.BLACK : Color.WHITE;
