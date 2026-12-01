@@ -1,2 +1,2 @@
-THEME:brugerdefineret,
+THEME:standard,
 SELECTED_PRODUCTS_TOGGLE_MODE:hold,
