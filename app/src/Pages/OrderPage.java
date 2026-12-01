@@ -36,6 +36,7 @@ public abstract class OrderPage extends JPanel {
 
     private JPanel header;
     private JPanel topPanel;
+    private JPanel rowButtons;
 
 
     protected OrderPage(String[] newOrderColumns, String[] oldOrderColumns) {
@@ -65,30 +66,12 @@ public abstract class OrderPage extends JPanel {
         newOrderModel = new DefaultTableModel(newOrderColumns, rowCount);
         newOrderTable = new JTable(newOrderModel);
 
-        JPanel removeColumn = new JPanel();
-        removeColumn.setLayout(new BoxLayout(removeColumn, BoxLayout.Y_AXIS));
-        for (int i = 0; i < rowCount; i++) {
-            JButton removeButton = new JButton("X");
-            removeButton.setForeground(Color.RED);
-            removeButton.setMargin(new Insets(0, 0, 0, 0));
-            Dimension size = new Dimension(30, newOrderTable.getRowHeight());
-            removeButton.setPreferredSize(size);
-            removeButton.setMaximumSize(size);
-            removeColumn.add(removeButton);
-        }
-
-        JButton addButton = new JButton("+");
-        addButton.setForeground(Color.GREEN);
-        addButton.setFont(addButton.getFont().deriveFont(Font.BOLD, 18f));
-        addButton.setMargin(new Insets(0, 0, 0, 0));
-        Dimension addSize = new Dimension(30, newOrderTable.getRowHeight());
-        addButton.setPreferredSize(addSize);
-        addButton.setMaximumSize(addSize);
-        removeColumn.add(addButton);
+        rowButtons = new JPanel();
+        rowButtons.setLayout(new BoxLayout(rowButtons, BoxLayout.Y_AXIS));
+        removeAddButtons();
 
         JScrollPane lineScroll = new JScrollPane(newOrderTable);
-        lineScroll.setRowHeaderView(removeColumn);
-    
+        lineScroll.setRowHeaderView(rowButtons);
         
         topPanel = new JPanel(new BorderLayout());
         topPanel.add(lineScroll, BorderLayout.CENTER);
@@ -99,7 +82,6 @@ public abstract class OrderPage extends JPanel {
         topButtons.add(sendReturnButton);
         sendReturnButton.setVisible(false);
         sendReturnButton.addActionListener(e -> SendReturn());
-        
 
         top.add(header, BorderLayout.NORTH);
         top.add(topPanel, BorderLayout.CENTER);
@@ -141,6 +123,40 @@ public abstract class OrderPage extends JPanel {
         add(returnButton, BorderLayout.SOUTH);
     }
 
+    private void addRemoveButtons() {
+        rowButtons.removeAll();
+        DefaultTableModel model = (DefaultTableModel) newOrderTable.getModel();
+        Dimension size = new Dimension(30, newOrderTable.getRowHeight());
+
+        for (int i = 0; i < model.getRowCount(); i++) {
+            int row = i;
+            JButton removeButton = new JButton("X");
+            removeButton.setForeground(Color.RED);
+            removeButton.setMargin(new Insets(0, 0, 0, 0));
+            removeButton.setPreferredSize(size);
+            removeButton.setMaximumSize(size);
+            removeButton.addActionListener(e -> {
+                if (newOrderTable.isEditing()) newOrderTable.getCellEditor().stopCellEditing();
+                model.removeRow(row);
+                addRemoveButtons();
+            });
+            rowButtons.add(removeButton);
+        }
+
+        JButton addButton = new JButton("+");
+        addButton.setForeground(Color.GREEN);
+        addButton.setFont(addButton.getFont().deriveFont(Font.BOLD));
+        addButton.setMargin(new Insets(0, 0, 0, 0));
+        addButton.setPreferredSize(size);
+        addButton.setMaximumSize(size);
+        addButton.addActionListener(e -> {
+            model.addRow(new Object[model.getColumnCount()]);
+            addRemoveButtons();
+        });
+        rowButtons.add(addButton);
+        rowButtons.revalidate();
+        rowButtons.repaint();
+}
 
     private void openDraft() {
         int row = oldOrderTable.getSelectedRow();
