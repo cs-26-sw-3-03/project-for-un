@@ -120,6 +120,9 @@ public class SelectedProductsPopup extends JPanel {
           HighlightManager.RemoveProduct(HighlightManager.GetRow(productsArr[i].getText()));
 
           PopupManager.Hide(Popups.SelectedProduct);
+
+          PageSwitcher.switchPage(Main.currentPage);
+
           PopupManager.Show(Popups.SelectedProduct);
           }
       });
