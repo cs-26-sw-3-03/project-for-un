@@ -190,7 +190,7 @@ public class HomePage extends JPanel {
       final int row = i; 
     
       JLabel highlightButton = new JLabel("", SwingConstants.CENTER);
-      highlightButton.setText(HighlightManager.HighlightGetProduct(row) != null ? "[X]" : "[  ]");
+      highlightButton.setText(HighlightManager.GetProduct(row) != null ? "[X]" : "[  ]");
       
 
       highlightButton.setPreferredSize(TABLE_BUTTONS_SIZE);
@@ -201,16 +201,16 @@ public class HomePage extends JPanel {
 
       highlightButton.addMouseListener(new ButtonListener(highlightButton, (e) -> {
         // Add to HighlightManager
-        if (HighlightManager.HighlightGetProduct(row) != null)
-          HighlightManager.HighlightRemoveProduct(row);
+        if (HighlightManager.GetProduct(row) != null)
+          HighlightManager.RemoveProduct(row);
         else
-          HighlightManager.HighlightAddProduct(row, table.getValueAt(row,ID_COLUMN));
+          HighlightManager.AddProduct(row, table.getValueAt(row,ID_COLUMN));
 
         // Set Text
-        highlightButton.setText(HighlightManager.HighlightGetProduct(row) != null ? "[X]" : "[  ]");
+        highlightButton.setText(HighlightManager.GetProduct(row) != null ? "[X]" : "[  ]");
 
         // Debug?!?! ₍^ ⸝⸝> ·̫ <⸝⸝ ^₎  👅👅
-        HighlightManager.HighlightProductsDebug();
+        //HighlightManager.ProductsDebug();
       }));
     }
   }

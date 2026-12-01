@@ -4,37 +4,93 @@ public class HighlightManager {
 
 	static final Integer STARTING_AMOUNT = 0;
 
-	private static HashMap<Integer, Object> highlightsHash = new HashMap<Integer, Object>();
-	private static HashMap<Object, Integer> highlightsHashReverse = new HashMap<Object, Integer>();
-	private static HashMap<Object, Integer> highlightsAmount = new HashMap<Object, Integer>();
+	private static HashMap<Integer, Object> hash = new HashMap<Integer, Object>();
+	private static HashMap<Object, Integer> hashReverse = new HashMap<Object, Integer>();
+	private static HashMap<Object, Integer> hashAmount = new HashMap<Object, Integer>();
 
-	public static void HighlightAddProduct(Integer row, Object id){
-		if (!CheckHighlightProduct(id)) {
-			highlightsHash.remove(row); //failsafe
-			highlightsHashReverse.remove(highlightsHash.get(id));
+	public static void AddProduct(Integer row, Object id){
+			if(ProductBool(id)){
+				hash.remove(hashReverse.get(id));
+			}
+			if(RowBool(row)){
+				hashReverse.remove(hash.get(row));
+			}
+			
+			hashAmount.remove(id);
+			hashReverse.remove(hash.get(id));
+			hash.remove(row); //failsafe
 
-			highlightsHash.put(row, id);
-			highlightsHashReverse.put(id, row);
-			highlightsAmount.put(id, STARTING_AMOUNT);
-		}
+			hash.put(row, id);
+			hashReverse.put(id, row);
+			hashAmount.put(id, STARTING_AMOUNT);
 	}
 
-	public static void HighlightRemoveProduct(Integer row){
-		highlightsHashReverse.remove(HighlightGetProduct(row));
-		highlightsAmount.remove(HighlightGetProduct(row));	//since hashmap does nothing if no key with this value is found
-		highlightsHash.remove(row);													//there is no reason to care for failsafes in this case.
-	}															
+	public static void AddProduct(Integer row, Object id, Integer amount){
+			if(ProductBool(id)){
+				hash.remove(hashReverse.get(id));
+			}
+			if(RowBool(row)){
+				hashReverse.remove(hash.get(row));
+			}
 
-	public static Boolean CheckHighlightProduct(Object id){
-    return highlightsHash.containsValue(id);
+			hashAmount.remove(id);
+			hashReverse.remove(hash.get(id));
+			hash.remove(row); //failsafe
+
+			hash.put(row, id);
+			hashReverse.put(id, row);
+			hashAmount.put(id, amount);
 	}
 
-	public static Object[] GetHighlightProductsObject(){
-		Object[] arr = new Object[highlightsHash.size()];
+	public static void RemoveProduct(Integer row){
+		hashReverse.remove(GetProduct(row));
+		hashAmount.remove(GetProduct(row));				//since hashmap does nothing if no key with this value is found
+		hash.remove(row);													//there is no reason to care for failsafes in this case.
+	}
+
+	public static Boolean ProductBool(Object id){
+    return hash.containsValue(id);
+	}
+
+	public static Boolean RowBool(Integer row){
+    return hashReverse.containsValue(row);
+	}
+
+	public static Boolean Exists(Integer row, Object id){
+		if(hash.get(row) == id && hashReverse.get(id) == row) return true;
+		return false;
+	}
+
+	public static Object GetProduct(Integer row){
+		return hash.get(row);
+	}
+
+	public static Integer GetRow(Object id){
+		return hashReverse.get(id);
+	}
+
+	public static Integer GetAmountRow(Integer row){
+		return hashAmount.get(hash.get(row));
+	}
+
+	public static Integer GetAmountProduct(Object id){
+		return hashAmount.get(id);
+	}
+	
+	public static void SetAmount(Object id, Integer amount){
+		hashAmount.put(id, amount);
+	}
+
+	public static Integer HashSize(){
+		return hash.size();
+	}
+
+	public static Object[] GetProductsObject(){
+		Object[] arr = new Object[hash.size()];
 
 		int num = 0;
 
-		for (Object i : highlightsHash.values()){
+		for (Object i : hash.values()){
 			arr[num] = i;
 			num++;
 		}
@@ -42,12 +98,12 @@ public class HighlightManager {
 		return arr;
 	}
 
-	public static String[] GetHighlightProductsString(){
-		String[] arr = new String[highlightsHash.size()];
+	public static String[] GetProductsString(){
+		String[] arr = new String[hash.size()];
 
 		int num = 0;
 
-		for (Object i : highlightsHash.values()){
+		for (Object i : hash.values()){
 			arr[num] = i.toString();
 			num++;
 		}
@@ -60,32 +116,11 @@ public class HighlightManager {
 		return arr;
 	}
 
-	public static Object HighlightGetProduct(Integer row){
-		return highlightsHash.get(row);
-	}
-
-	public static Integer HighlightGetRow(Object id){
-		return highlightsHashReverse.get(id);
-	}
-
-	public static void HighlightProductsDebug(){
+	public static void ProductsDebug(){
 		System.out.println(" ");
-		for (Object i : highlightsHash.values()){
+		for (Object i : hash.values()){
 			System.out.println(i);
 		}
 		System.out.println("/");
 	}
-
-	public static Integer HighlightHashSize(){
-		return highlightsHash.size();
-	}
-
-	public static Integer HighlightProductAmount(Object id){
-		return highlightsAmount.get(id);
-	}
-
-	public static void HighlightProductChangeAmount(Object id, Integer i){
-		highlightsAmount.put(id, i);
-	}
-
 }
