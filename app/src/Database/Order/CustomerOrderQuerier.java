@@ -10,16 +10,28 @@ import java.util.ArrayList;
 public class CustomerOrderQuerier extends OrderQuerier {
 
 
-    // Creates a customer order in the database, gets the generated order ID and inserts its transactions
-    public static CustomerOrder MakeCustomerOrder(CustomerOrder order) throws SQLException {
+    // Creates a customer order in the database with the specffied status
+    public static CustomerOrder MakeCustomerOrder(CustomerOrder order, OrderStatus status) throws SQLException {
 
+        if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
+            throw new IllegalStateException("Only draft orders can be created");
+        }
+
+        if (order.GetDate() == null) {
+            throw new IllegalArgumentException("Order date can not be null");
+        }
+
+        if (status != OrderStatus.ONGOING && status != OrderStatus.COMPLETED) {
+            throw new IllegalArgumentException("Invalid order status");
+        }
         Querier querier = Querier.GetInstance();
 
-        String sql = "INSERT INTO CustomerOrder (date) VALUES (?)";
+        String sql = "INSERT INTO CustomerOrder (date, finished) VALUES (?, ?)";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
 
             stmt.setString(1, order.GetDate().toString());
+            stmt.setBoolean(2, status == OrderStatus.COMPLETED);
 
             querier.Execute(stmt);
 
@@ -35,7 +47,11 @@ public class CustomerOrderQuerier extends OrderQuerier {
                 // Inserts the transactions using the generated order id
                 InsertTransactions(generatedId, order, "CustomerTransaction", "customer_order_id");
 
-                order.SetId(generatedId);
+                if (status == OrderStatus.ONGOING) {
+                    order.SetOngoing(generatedId);
+                } else {
+                    order.SetDone(generatedId);
+                }
             }
         }
         
@@ -52,7 +68,7 @@ public class CustomerOrderQuerier extends OrderQuerier {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT date FROM CustomerOrder WHERE customer_order_id = ?";
+        String sql = "SELECT date, finished FROM CustomerOrder WHERE customer_order_id = ?";
 
         CustomerOrder order;
 
@@ -70,7 +86,9 @@ public class CustomerOrderQuerier extends OrderQuerier {
                 String dateValue = res.getString("date");
                 LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
 
-                order = new CustomerOrder(orderId, date);
+                boolean finished = res.getBoolean("finished");
+
+                order = new CustomerOrder(orderId, date, finished);
             }
         } 
 

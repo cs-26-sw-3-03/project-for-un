@@ -9,6 +9,13 @@ public class SupplierOrderQuerier extends OrderQuerier {
     // Creates a supplier order in the database, gets the generated order ID and inserts the order's transactions
     public static SupplierOrder MakeSupplierOrder(SupplierOrder order) throws SQLException {
 
+        if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
+            throw new IllegalStateException("only draft orders can be create");
+        }
+
+        if(order.GetDate() == null) {
+            throw new IllegalArgumentException("order date can not be null");
+        }
         Querier querier = Querier.GetInstance();
 
         String sql = "INSERT INTO SupplierOrder (date, finished) VALUES (?, ?)";
@@ -32,8 +39,7 @@ public class SupplierOrderQuerier extends OrderQuerier {
                 // Inserts the transactions using the generated order Id
                 InsertTransactions(generatedId, order, "SupplierTransaction", "supplier_order_id");
 
-                order.SetId(generatedId);
-                order.SetStatus(OrderStatus.ONGOING);
+                order.SetOngoing(generatedId);
             }
         }      
 
