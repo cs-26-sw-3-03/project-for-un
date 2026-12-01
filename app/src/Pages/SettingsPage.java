@@ -50,7 +50,7 @@ public class SettingsPage extends JPanel {
 
   /** One swatch button per colour in the custom theme. Click -> HSB colour chooser. */
   private JPanel buildCustomThemeEditor() {
-    JPanel panel = new JPanel(new GridLayout(0, 3, 6, 6));
+    JPanel panel = new JPanel(new GridLayout(0, 3, 6, 6)); // Rows (0=as many as needed), Columns (3 buttons per row), horisontalGaps (pixel gap) & Vertical Gaps (pixel gap)
     panel.setOpaque(false);
 
     // Copy so we can safely modify the map from the button handlers
