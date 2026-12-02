@@ -29,20 +29,20 @@ public class HsbChooserPanel extends AbstractColorChooserPanel {
   @Override
   protected void buildChooser() {
     setLayout(new GridBagLayout());
-    addRow(0, "Farvetone (F)", hue, hueValue);
-    addRow(1, "Mætning (M)", sat, satValue);
-    addRow(2, "Lysstyrke (S)", bri, briValue);
+    addRow(0, "Farvetone", hue, hueValue);
+    addRow(1, "Mætning", sat, satValue);
+    addRow(2, "Lysstyrke", bri, briValue);
 
     javax.swing.event.ChangeListener l = e -> onSlide();
     hue.addChangeListener(l);
     sat.addChangeListener(l);
     bri.addChangeListener(l);
   }
-  //the 4,6,4,6 are inset margins, just to make it look a little nicer, found manually 
+
   private void addRow(int row, String name, JSlider slider, JLabel value) {
     GridBagConstraints c = new GridBagConstraints();
     c.gridy = row;
-    c.insets = new Insets(4, 6, 4, 6);
+    c.insets = new Insets(4, 6, 4, 6); //the 4,6,4,6 are inset margins, just to make it look a little nicer, found manually 
 
     c.gridx = 0;
     c.anchor = GridBagConstraints.WEST;
@@ -72,9 +72,9 @@ public class HsbChooserPanel extends AbstractColorChooserPanel {
   }
 
   private void updateLabels() {
-    hueValue.setText(hue.getValue() + "\u00B0"); //Adds the degree sign
-    satValue.setText(sat.getValue() + "%");
-    briValue.setText(bri.getValue() + "%");
+    hueValue.setText(hue.getValue() + "\u00B0"); //Adds the degree sign for the hue
+    satValue.setText(sat.getValue() + "%");      //Adds a percentage sign for the saturation
+    briValue.setText(bri.getValue() + "%");      //Adds a percentage sign for the brightness
   }
 
 /*
