@@ -1,124 +1,74 @@
 import java.util.*;
 
 public class HighlightManager {
-
-	static final Integer STARTING_AMOUNT = 0;
-
-	private static HashMap<Integer, Object> hash = new HashMap<Integer, Object>();
-	private static HashMap<Object, Integer> hashReverse = new HashMap<Object, Integer>();
-	private static HashMap<Object, Integer> hashAmount = new HashMap<Object, Integer>();
-
-	public static void AddProduct(Integer row, Object id){
-			if(ProductBool(id)){
-				hash.remove(hashReverse.get(id));
-			}
-			if(RowBool(row)){
-				hashReverse.remove(hash.get(row));
-			}
-			
-			hashAmount.remove(id);
-			hashReverse.remove(hash.get(id));
-			hash.remove(row); //failsafe
-
-			hash.put(row, id);
-			hashReverse.put(id, row);
-			hashAmount.put(id, STARTING_AMOUNT);
-	}
-
-	public static void AddProduct(Integer row, Object id, Integer amount){
-			if(ProductBool(id)){
-				hash.remove(hashReverse.get(id));
-			}
-			if(RowBool(row)){
-				hashReverse.remove(hash.get(row));
-			}
-
-			hashAmount.remove(id);
-			hashReverse.remove(hash.get(id));
-			hash.remove(row); //failsafe
-
-			hash.put(row, id);
-			hashReverse.put(id, row);
-			hashAmount.put(id, amount);
-	}
-
-	public static void RemoveProduct(Integer row){
-		hashReverse.remove(GetProduct(row));
-		hashAmount.remove(GetProduct(row));				//since hashmap does nothing if no key with this value is found
-		hash.remove(row);													//there is no reason to care for failsafes in this case.
-	}
-
-	public static Boolean ProductBool(Object id){
-    return hash.containsValue(id);
-	}
-
-	public static Boolean RowBool(Integer row){
-    return hashReverse.containsValue(row);
-	}
-
-	public static Boolean Exists(Integer row, Object id){
-		if(hash.get(row) == id && hashReverse.get(id) == row) return true;
-		return false;
-	}
-
-	public static Object GetProduct(Integer row){
-		return hash.get(row);
-	}
-
-	public static Integer GetRow(Object id){
-		return hashReverse.get(id);
-	}
-
-	public static Integer GetAmountRow(Integer row){
-		return hashAmount.get(hash.get(row));
-	}
-
-	public static Integer GetAmountProduct(Object id){
-		return hashAmount.get(id);
-	}
 	
-	public static void SetAmount(Object id, Integer amount){
-		hashAmount.put(id, amount);
+	/* productAmountMap
+	productAmountMap	=	<stringId, amount>
+	*/
+	private static HashMap<String, Integer> productAmountMap = new HashMap<String, Integer>();
+
+	/* AddProduct
+	Adds or overides a product in the hashmap, and gives it the chosen amount.
+	*/
+	public static void AddProduct(String id, Integer amount){
+			productAmountMap.put(id, amount);
 	}
 
-	public static Integer HashSize(){
-		return hash.size();
+	/* RemoveProduct
+	Removes a product from hashMap with the given row
+	*/
+	public static void RemoveProduct(String id){
+		productAmountMap.remove(id);
 	}
 
-	public static Object[] GetProductsObject(){
-		Object[] arr = new Object[hash.size()];
+	/* Exists
+	Checks if the given stringId is contained in the hashmap.
+	Returns true, if true, false if false.
+	*/
+	public static Boolean Exists(String id){
+    return productAmountMap.containsKey(id);
+	}
+					
+	/* GetAmount
+	Returns the amount of a product associated with the given stringId.
+	*/
+	public static Integer GetAmount(String id){
+		return productAmountMap.get(id);
+	}
+										
+	/* Size
+	Returns the size of the hashmap.
+	*/
+	public static Integer Size(){
+		return productAmountMap.size();
+	}
+												
+	/* GetProducts
+	Returns the stringIds contained in the hashMap as an array of strings.
+	*/
+	public static String[] GetProducts(){
+		String[] arr = new String[productAmountMap.size()];
 
 		int num = 0;
 
-		for (Object i : hash.values()){
+		for (String i : productAmountMap.keySet()){
 			arr[num] = i;
 			num++;
 		}
 
 		return arr;
 	}
-
-	public static String[] GetProductsString(){
-		String[] arr = new String[hash.size()];
-
-		int num = 0;
-
-		for (Object i : hash.values()){
-			arr[num] = i.toString();
-			num++;
-		}
-
-		for (int j = 0; j < arr.length; j++){
-			System.out.println(arr[j]);
-		}
-		System.out.println("/");
-
-		return arr;
+	
+	public static Integer ToIntId(String id){
+		return IdLinker.idMap.get(id);
 	}
 
+	/* ProductsDebug
+	Debug function, prints out all the stringIds contained in the hashMap
+	*/
 	public static void ProductsDebug(){
 		System.out.println(" ");
-		for (Object i : hash.values()){
+		for (String i : productAmountMap.keySet()){
 			System.out.println(i);
 		}
 		System.out.println("/");

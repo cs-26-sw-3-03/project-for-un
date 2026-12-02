@@ -19,26 +19,26 @@ public class SelectedProductsPopup extends JPanel {
   final static Font FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static int PRODUCTS_MARGIN = INCREASE.getIconHeight() + DECREASE.getIconHeight() + 10;
   final static int PRODUCT_WIDTH = 450; //eyeballing :)
-  final static Color BAKCGROUND_COLOR = new Color(0,0,0,120);
-
-  public SelectedProductsPopup() {
-    setBackground(new Color(0,0,0,120));
+  final static Color BACKGROUND_COLOR = new Color(0,0,0,120); // seethrough background that has a grey-ish tint, thereby 
+                                                              // making what is behind the backgound slightly greyed out
+  public SelectedProductsPopup() {  
+    setBackground(BACKGROUND_COLOR);
     setLayout(new BorderLayout());
 
     SpringLayout productsLayout = new SpringLayout();
     JPanel productsPanel = new JPanel(); 
 
     productsPanel.setLayout(productsLayout);
-    productsPanel.setBackground(BAKCGROUND_COLOR);
+    productsPanel.setBackground(BACKGROUND_COLOR);
 
-    CreateProductLabels(productsPanel, productsLayout, HighlightManager.HashSize());
+    CreateProductLabels(productsPanel, productsLayout, HighlightManager.Size());
 
     JScrollPane scrollPane = new JScrollPane(productsPanel);
-    scrollPane.getViewport().setBackground(BAKCGROUND_COLOR);
+    scrollPane.getViewport().setBackground(BACKGROUND_COLOR);
     scrollPane.setBackground(new Color(0,0,0,0)); //has to be completely invisible
 
     JPanel buttonPanel = CreateButtons();
-    buttonPanel.setBackground(BAKCGROUND_COLOR);
+    buttonPanel.setBackground(BACKGROUND_COLOR);
     
     add(scrollPane, BorderLayout.CENTER);
     add(buttonPanel, BorderLayout.SOUTH);
@@ -56,12 +56,13 @@ public class SelectedProductsPopup extends JPanel {
       productsLayout.putConstraint(SpringLayout.WEST, warningText, FIRST_PRODUCT_X_AXIS, SpringLayout.WEST, productsPanel);
       productsLayout.putConstraint(SpringLayout.NORTH, warningText, FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
 
-      productsPanel.add(warningText);
+      productsPanel.setLayout(new BorderLayout());
+      productsPanel.add(warningText, BorderLayout.NORTH);
       return;
     }
 
     JTextField[] productsArr = new JTextField[amount];
-    String[] productIds = HighlightManager.GetProductsString();
+    String[] productIds = HighlightManager.GetProducts();
     
     int offset = 0;
 
@@ -117,7 +118,7 @@ public class SelectedProductsPopup extends JPanel {
                                                                                                                                     // paralel with the textfield for the id.
       removeProductButtonArr[number].addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
-          HighlightManager.RemoveProduct(HighlightManager.GetRow(productsArr[i].getText()));
+          HighlightManager.RemoveProduct(productsArr[i].getText());
 
           PopupManager.Hide(Popups.SelectedProduct);
 
@@ -167,12 +168,12 @@ public class SelectedProductsPopup extends JPanel {
       productsAmountArr[number] = new IntTextField("0"); 
 
       productsAmountArr[number].setColumns(PRODUCT_AMOUNT_TEXTFIELD_COLUMNS);
-      productsAmountArr[number].setText(Integer.toString(HighlightManager.GetAmountProduct(productsArr[number].getText())));
+      productsAmountArr[number].setText(Integer.toString(HighlightManager.GetAmount(productsArr[number].getText())));
       productsAmountArr[number].setFont(FONT);
 
       productsAmountArr[number].addKeyListener(new KeyAdapter() {
         public void keyReleased(KeyEvent e) {
-          HighlightManager.SetAmount(productsArr[n].getText(), Integer.parseInt(productsAmountArr[n].getText()));
+          HighlightManager.AddProduct(productsArr[n].getText(), Integer.parseInt(productsAmountArr[n].getText()));
         }
       });
 
@@ -210,8 +211,8 @@ public class SelectedProductsPopup extends JPanel {
 
       // does not work, array seems to not like to work when longer than 1 entry.
       /*
-      Double x = productsAmountArr[HighlightManager.HashSize() - 1].getBounds(new Rectangle()).getX();
-      Double width = productsAmountArr[HighlightManager.HashSize() - 1].getBounds(new Rectangle()).getWidth();
+      Double x = productsAmountArr[HighlightManager.Size() - 1].getBounds(new Rectangle()).getX();
+      Double width = productsAmountArr[HighlightManager.Size() - 1].getBounds(new Rectangle()).getWidth();
       Double totalWidth = x + width;
       */
       //currently eyeballing the width and height of the scrollable, better solutions welcome :)
@@ -226,15 +227,15 @@ public class SelectedProductsPopup extends JPanel {
   private void IncreaseFunction(IntTextField productsAmountArr, JTextField productsArr){
     Integer text = Integer.parseInt(productsAmountArr.getText());
     text++;
-    HighlightManager.SetAmount(productsArr.getText(), text);
-    productsAmountArr.setText(Integer.toString(HighlightManager.GetAmountProduct(productsArr.getText())));
+    HighlightManager.AddProduct(productsArr.getText(), text);
+    productsAmountArr.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
   }
 
   private void DecreaseFunction(IntTextField productsAmountArr, JTextField productsArr){
     Integer text = Integer.parseInt(productsAmountArr.getText());
     if (text > 0) text--;
-    HighlightManager.SetAmount(productsArr.getText(), text);
-    productsAmountArr.setText(Integer.toString(HighlightManager.GetAmountProduct(productsArr.getText())));
+    HighlightManager.AddProduct(productsArr.getText(), text);
+    productsAmountArr.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
   }
 
   private JPanel CreateButtons(){
@@ -255,6 +256,15 @@ public class SelectedProductsPopup extends JPanel {
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing customer order
+        HashMap<Integer, Integer> productsAmountMap = new HashMap<Integer, Integer>();
+        String[] stringIds= HighlightManager.GetProducts();
+        for(int i = 0; i < stringIds.length; i++){
+          productsAmountMap.put(
+            HighlightManager.ToIntId(stringIds[i]), 
+            HighlightManager.GetAmount(stringIds[i])
+          );
+        }
+        //UpdateOngoingCustomerOrderFunction(hashMap);
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
       }
@@ -266,7 +276,16 @@ public class SelectedProductsPopup extends JPanel {
       
       public void mouseClicked(MouseEvent e) {
 
-        //Add highighlighted products and amounts to new/ongoing supplier order      
+        //Add highighlighted products and amounts to new/ongoing supplier order
+        HashMap<Integer, Integer> productsAmountMap = new HashMap<Integer, Integer>();
+        String[] stringIds= HighlightManager.GetProducts();
+        for(int i = 0; i < stringIds.length; i++){
+          productsAmountMap.put(
+            HighlightManager.ToIntId(stringIds[i]), 
+            HighlightManager.GetAmount(stringIds[i])
+          );
+        }
+        //UpdateOngoingSupplierOrderFunction(productsAmountMap);
 
         PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
       }
