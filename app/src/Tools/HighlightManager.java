@@ -39,7 +39,7 @@ public class HighlightManager {
 	/* Size
 	Returns the size of the hashmap.
 	*/
-	public static Integer Size(){
+	public static int Size(){
 		return productAmountMap.size();
 	}
 												
@@ -59,7 +59,10 @@ public class HighlightManager {
 		return arr;
 	}
 	
-	public static Integer ToIntId(String id){
+	/* ToIntId
+		Returns the intId associated with the given stringId
+	*/
+	public static int ToIntId(String id){
 		return IdLinker.idMap.get(id);
 	}
 
