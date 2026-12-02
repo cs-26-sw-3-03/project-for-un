@@ -25,7 +25,7 @@ public class HighlightManager {
 	Checks if the given stringId is contained in the hashmap.
 	Returns true, if true, false if false.
 	*/
-	public static Boolean Exists(String id){
+	public static boolean Exists(String id){
     return productAmountMap.containsKey(id);
 	}
 					
@@ -49,13 +49,11 @@ public class HighlightManager {
 	public static String[] GetProducts(){
 		String[] arr = new String[productAmountMap.size()];
 
-		int num = 0;
-
-		for (String i : productAmountMap.keySet()){
-			arr[num] = i;
-			num++;
+		int i = 0;
+		for (String product : productAmountMap.keySet()){
+			arr[i] = product;
+			i++;
 		}
-
 		return arr;
 	}
 	

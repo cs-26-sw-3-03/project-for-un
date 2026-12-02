@@ -208,8 +208,7 @@ public class HomePage extends JPanel {
 
         // Set Text
         highlightButton.setText(HighlightManager.Exists(table.getValueAt(row,ID_COLUMN).toString()) == true ? "[X]" : "[  ]");
-
-      }));
+        }));
     }
   }
 

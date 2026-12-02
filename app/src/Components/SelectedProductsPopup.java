@@ -298,5 +298,4 @@ public class SelectedProductsPopup extends JPanel {
 
     return buttonPanel;
   }
-
 }
