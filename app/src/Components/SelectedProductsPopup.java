@@ -10,16 +10,18 @@ public class SelectedProductsPopup extends JPanel {
   
   final static int FIRST_PRODUCT_X_AXIS = 50;
   final static int FIRST_PRODUCT_Y_AXIS = 60;
-  final static int PRODUCT_TEXTFIELD_COLUMNS = 15;
+  final static int PRODUCT_TEXTFIELD_COLUMNS = 10;
   final static int PRODUCT_AMOUNT_TEXTFIELD_COLUMNS = 2;
   final static int PRODUCT_TO_AMOUNT_DISTANCE = 5;
   final static int FONT_SIZE = 30;
   final static int ROW_AMOUNT = 5;
   final static ImageIcon INCREASE = new ImageIcon("Images/Increase.png");
   final static ImageIcon DECREASE = new ImageIcon("Images/Decrease.png");
-  final static Font FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
+  final static Font PRODUCT_FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
+  final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, FONT_SIZE/2);
   final static int PRODUCTS_MARGIN = INCREASE.getIconHeight() + DECREASE.getIconHeight() + 10;
   final static int PRODUCT_WIDTH = PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE; //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
+  final static Dimension PRODUCT_BUTTON_DIMENSION = new Dimension(FONT_SIZE, FONT_SIZE/2 + 5); //unbelievably sketchy, but who cares :)
   final static Color BACKGROUND_COLOR = new Color(0,0,0,120); // seethrough background that has a grey-ish tint, thereby 
                                                               // making what is behind the backgound slightly greyed out
   public SelectedProductsPopup() {  
@@ -72,7 +74,7 @@ public class SelectedProductsPopup extends JPanel {
       productsArr[i] = new JTextField(productIds[i], PRODUCT_TEXTFIELD_COLUMNS);
 
       productsArr[i].setEditable(false);
-      productsArr[i].setFont(FONT);
+      productsArr[i].setFont(PRODUCT_FONT);
 
       productsLayout.putConstraint(SpringLayout.WEST, productsArr[i], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
       productsLayout.putConstraint(SpringLayout.NORTH, productsArr[i], FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
@@ -91,7 +93,7 @@ public class SelectedProductsPopup extends JPanel {
         productsArr[i + row] = new JTextField(productIds[i + row], PRODUCT_TEXTFIELD_COLUMNS);
       
         productsArr[i + row].setEditable(false);
-        productsArr[i + row].setFont(FONT);
+        productsArr[i + row].setFont(PRODUCT_FONT);
 
         productsLayout.putConstraint(SpringLayout.WEST, productsArr[i + row], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
         productsLayout.putConstraint(SpringLayout.NORTH, productsArr[i + row], PRODUCTS_MARGIN, SpringLayout.SOUTH, productsArr[i + row-1]);
@@ -111,6 +113,9 @@ public class SelectedProductsPopup extends JPanel {
       final int i = number;// used to make number effectively final. needed for line 12 and line 30 of this function
       JButton removeProductButton = new JButton("X");
       removeProductButton.setForeground(Color.RED);
+      removeProductButton.setFont(BUTTON_FONT);
+      removeProductButton.setPreferredSize(PRODUCT_BUTTON_DIMENSION);
+      removeProductButton.setMargin(new Insets(0,0,0,0));
       
       productsLayout.putConstraint(SpringLayout.WEST, removeProductButton, 0, SpringLayout.WEST, productsArr[number]);
       productsLayout.putConstraint(SpringLayout.SOUTH, removeProductButton, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
@@ -129,6 +134,9 @@ public class SelectedProductsPopup extends JPanel {
 
       JButton detailProductButton = new JButton("#");
       detailProductButton.setForeground(Color.BLACK);
+      detailProductButton.setFont(BUTTON_FONT);
+      detailProductButton.setPreferredSize(PRODUCT_BUTTON_DIMENSION);
+      detailProductButton.setMargin(new Insets(0,0,0,0));
       
       productsLayout.putConstraint(SpringLayout.WEST, detailProductButton, 3, SpringLayout.EAST, removeProductButton);
       productsLayout.putConstraint(SpringLayout.SOUTH, detailProductButton, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
@@ -163,7 +171,7 @@ public class SelectedProductsPopup extends JPanel {
 
       productsAmount.setColumns(PRODUCT_AMOUNT_TEXTFIELD_COLUMNS);
       productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr[number].getText())));
-      productsAmount.setFont(FONT);
+      productsAmount.setFont(PRODUCT_FONT);
 
       productsAmount.addKeyListener(new KeyAdapter() {
         public void keyReleased(KeyEvent e) {
