@@ -98,8 +98,6 @@ public class HomePage extends JPanel {
           //dataTable//
 
     JTable table = CreateDataTable();
-    CreateHighlightButtons(highlightPanel, rowCount, table);
-    CreateDetailButtons(detailPanel, rowCount, table);
     
     tablePanel.add(table, BorderLayout.CENTER);
     tablePanel.add(highlightPanel, BorderLayout.WEST);
@@ -164,19 +162,11 @@ public class HomePage extends JPanel {
     DefaultTableModel dataModel = new DefaultTableModel() {
       public int getColumnCount() {return 1 + attributeList.size() + 1;}
       public int getRowCount() {return rowCount;}
-      public Object getValueAt(int row, int col) {
-        if(col == 0) {
-          return selects[row];
-        }
-        if(col > attributeList.size())
-          return null;
-        return products[row].GetObject(attributeList.get(col - 1));
-      }
       
       public boolean isCellEditable(int row, int col) {
-        return col == 0 || (col != 1 + attributeList.size()
-            && attributeList.get(col - 1) != Attribute.ID)
-            && AttributeDescriber.TypeOf(attributeList.get(col - 1)) != Type.IMAGE;
+        return col == 0 || col == 1 + attributeList.size()
+            || ((attributeList.get(col - 1) != Attribute.ID)
+            && AttributeDescriber.TypeOf(attributeList.get(col - 1)) != Type.IMAGE);
       }
       
       public String getColumnName(int col) {
@@ -191,19 +181,29 @@ public class HomePage extends JPanel {
         if(col == 0) //Highlight
           return String.class;
         if(col > attributeList.size()) //Details
-          return Integer.class; //Has no values
+          return Integer.class; //IntId
         if(AttributeDescriber.TypeOf(attributeList.get(col - 1)) == Type.IMAGE)
           return Integer.class; //temp
         return String.class;
       }
       
-      public void setValueAt(Object value, int row, int col) {
+      public Object getValueAt(int row, int col) {
         if(col == 0) {
-            selects[row] = value == null ? null : (Integer) value;
-            return;
+          return selects[row];
         }
         if(col > attributeList.size())
+          return products[row].GetId();
+        return products[row].GetObject(attributeList.get(col - 1));
+      }
+      
+      public void setValueAt(Object value, int row, int col) {
+        if(col == 0) { //Highlight
+          selects[row] = value == null ? null : (Integer) value;
           return;
+        }
+        if(col > attributeList.size()) //Details
+          return;
+        
         Attribute a = attributeList.get(col - 1);
         Product p = products[row];
         switch(AttributeDescriber.TypeOf(a)) {
@@ -241,84 +241,29 @@ public class HomePage extends JPanel {
     TableColumn highlightColumn = table.getColumnModel().getColumn(0);
     TableColumn detailsColumn = table.getColumnModel().getColumn(1 + attributeList.size());
     
-    highlightColumn.setCellRenderer(new TableHighlight());
-    highlightColumn.setCellEditor(new TableHighlight());
-    detailsColumn.setCellRenderer(new TableHighlight());
+    TableHighlight tableHighlight = new TableHighlight();
+    highlightColumn.setCellRenderer(tableHighlight);
+    highlightColumn.setCellEditor(tableHighlight);
+    highlightColumn.setMaxWidth(100);
+    
+    TableDetails tableDetails = new TableDetails();
+    detailsColumn.setCellRenderer(tableDetails);
+    detailsColumn.setCellEditor(tableDetails);
+    detailsColumn.setMaxWidth(70);
     
     table.setRowHeight(ROW_HEIGHT);
 
     return table;
   }
 
-
-  private void CreateHighlightButtons(JPanel highlightPanel, int rowCount, JTable table){
-    highlightPanel.setLayout(new BoxLayout(highlightPanel, BoxLayout.Y_AXIS));
-
-    for(int i = 0; i < rowCount; i++){
-    
-      final int row = i; 
-    
-      JLabel highlightButton = new JLabel("", SwingConstants.CENTER);
-      highlightButton.setText(HighlightManager.HighlightGetProduct(row) != null ? "[X]" : "[  ]");
-      
-
-      highlightButton.setPreferredSize(TABLE_BUTTONS_SIZE);
-      highlightButton.setMaximumSize(TABLE_BUTTONS_SIZE);
-      highlightButton.setSize(TABLE_BUTTONS_SIZE);
-
-      highlightPanel.add(highlightButton);
-
-      highlightButton.addMouseListener(new ButtonListener(highlightButton, (e) -> {
-        // Add to HighlightManager
-        if (HighlightManager.HighlightGetProduct(row) != null)
-          HighlightManager.HighlightRemoveProduct(row);
-        else
-          HighlightManager.HighlightAddProduct(row, table.getValueAt(row,ID_COLUMN));
-
-        // Set Text
-        highlightButton.setText(HighlightManager.HighlightGetProduct(row) != null ? "[X]" : "[  ]");
-
-        // Debug?!?! ₍^ ⸝⸝> ·̫ <⸝⸝ ^₎  👅👅
-        HighlightManager.HighlightProductsDebug();
-      }));
-    }
-  }
-
-  private void CreateDetailButtons(JPanel detailPanel, int rowCount, JTable table){
-    detailPanel.setLayout(new BoxLayout(detailPanel, BoxLayout.Y_AXIS));
-
-    for(int i = 0; i < rowCount; i++){
-      final int row = i;
-    
-      JLabel detailButton = new JLabel("#", SwingConstants.CENTER);
-
-      detailButton.setPreferredSize(TABLE_BUTTONS_SIZE);
-      detailButton.setMaximumSize(TABLE_BUTTONS_SIZE);
-      detailButton.setSize(TABLE_BUTTONS_SIZE);
-
-      detailButton.addMouseListener(new ButtonListener(detailButton, (e) -> {
-        String stringId = table.getValueAt(row, 0).toString();
-        int intId = IdLinker.idMap.get(stringId);
-
-        PageSwitcher.switchPage(Pages.PRODUCT_DETAILS, intId);
-      }));
-
-      detailPanel.add(detailButton);
-    }
-  }
-
   private JPanel CreateTableHeader(JTable table) {
     JPanel tableHeaderPanel = new JPanel() ;
     tableHeaderPanel.setLayout(new BoxLayout(tableHeaderPanel, BoxLayout.X_AXIS));
-
-    tableHeaderPanel.add(new Box(BoxLayout.X_AXIS).createHorizontalStrut(TABLE_BUTTONS_WIDTH));
   
     //placeholder for invisioned implementation//
     //will be replaced with panels including: column name and a filter arrow//
 
     tableHeaderPanel.add(table.getTableHeader());
-
-    tableHeaderPanel.add(new Box(BoxLayout.X_AXIS).createHorizontalStrut(SCROLLBAR_WIDTH));
     return tableHeaderPanel;
   }
 
