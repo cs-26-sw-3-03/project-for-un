@@ -19,7 +19,7 @@ public class SelectedProductsPopup extends JPanel {
   final static ImageIcon DECREASE = new ImageIcon("Images/Decrease.png");
   final static Font FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static int PRODUCTS_MARGIN = INCREASE.getIconHeight() + DECREASE.getIconHeight() + 10;
-  final static int PRODUCT_WIDTH = 450; //eyeballing :)
+  final static int PRODUCT_WIDTH = PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE; //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
   final static Color BACKGROUND_COLOR = new Color(0,0,0,120); // seethrough background that has a grey-ish tint, thereby 
                                                               // making what is behind the backgound slightly greyed out
   public SelectedProductsPopup() {  
