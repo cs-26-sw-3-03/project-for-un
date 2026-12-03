@@ -88,7 +88,7 @@ public class HsbChooserPanel extends AbstractColorChooserPanel {
   public void updateChooser() {
     if (fromSlider) return;
     Color c = getColorFromModel();
-    float[] hsb = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null);
+    float[] hsb = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null); //HSB is a 0-1 float
     hue.setValue(Math.round(hsb[0] * 360));
     sat.setValue(Math.round(hsb[1] * 100));
     bri.setValue(Math.round(hsb[2] * 100));

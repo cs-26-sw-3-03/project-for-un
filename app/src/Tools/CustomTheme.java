@@ -3,9 +3,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class CustomTheme {
-  public static HashMap<String, HashMap<String, java.awt.Color>> themes = new HashMap<>();
+  public static HashMap<String, HashMap<String, java.awt.Color>> themes = new LinkedHashMap<>();
 
 
   // Usage: 
@@ -55,10 +56,12 @@ public class CustomTheme {
   public static void saveThemesToThemefile() {
     StringBuilder sb = new StringBuilder();
     int t = 0; // number of themes written so far (used to put a comma between themes, not before the first)
+
     for (java.util.Map.Entry<String, HashMap<String, Color>> theme : themes.entrySet()) {
       if (t++ > 0) sb.append(",\n");
       sb.append('"').append(theme.getKey()).append("\": {\n");
       int c = 0; // number of colours written so far in this theme (used to skip the comma after the last one)
+
       for (java.util.Map.Entry<String, Color> color : theme.getValue().entrySet()) {
         Color v = color.getValue(); // v is the colorvalue in its' hex E.g(#FF0000)
         sb.append(String.format("  \"%s\": \"#%02X%02X%02X\"", color.getKey(), v.getRed(), v.getGreen(), v.getBlue()));
@@ -107,7 +110,7 @@ public class CustomTheme {
         themeName = wholeThemeString.replace("\"","");
         continue;
       }
-      HashMap<String, java.awt.Color> colorMap = new HashMap<>();
+      HashMap<String, java.awt.Color> colorMap = new LinkedHashMap<>();
 
       //Replace " 's around the string
       wholeThemeString = wholeThemeString.substring(1, wholeThemeString.length()-1);
