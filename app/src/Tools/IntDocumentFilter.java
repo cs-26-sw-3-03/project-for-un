@@ -13,22 +13,22 @@ class IntDocumentFilter extends DocumentFilter {
   @Override
   public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
     Document doc = fb.getDocument();
-
     text = text.replaceAll("[^0-9]", "");
 
-    super.replace(fb, offset, length, text, attrs);
-
+    if(text.length() == 0)
+        return;
+    
     String string = doc.getText(0, doc.getLength());
-
-    if (string.equals(""))
-      return;
+    string = string.substring(0, offset) + text + string.substring(offset + length, string.length());
 
     while(string.length() > 1 && string.charAt(0) == '0') {
       string = string.substring(1, string.length());
     }
-
+    
     super.replace(fb, 0, doc.getLength(), string, attrs);
+    
   }
+  
   
   // Removing text
   @Override

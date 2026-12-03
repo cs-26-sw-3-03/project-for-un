@@ -16,14 +16,12 @@ class FloatDocumentFilter extends DocumentFilter {
     
     text = text.replaceAll("[.]", ",");
     text = text.replaceAll("[^0-9,]", "");
-
-    super.replace(fb, offset, length, text, attrs);
-
+    if(text.length() == 0)
+      return;
 
     String string = doc.getText(0, doc.getLength());
+    string = string.substring(0, offset) + text + string.substring(offset + length, string.length());
 
-    if (string == "")
-      return;
     
     // Part of following substringing is from chatGPT which just keeps the entire text string to 1 comma with 2 trailing numbers.
     int comma = string.indexOf(',');
