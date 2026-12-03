@@ -37,7 +37,7 @@ public class SelectedProductsPopup extends JPanel {
     scrollPane.getViewport().setBackground(BACKGROUND_COLOR);
     scrollPane.setBackground(new Color(0,0,0,0)); //has to be completely invisible
 
-    JPanel buttonPanel = CreateButtons();
+    JPanel buttonPanel = CreateButtonPanel();
     buttonPanel.setBackground(BACKGROUND_COLOR);
     
     add(scrollPane, BorderLayout.CENTER);
@@ -66,82 +66,73 @@ public class SelectedProductsPopup extends JPanel {
     
     int offset = 0;
 
-    for(int number = 0; number < amount; number += 5) {
+    for(int i = 0; i < amount; i += 5) {
 
-      productsArr[number] = new JTextField(productIds[number], PRODUCT_TEXTFIELD_COLUMNS);
+      productsArr[i] = new JTextField(productIds[i], PRODUCT_TEXTFIELD_COLUMNS);
 
-      productsArr[number].setEditable(false);
-      productsArr[number].setFont(FONT);
+      productsArr[i].setEditable(false);
+      productsArr[i].setFont(FONT);
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsArr[number], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsArr[number], FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
+      productsLayout.putConstraint(SpringLayout.WEST, productsArr[i], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsArr[i], FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
 
-      productsPanel.add(productsArr[number]);
+      productsPanel.add(productsArr[i]);
          
-      int i; //makes sure that the correct amount of labels are created, and that there are no more than five rows at a time
-      if (amount - number < 5) {
-        i = amount - number;
+      int lastProductInColumn; //makes sure that the correct amount of labels are created, and that there are no more than five rows at a time
+      if (amount - i < 5) {
+        lastProductInColumn = amount - i;
       } else {
-        i = 5;
+        lastProductInColumn = 5;
       }
 
-      for (int row = 1; row < i; row++) {
+      for (int row = 1; row < lastProductInColumn; row++) {
       
-        productsArr[number + row] = new JTextField(productIds[number + row], PRODUCT_TEXTFIELD_COLUMNS);
+        productsArr[i + row] = new JTextField(productIds[i + row], PRODUCT_TEXTFIELD_COLUMNS);
       
-        productsArr[number + row].setEditable(false);
-        productsArr[number + row].setFont(FONT);
+        productsArr[i + row].setEditable(false);
+        productsArr[i + row].setFont(FONT);
 
-        productsLayout.putConstraint(SpringLayout.WEST, productsArr[number + row], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
-        productsLayout.putConstraint(SpringLayout.NORTH, productsArr[number + row], PRODUCTS_MARGIN, SpringLayout.SOUTH, productsArr[number + row-1]);
+        productsLayout.putConstraint(SpringLayout.WEST, productsArr[i + row], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
+        productsLayout.putConstraint(SpringLayout.NORTH, productsArr[i + row], PRODUCTS_MARGIN, SpringLayout.SOUTH, productsArr[i + row-1]);
       
-        productsPanel.add(productsArr[number + row]);
+        productsPanel.add(productsArr[i + row]);
       }
       offset += PRODUCT_WIDTH; //next column
     }
-    CreateProductButtons(productsPanel, productsLayout, productsArr, amount);
-    CreateProductAmounts(productsPanel, productsLayout, productsArr, amount);
+    CreateProductButtons(productsPanel, productsLayout, productsArr);
+    CreateProductAmounts(productsPanel, productsLayout, productsArr);
     
   }
 
-  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
+  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr){
   
-    JButton[] removeProductButtonArr = new JButton[amount];
-
-    for(int number = 0; number < amount; number++){
-      final int i = number;// used to make number effectively final. needed for line 14 of this function/class/whatever
-      removeProductButtonArr[number] = new JButton("X");
-      removeProductButtonArr[number].setForeground(Color.RED);
+    for(int number = 0; number < productsArr.length; number++){
+      final int i = number;// used to make number effectively final. needed for line 12 and line 30 of this function
+      JButton removeProductButton = new JButton("X");
+      removeProductButton.setForeground(Color.RED);
       
-      productsLayout.putConstraint(SpringLayout.WEST, removeProductButtonArr[number], 0, SpringLayout.WEST, productsArr[number]);
-      productsLayout.putConstraint(SpringLayout.SOUTH, removeProductButtonArr[number], 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
-                                                                                                                                    // paralel with the textfield for the id.
-      removeProductButtonArr[number].addMouseListener(new MouseAdapter() {
+      productsLayout.putConstraint(SpringLayout.WEST, removeProductButton, 0, SpringLayout.WEST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.SOUTH, removeProductButton, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
+                                                                                                                         // paralel with the textfield for the id.
+      removeProductButton.addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
           HighlightManager.RemoveProduct(productsArr[i].getText());
 
           PopupManager.Hide(Popups.SelectedProduct);
 
-          PageSwitcher.switchPage(Main.currentPage);
-
+          if(Main.currentPage == Pages.HOME_PAGE) PageSwitcher.switchPage(Main.currentPage);  //reloads homepage to avoid highlighted products being 
+                                                                                              //different in Homepage compared to the popup.
           PopupManager.Show(Popups.SelectedProduct);
           }
       });
 
-      productsPanel.add(removeProductButtonArr[number]);
-    }
-
-    JButton[] detailProductButtonArr = new JButton[amount];
-
-    for(int number = 0; number < amount; number++){
-      final int i = number;// used to make number effectively final. needed for line 14 of this function/class/whatever
-      detailProductButtonArr[number] = new JButton("#");
-      detailProductButtonArr[number].setForeground(Color.BLACK);
+      JButton detailProductButton = new JButton("#");
+      detailProductButton.setForeground(Color.BLACK);
       
-      productsLayout.putConstraint(SpringLayout.WEST, detailProductButtonArr[number], 3, SpringLayout.EAST, removeProductButtonArr[number]);
-      productsLayout.putConstraint(SpringLayout.SOUTH, detailProductButtonArr[number], 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
-                                                                                                                                    // paralel with the textfield for the id.
-      detailProductButtonArr[number].addMouseListener(new MouseAdapter() {
+      productsLayout.putConstraint(SpringLayout.WEST, detailProductButton, 3, SpringLayout.EAST, removeProductButton);
+      productsLayout.putConstraint(SpringLayout.SOUTH, detailProductButton, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the button,
+                                                                                                                         // paralel with the textfield for the id.
+      detailProductButton.addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
           String stringId = productsArr[i].getText().toString();
           int intId = IdLinker.idMap.get(stringId);
@@ -151,61 +142,66 @@ public class SelectedProductsPopup extends JPanel {
           PageSwitcher.switchPage(Pages.PRODUCT_DETAILS, intId);
         }
       });
-
-      productsPanel.add(detailProductButtonArr[number]);
+      
+      productsPanel.add(removeProductButton);
+      productsPanel.add(detailProductButton);
     }
   }
 
-  private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer amount){
-
-    JLabel[] productsAmountIncreaseArr = new JLabel[amount];    //  A
-    IntTextField[] productsAmountArr = new IntTextField[amount];// [ ] //visualisation
-    JLabel[] productsAmountDecreaseArr = new JLabel[amount];    //  V
+  /* CreateProductAmounts
+  Takes the Jpanel, Layout and products as inputs.
+  Gives each product a IntTextField showing the current amount, and icons to decrease/increase it.
+  */
+  private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr){
         
-    for(int number = 0; number < amount; number++){
-      final int n = number; //same number as number, used to make number effectively final
+    for(int number = 0; number < productsArr.length; number++){
+      final int i = number; //same number as number, used to make number effectively final
 
-      productsAmountArr[number] = new IntTextField("0"); 
+        //Amount textfield
+      IntTextField productsAmount = new IntTextField("0"); 
 
-      productsAmountArr[number].setColumns(PRODUCT_AMOUNT_TEXTFIELD_COLUMNS);
-      productsAmountArr[number].setText(Integer.toString(HighlightManager.GetAmount(productsArr[number].getText())));
-      productsAmountArr[number].setFont(FONT);
+      productsAmount.setColumns(PRODUCT_AMOUNT_TEXTFIELD_COLUMNS);
+      productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr[number].getText())));
+      productsAmount.setFont(FONT);
 
-      productsAmountArr[number].addKeyListener(new KeyAdapter() {
+      productsAmount.addKeyListener(new KeyAdapter() {
         public void keyReleased(KeyEvent e) {
-          HighlightManager.AddProduct(productsArr[n].getText(), Integer.parseInt(productsAmountArr[n].getText()));
+          HighlightManager.AddProduct(productsArr[i].getText(), Integer.parseInt(productsAmount.getText()));
         }
       });
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountArr[number], PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountArr[number], 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the textfield for the amount,
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmount, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsAmount, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the textfield for the amount,
                                                                                                                                // paralel with the textfield for the id.
-      productsAmountIncreaseArr[number] = new JLabel(INCREASE); 
+        //Increase icon
+      JLabel productsAmountIncrease = new JLabel(INCREASE); 
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncreaseArr[number], PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
-      productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountIncreaseArr[number], 2, SpringLayout.NORTH, productsAmountArr[number]); 
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountIncrease, 2, SpringLayout.NORTH, productsAmount); 
                                                                       
-      productsAmountIncreaseArr[number].addMouseListener(new MouseAdapter() {
+      productsAmountIncrease.addMouseListener(new MouseAdapter() {
       public void mouseClicked(MouseEvent e) {
-          IncreaseFunction(productsAmountArr[n], productsArr[n]);
+          IncreaseProductCount(productsAmount, productsArr[i]);
         }
       });
 
-      productsAmountDecreaseArr[number] = new JLabel(DECREASE); 
+        //Decrease icon
+      JLabel productsAmountDecrease = new JLabel(DECREASE); 
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecreaseArr[number], PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountDecreaseArr[number], 2, SpringLayout.SOUTH, productsAmountArr[number]); 
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountDecrease, 2, SpringLayout.SOUTH, productsAmount); 
       
-      productsAmountDecreaseArr[number].addMouseListener(new MouseAdapter() {
+      productsAmountDecrease.addMouseListener(new MouseAdapter() {
       
         public void mouseClicked(MouseEvent e) {
-          DecreaseFunction(productsAmountArr[n], productsArr[n]);
+          DecreaseProductCount(productsAmount, productsArr[i]);
         }
 
       });
-      productsPanel.add(productsAmountArr[number]);
-      productsPanel.add(productsAmountIncreaseArr[number]);
-      productsPanel.add(productsAmountDecreaseArr[number]);
+
+      productsPanel.add(productsAmount);
+      productsPanel.add(productsAmountIncrease);
+      productsPanel.add(productsAmountDecrease);
 
     }
 
@@ -224,24 +220,24 @@ public class SelectedProductsPopup extends JPanel {
            
   }
 
-  private void IncreaseFunction(IntTextField productsAmountArr, JTextField productsArr){
-    Integer text = Integer.parseInt(productsAmountArr.getText());
-    text++;
-    HighlightManager.AddProduct(productsArr.getText(), text);
-    productsAmountArr.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
+  private void IncreaseProductCount(IntTextField productsAmount, JTextField productsArr){
+    int count = Integer.parseInt(productsAmount.getText());
+    count++;
+    HighlightManager.AddProduct(productsArr.getText(), count);
+    productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
   }
 
-  private void DecreaseFunction(IntTextField productsAmountArr, JTextField productsArr){
-    Integer text = Integer.parseInt(productsAmountArr.getText());
-    if (text > 0) text--;
-    HighlightManager.AddProduct(productsArr.getText(), text);
-    productsAmountArr.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
+  private void DecreaseProductCount(IntTextField productsAmount, JTextField productsArr){
+    int count = Integer.parseInt(productsAmount.getText());
+    if (count > 0) count--;
+    HighlightManager.AddProduct(productsArr.getText(), count);
+    productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
   }
 
-  private JPanel CreateButtons(){
+  private JPanel CreateButtonPanel(){
     JPanel buttonPanel = new JPanel();
 
-    JButton returnButton = new JButton("Return");
+    JButton returnButton = new JButton("Tilbage");
     returnButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
@@ -250,7 +246,7 @@ public class SelectedProductsPopup extends JPanel {
 
     });
 
-    JButton costumerButton = new JButton("Add to customer order");
+    JButton costumerButton = new JButton("Tilføj til kunde ordre");
     costumerButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
@@ -271,7 +267,7 @@ public class SelectedProductsPopup extends JPanel {
 
     });
 
-    JButton supplierButton = new JButton("Add to supplier order");
+    JButton supplierButton = new JButton("Tilføj til fabriks ordre");
     supplierButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
