@@ -212,7 +212,7 @@ public class SelectedProductsPopup extends JPanel {
       Double totalWidth = x + width;
       */
       //currently eyeballing the width and height of the scrollable, better solutions welcome :)
-      int width = ((amount/5) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
+      int width = ((productsArr.length/5) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
       int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
 
       productsPanel.setPreferredSize(new Dimension(width, height));
