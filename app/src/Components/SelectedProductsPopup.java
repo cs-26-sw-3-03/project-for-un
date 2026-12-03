@@ -14,6 +14,7 @@ public class SelectedProductsPopup extends JPanel {
   final static int PRODUCT_AMOUNT_TEXTFIELD_COLUMNS = 2;
   final static int PRODUCT_TO_AMOUNT_DISTANCE = 5;
   final static int FONT_SIZE = 30;
+  final static int ROW_AMOUNT = 5;
   final static ImageIcon INCREASE = new ImageIcon("Images/Increase.png");
   final static ImageIcon DECREASE = new ImageIcon("Images/Decrease.png");
   final static Font FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
@@ -66,7 +67,7 @@ public class SelectedProductsPopup extends JPanel {
     
     int offset = 0;
 
-    for(int i = 0; i < amount; i += 5) {
+    for(int i = 0; i < amount; i += ROW_AMOUNT) {
 
       productsArr[i] = new JTextField(productIds[i], PRODUCT_TEXTFIELD_COLUMNS);
 
@@ -79,10 +80,10 @@ public class SelectedProductsPopup extends JPanel {
       productsPanel.add(productsArr[i]);
          
       int lastProductInColumn; //makes sure that the correct amount of labels are created, and that there are no more than five rows at a time
-      if (amount - i < 5) {
+      if (amount - i < ROW_AMOUNT) {
         lastProductInColumn = amount - i;
       } else {
-        lastProductInColumn = 5;
+        lastProductInColumn = ROW_AMOUNT;
       }
 
       for (int row = 1; row < lastProductInColumn; row++) {
@@ -212,7 +213,7 @@ public class SelectedProductsPopup extends JPanel {
       Double totalWidth = x + width;
       */
       //currently eyeballing the width and height of the scrollable, better solutions welcome :)
-      int width = ((productsArr.length/5) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
+      int width = ((productsArr.length/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
       int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
 
       productsPanel.setPreferredSize(new Dimension(width, height));
