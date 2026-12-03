@@ -1,10 +1,14 @@
 import java.awt.Color;
-import java.util.Dictionary;
-import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 public class CustomTheme {
-  public static HashMap<String, HashMap<String, java.awt.Color>> themes = new HashMap<>();
+  public static HashMap<String, HashMap<String, java.awt.Color>> themes = new LinkedHashMap<>();
+
+
   // Usage: 
   // HashMap<String, java.awt.Color> themeColors = CustomTheme.getTheme());
   // Color primary = themeColors.get("primær_baggrund");
@@ -43,6 +47,37 @@ public class CustomTheme {
   // "accent_farve":                   "#BBCCDD", Pastel baby blå(?)
   //
   
+  public static final String CUSTOM_THEME = "brugerdefineret";
+
+  public static void setColor(String themeName, String colorName, Color color) {
+    themes.get(themeName).put(colorName, color);
+  }
+
+  public static void saveThemesToThemefile() {
+    StringBuilder sb = new StringBuilder();
+    int t = 0; // number of themes written so far (used to put a comma between themes, not before the first)
+
+    for (java.util.Map.Entry<String, HashMap<String, Color>> theme : themes.entrySet()) {
+      if (t++ > 0) sb.append(",\n");
+      sb.append('"').append(theme.getKey()).append("\": {\n");
+      int c = 0; // number of colours written so far in this theme (used to skip the comma after the last one)
+
+      for (java.util.Map.Entry<String, Color> color : theme.getValue().entrySet()) {
+        Color v = color.getValue(); // v is the colorvalue in its' hex E.g(#FF0000)
+        sb.append(String.format("  \"%s\": \"#%02X%02X%02X\"", color.getKey(), v.getRed(), v.getGreen(), v.getBlue()));
+        sb.append(++c < theme.getValue().size() ? ",\n" : "\n");
+      }
+      sb.append('}');
+    }
+    sb.append('\n');
+
+    try {
+      Files.writeString(Path.of("settings/Temaer.txt"), sb.toString());
+    } catch (java.io.IOException e) {
+      e.printStackTrace();
+    }
+  }
+
   public static java.awt.Color GetColor(String color) {
     return themes.get(Settings.GetSetting("THEME")).get(color);
   }
@@ -53,12 +88,12 @@ public class CustomTheme {
     if (!Files.exists(path)) return;
 
     try {
-      data = new String(Files.readString(path));
+      data = new String(Files.readString(path, StandardCharsets.UTF_8));
     } catch (java.io.IOException e) {
       e.printStackTrace();
       return;
     }
-
+    
     data = data.replace(" ", "");
     data = data.replace("\n", "");
     data = data.replace("\r", "");
@@ -75,7 +110,7 @@ public class CustomTheme {
         themeName = wholeThemeString.replace("\"","");
         continue;
       }
-      HashMap<String, java.awt.Color> colorMap = new HashMap<>();
+      HashMap<String, java.awt.Color> colorMap = new LinkedHashMap<>();
 
       //Replace " 's around the string
       wholeThemeString = wholeThemeString.substring(1, wholeThemeString.length()-1);
@@ -98,4 +133,3 @@ public class CustomTheme {
     }
   }
 }
-
