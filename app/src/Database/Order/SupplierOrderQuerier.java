@@ -13,9 +13,6 @@ public class SupplierOrderQuerier extends OrderQuerier {
             throw new IllegalStateException("only draft orders can be create");
         }
 
-        if(order.GetDate() == null) {
-            throw new IllegalArgumentException("order date can not be null");
-        }
         Querier querier = Querier.GetInstance();
 
         String sql = "INSERT INTO SupplierOrder (date, finished) VALUES (?, ?)";
@@ -88,5 +85,51 @@ public class SupplierOrderQuerier extends OrderQuerier {
         }
 
         return order;
+    }
+
+
+    public static ArrayList<SupplierOrder> GetSupplierOrders() throws SQLException {
+
+        Querier querier = Querier.GetInstance();
+
+        ArrayList<SupplierOrder> orders = new ArrayList<>();
+
+        String sql = "SELECT supplier_order_id, date, finished FROM SupplierOrder";
+
+        try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
+
+            try (ResultSet res = querier.ExecuteQuery(stmt)) {
+                
+                // converts each db entry into a SupplierOrder object
+                while (res.next()) {
+
+                    int orderId = res.getInt("supplier_order_id");
+
+                    String dateValue = res.getString("date");
+                    LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
+
+                    boolean finished = res.getBoolean("finished");
+
+                    SupplierOrder order = new SupplierOrder(orderId, date, finished);
+
+                    orders.add(order);
+                }
+            }
+        }
+
+        return orders;
+    }
+
+    // delete a specific transaction from a supplier order
+    public static void DeleteSupplierTransaction(int orderId, Transaction transaction) throws SQLException {
+        DeleteTransaction(orderId, transaction, "SupplierTransaction", "supplier_order_id");
+    }
+
+    public static void DeleteSupplierOrder(int orderId) throws SQLException {
+        DeleteOrder(orderId, "SupplierOrder", "supplier_order_id");
+    }
+
+    public static void UpdateSupplierOrder(SupplierOrder order) throws SQLException {
+        UpdateOrder(order, "SupplierOrder", "supplier_order_id");
     }
 }
