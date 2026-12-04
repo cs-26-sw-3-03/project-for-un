@@ -53,11 +53,7 @@ public abstract class Order {
     }
 
     // Sets the order id and changes its status to ONGOING
-    protected void SetOngoing(Integer id) {
-        if (id == null) {
-            throw new IllegalArgumentException("order ID can not be null");
-        }
-
+    protected void SetOngoing(int id) {
         if (this.status != OrderStatus.DRAFT || this.id != null) {
             throw new IllegalStateException("Only draft orders can be set to ongoing");
         }
@@ -67,11 +63,7 @@ public abstract class Order {
     }
 
     // Same here but changes its status to COMPLETED
-    protected void SetDone(Integer id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Order ID can not be null");
-        }
-
+    protected void SetDone(int id) {
         if (this.status != OrderStatus.DRAFT || this.id != null) {
             throw new IllegalStateException("Only draft orders can be completed");
         }

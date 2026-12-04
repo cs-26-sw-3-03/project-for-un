@@ -17,10 +17,6 @@ public class CustomerOrderQuerier extends OrderQuerier {
             throw new IllegalStateException("Only draft orders can be created");
         }
 
-        if (order.GetDate() == null) {
-            throw new IllegalArgumentException("Order date can not be null");
-        }
-
         if (status != OrderStatus.ONGOING && status != OrderStatus.COMPLETED) {
             throw new IllegalArgumentException("Invalid order status");
         }
@@ -58,13 +54,13 @@ public class CustomerOrderQuerier extends OrderQuerier {
         return order;
     }
 
-        // Gets all transactions belonging to a specific customer order
-        public static ArrayList<Transaction> GetCustomerTransactions(int orderId) throws SQLException {
-            return GetTransactions(orderId, "CustomerTransaction", "customer_order_id");
+    // Gets all transactions belonging to a specific customer order
+    public static ArrayList<Transaction> GetCustomerTransactions(int orderId) throws SQLException {
+        return GetTransactions(orderId, "CustomerTransaction", "customer_order_id");
     }
 
-        // gets a customer order from the database, including its transactions
-        public static CustomerOrder GetCustomerOrder(int orderId) throws SQLException {
+    // gets a customer order from the database, including its transactions
+    public static CustomerOrder GetCustomerOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -101,4 +97,53 @@ public class CustomerOrderQuerier extends OrderQuerier {
 
         return order;
     }
+
+    // gets all customer orders from db WITHOUT their transactions
+    public static ArrayList<CustomerOrder> GetCustomerOrders() throws SQLException {
+
+        Querier querier = Querier.GetInstance();
+
+        ArrayList<CustomerOrder> orders = new ArrayList<>();
+
+        String sql = "SELECT customer_order_id, date, finished FROM CustomerOrder";
+
+        try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
+
+            try (ResultSet res = querier.ExecuteQuery(stmt)) {
+
+                // converts each db entry into a CustomerOrder object
+                while (res.next()) {
+
+                    int orderId = res.getInt("customer_order_id");
+
+                    String dateValue = res.getString("date");
+                    LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
+
+                    boolean finished = res.getBoolean("finished");
+
+                    CustomerOrder order = new CustomerOrder(orderId, date, finished);
+
+                    orders.add(order);
+                }
+            }
+        }
+
+        return orders;
+    }
+
+    // deletes a specific transaction from a customer order
+    public static void DeleteCustomerTransaction(int orderId, Transaction transaction) throws SQLException {
+        DeleteTransaction(orderId, transaction, "CustomerTransaction", "customer_order_id");
+    }
+
+
+    public static void DeleteCustomerOrder(int orderId) throws SQLException {
+        DeleteOrder(orderId, "CustomerOrder", "customer_order_id");
+    }
+
+    public static void UpdateCustomerOrder(CustomerOrder order) throws SQLException {
+        UpdateOrder(order, "CustomerOrder", "customer_order_id");
+    }
+
+
 }
