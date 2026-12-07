@@ -7,7 +7,7 @@ public class AttributeDescriber {
                 return Type.STRING;
             case Attribute.COUNT:
                 return Type.INT;
-            case Attribute.SELL_PRICE: case Attribute.BUY_PRICE:
+            case Attribute.SELL_PRICE_DKK: case Attribute.BUY_PRICE_DKK: case Attribute.SELL_PRICE_EUR: case Attribute.BUY_PRICE_EUR:
                 return Type.DECIMAL;
             case Attribute.HIDDEN:
                 return Type.BOOL;
@@ -36,10 +36,14 @@ public class AttributeDescriber {
                 return "Størrelse";
             case Attribute.COUNT:
                 return "Antal";
-            case Attribute.SELL_PRICE:
-                return "Salgspris";
-            case Attribute.BUY_PRICE:
-                return "Købspris";
+            case Attribute.SELL_PRICE_DKK:
+                return "Salgspris, DKK";
+            case Attribute.SELL_PRICE_EUR:
+                return "Salgspris, EUR";
+            case Attribute.BUY_PRICE_DKK:
+                return "Købspris, DKK";
+            case Attribute.BUY_PRICE_EUR:
+                return "Købspris, EUR";
             case Attribute.HIDDEN:
                 return "Skjult";
             // case Attribute.FABRIC:
@@ -67,10 +71,14 @@ public class AttributeDescriber {
                 return "Size";
             case Attribute.COUNT:
                 return "Count";
-            case Attribute.SELL_PRICE:
-                return "Sell price";
-            case Attribute.BUY_PRICE:
-                return "Purchace price";
+            case Attribute.SELL_PRICE_DKK:
+                return "Sell Price, DKK";
+            case Attribute.SELL_PRICE_EUR:
+                return "Sell Price, EUR";
+            case Attribute.BUY_PRICE_DKK:
+                return "Purchase Price, DKK";
+            case Attribute.BUY_PRICE_EUR:
+                return "Purchase Price, EUR";
             case Attribute.HIDDEN:
                 return "Hidden";
             // case Attribute.FABRIC:
@@ -98,14 +106,18 @@ public class AttributeDescriber {
                 return "size";
             case Attribute.COUNT:
                 return "count";
-            case Attribute.SELL_PRICE:
-                return "sell_price";
-            case Attribute.BUY_PRICE:
-                return "buy_price";
+            case Attribute.SELL_PRICE_DKK:
+                return "sell_price_dkk";
+            case Attribute.BUY_PRICE_EUR:
+                return "buy_price_eur";
             case Attribute.HIDDEN:
                 return "hidden";
             // case Attribute.FABRIC:
             //     return "fabric";
+            case Attribute.SELL_PRICE_EUR:
+                return "sell_price_eur";
+            case Attribute.BUY_PRICE_DKK:
+                return "buy_price_dkk";
             case null:
                 throw new NullPointerException("Attribute is null");
         }
@@ -115,10 +127,22 @@ public class AttributeDescriber {
         switch(a) {
             case ID: case Attribute.NAME: case Attribute.FABRIC_ID: case Attribute.SIZE: case Attribute.COUNT: case Attribute.HIDDEN:
                 return true;
-            case Attribute.COMPOSITION: case Attribute.FINISH: case Attribute.COMMENTS: /*case Attribute.FABRIC: */case Attribute.SELL_PRICE: case Attribute.BUY_PRICE:
+            case Attribute.COMPOSITION: case Attribute.FINISH: case Attribute.COMMENTS: /*case Attribute.FABRIC: */case Attribute.SELL_PRICE_DKK: case Attribute.BUY_PRICE_DKK: case Attribute.SELL_PRICE_EUR: case Attribute.BUY_PRICE_EUR:
                 return false;
             case null:
                 throw new NullPointerException("Attribute is null");
         }
     }
+
+    static boolean IsGenerated(Attribute a) {
+        switch(a) {
+            case Attribute.BUY_PRICE_DKK: case Attribute.SELL_PRICE_EUR:
+                return true;
+            case null:
+                throw new NullPointerException("Attribute is null");
+            default:
+                return false;
+        }
+    }
+
 }

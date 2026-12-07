@@ -84,6 +84,10 @@ public class ProductDetailsPage extends JPanel {
           throw new IllegalArgumentException("Attribute type doesnt match string/int/decimal/bool");
       }
       field.setFont(new Font("Times New Roman", Font.PLAIN, 24));
+
+      if (attribute == Attribute.BUY_PRICE_DKK || attribute == Attribute.SELL_PRICE_EUR)
+        field.setEditable(false);
+
       subPanel.add(aName);
       subPanel.add(isText ? field : checkBox);
       tempPanel.add(subPanel);
@@ -99,6 +103,8 @@ public class ProductDetailsPage extends JPanel {
       AttributeValueMap attributeValueMap = new AttributeValueMap();
       // Spoink
       for (Attribute attribute : Attribute.values()) {
+        if (attribute == Attribute.BUY_PRICE_DKK || attribute == Attribute.SELL_PRICE_EUR)
+          continue;
         JComponent obj = attributeObjects.get(attribute);
 
         Object productValue = product.GetObject(attribute);

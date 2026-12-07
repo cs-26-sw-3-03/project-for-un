@@ -144,8 +144,8 @@ public class HomePage extends JPanel {
       Attribute.NAME,
       Attribute.SIZE,
       Attribute.COUNT,
-      Attribute.SELL_PRICE,
-      Attribute.BUY_PRICE,
+      Attribute.SELL_PRICE_EUR,
+      Attribute.BUY_PRICE_DKK,
       Attribute.COMMENTS
     );
     config.ShowCollection(attributeSet);

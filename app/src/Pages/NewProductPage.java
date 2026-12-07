@@ -17,6 +17,8 @@ public class NewProductPage extends JPanel {
     tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
 
     for (Attribute attribute : Attribute.values()) {
+      if (attribute == Attribute.BUY_PRICE_DKK || attribute == Attribute.SELL_PRICE_EUR)
+        continue;
       JPanel subPanel = new JPanel(new GridLayout(1, 2, 10, 10));
       JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
@@ -70,6 +72,8 @@ public class NewProductPage extends JPanel {
       AttributeValueMap attributeValueMap = new AttributeValueMap();
       // Spoink
       for (Attribute attribute : Attribute.values()) {
+        if (attribute == Attribute.BUY_PRICE_DKK || attribute == Attribute.SELL_PRICE_EUR)
+          continue;
         JComponent obj = attributeObjects.get(attribute);
 
         String objText;
