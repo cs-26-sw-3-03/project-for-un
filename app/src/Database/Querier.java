@@ -47,16 +47,20 @@ public class Querier {
         Execute(sql, new AttributeValueMap());
     }
 
-    public void Execute(PreparedStatement stmt) throws SQLException {
+    public void ExecuteNoCommit(PreparedStatement stmt) throws SQLException {
         conn.setAutoCommit(false);
         try {
             stmt.execute();
-            conn.commit();
         }
         catch(SQLException e) {
             conn.rollback();
             throw(e);
         }
+    }
+
+    public void Execute(PreparedStatement stmt) throws SQLException {
+        ExecuteNoCommit(stmt);
+        conn.commit();
     }
     
     //Same Execute, but we return a ResultSet

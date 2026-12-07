@@ -29,7 +29,7 @@ public class CustomerOrderQuerier extends OrderQuerier {
             stmt.setString(1, order.GetDate().toString());
             stmt.setBoolean(2, status == OrderStatus.COMPLETED);
 
-            querier.Execute(stmt);
+            querier.ExecuteNoCommit(stmt);
 
             // Gets the automatically generated customer order ID
             try (ResultSet keys = stmt.getGeneratedKeys()) {
@@ -40,14 +40,17 @@ public class CustomerOrderQuerier extends OrderQuerier {
 
                 int generatedId = keys.getInt(1);
 
-                // Inserts the transactions using the generated order id
-                InsertTransactions(generatedId, order, "CustomerTransaction", "customer_order_id");
-
+                // sets the generated Id and updates the order status
                 if (status == OrderStatus.ONGOING) {
                     order.SetOngoing(generatedId);
                 } else {
                     order.SetDone(generatedId);
                 }
+
+                // Inserts the transactions using the order ID
+                InsertTransactions(order, "CustomerTransaction", "customer_order_id");
+
+                querier.Commit();
             }
         }
         
