@@ -6,7 +6,7 @@ public class SupplierOrder extends Order {
         super();
     }
 
-    public SupplierOrder(Integer id, LocalDate date, boolean finished) {
+    public SupplierOrder(int id, LocalDate date, boolean finished) {
         super(id, finished ? OrderStatus.COMPLETED : OrderStatus.ONGOING, date);
     }
 

@@ -15,7 +15,7 @@ public abstract class Order {
         this.date = null;
     }
 
-    public Order(Integer id, OrderStatus status) {
+    public Order(int id, OrderStatus status) {
         this.id = id;
         this.transactions = new ArrayList<>();
         this.status = status;
@@ -29,7 +29,7 @@ public abstract class Order {
         this.date = date;
     }
 
-    public Order(Integer id, OrderStatus status, LocalDate date) {
+    public Order(int id, OrderStatus status, LocalDate date) {
         this.id = id;
         this.transactions = new ArrayList<>();
         this.status = status;
