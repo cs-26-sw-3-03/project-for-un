@@ -6,7 +6,7 @@ public class CustomerOrder extends Order {
         super();
     }
 
-    public CustomerOrder(Integer id) {
+    public CustomerOrder(int id) {
         super(id, OrderStatus.COMPLETED);
     }
 
@@ -14,11 +14,11 @@ public class CustomerOrder extends Order {
         super(date);
     }
 
-    public CustomerOrder(Integer id, LocalDate date) {
+    public CustomerOrder(int id, LocalDate date) {
         super(id, OrderStatus.COMPLETED, date);
     }
 
-    public CustomerOrder(Integer id, LocalDate date, boolean finished) {
+    public CustomerOrder(int id, LocalDate date, boolean finished) {
         super(id, finished ? OrderStatus.COMPLETED : OrderStatus.ONGOING, date);
     }
 }
