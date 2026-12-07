@@ -1,10 +1,9 @@
 import java.awt.*;
 import javax.swing.*;
 import java.awt.BorderLayout;
-import javax.swing.table.DefaultTableModel;
 import java.awt.event.*;
 import java.util.Arrays;
-import javax.swing.table.TableColumn;
+import javax.swing.table.*;
 import javax.swing.BoxLayout;
 import java.util.EnumSet;
 import java.util.List;
@@ -31,6 +30,9 @@ public class HomePage extends JPanel {
 
   static final int ID_COLUMN = 0; //remove
   
+  //Columns like details and highlight
+  static final int LEFT_COL_COUNT = 1;
+  static final int RIGHT_COL_COUNT = 1;
   
   private JPanel headerPanel;
   private JPanel mainPanel;
@@ -120,6 +122,8 @@ public class HomePage extends JPanel {
     add(headerPanel, BorderLayout.NORTH);
   }
   
+  
+  private TableHeaderRenderer[] headerRenderers;
   private JTable CreateDataTable() {
     try {
       int productCount = ProductQuerier.CountProducts();
@@ -139,9 +143,14 @@ public class HomePage extends JPanel {
       Attribute.COUNT,
       Attribute.SELL_PRICE,
       Attribute.BUY_PRICE,
-      Attribute.COMMENTS
+      Attribute.COMMENTS,
+      Attribute.ID,
+      Attribute.COUNT
     );
     config.ShowCollection(attributeList);
+    config.Sort(Attribute.COUNT, false);
+    FilterManager.GetInstance().SetPreset(config);
+    FilterManager.GetInstance().SavePreset();
 
     Product[] products;
     try {
@@ -160,13 +169,13 @@ public class HomePage extends JPanel {
     
     
     DefaultTableModel dataModel = new DefaultTableModel() {
-      public int getColumnCount() {return 1 + attributeList.size() + 1;}
+      public int getColumnCount() {return LEFT_COL_COUNT + attributeList.size() + RIGHT_COL_COUNT;}
       public int getRowCount() {return rowCount;}
       
       public boolean isCellEditable(int row, int col) {
-        return col == 0 || col == 1 + attributeList.size()
+        return col == 0 || col == LEFT_COL_COUNT + attributeList.size()
             || ((attributeList.get(col - 1) != Attribute.ID)
-            && AttributeDescriber.TypeOf(attributeList.get(col - 1)) != Type.IMAGE);
+            && AttributeDescriber.TypeOf(attributeList.get(col - LEFT_COL_COUNT)) != Type.IMAGE);
       }
       
       public String getColumnName(int col) {
@@ -174,7 +183,7 @@ public class HomePage extends JPanel {
           return "Marker";
         if(col > attributeList.size())
           return "Detaljer";
-        return AttributeDescriber.DkNameOf(attributeList.get(col - 1));
+        return AttributeDescriber.DkNameOf(attributeList.get(col - LEFT_COL_COUNT));
       }
       
       public Class getColumnClass(int col) {
@@ -182,18 +191,17 @@ public class HomePage extends JPanel {
           return String.class;
         if(col > attributeList.size()) //Details
           return Integer.class; //IntId
-        if(AttributeDescriber.TypeOf(attributeList.get(col - 1)) == Type.IMAGE)
+        if(AttributeDescriber.TypeOf(attributeList.get(col - LEFT_COL_COUNT)) == Type.IMAGE)
           return Integer.class; //temp
         return String.class;
       }
       
       public Object getValueAt(int row, int col) {
-        if(col == 0) {
+        if(col == 0)
           return selects[row];
-        }
         if(col > attributeList.size())
           return products[row].GetId();
-        return products[row].GetObject(attributeList.get(col - 1));
+        return products[row].GetObject(attributeList.get(col - LEFT_COL_COUNT));
       }
       
       public void setValueAt(Object value, int row, int col) {
@@ -204,7 +212,7 @@ public class HomePage extends JPanel {
         if(col > attributeList.size()) //Details
           return;
         
-        Attribute a = attributeList.get(col - 1);
+        Attribute a = attributeList.get(col - LEFT_COL_COUNT);
         Product p = products[row];
         switch(AttributeDescriber.TypeOf(a)) {
           case Type.INT:
@@ -238,41 +246,112 @@ public class HomePage extends JPanel {
     };
     JTable table = new JTable(dataModel);
     
+    
     TableColumn highlightColumn = table.getColumnModel().getColumn(0);
-    TableColumn detailsColumn = table.getColumnModel().getColumn(1 + attributeList.size());
+    TableColumn detailsColumn = table.getColumnModel().getColumn(LEFT_COL_COUNT + attributeList.size());
+    
+    headerRenderers = new TableHeaderRenderer[dataModel.getColumnCount()];
     
     TableHighlight tableHighlight = new TableHighlight();
     highlightColumn.setCellRenderer(tableHighlight);
     highlightColumn.setCellEditor(tableHighlight);
+    TableHeaderRenderer highlightHeaderRenderer = new TableHeaderRenderer(null);
+    highlightColumn.setHeaderRenderer(highlightHeaderRenderer);
+    headerRenderers[0] = highlightHeaderRenderer;
     highlightColumn.setMaxWidth(100);
     
     TableDetails tableDetails = new TableDetails();
     detailsColumn.setCellRenderer(tableDetails);
     detailsColumn.setCellEditor(tableDetails);
+    TableHeaderRenderer detailsHeaderRenderer = new TableHeaderRenderer(null);
+    detailsColumn.setHeaderRenderer(detailsHeaderRenderer);
+    headerRenderers[headerRenderers.length - 1] = detailsHeaderRenderer;
     detailsColumn.setMaxWidth(70);
+    
+    for(int i = 1; i <= attributeList.size(); i++) {
+      TableHeaderRenderer headerRenderer = new TableHeaderRenderer(attributeList.get(i - LEFT_COL_COUNT));
+      table.getColumnModel().getColumn(i).setHeaderRenderer(headerRenderer);
+      headerRenderers[i] = headerRenderer;
+    }
     
     table.setRowHeight(ROW_HEIGHT);
 
     return table;
   }
 
-  private JPanel CreateTableHeader(JTable table) {
-    JPanel tableHeaderPanel = new JPanel() ;
-    tableHeaderPanel.setLayout(new BoxLayout(tableHeaderPanel, BoxLayout.X_AXIS));
-  
-    //placeholder for invisioned implementation//
-    //will be replaced with panels including: column name and a filter arrow//
 
-    tableHeaderPanel.add(table.getTableHeader());
+  private JPanel CreateTableHeader(JTable table) {
+    JPanel tableHeaderPanel = new JPanel(new BorderLayout());
+  
+    JTableHeader tableHeader = table.getTableHeader();
+    tableHeader.addMouseListener(new MouseListener() {
+      public void mouseEntered(MouseEvent e) {}
+
+      public void mouseExited(MouseEvent e) {
+        int columnIndex = table.columnAtPoint(e.getPoint());
+        if(headerRenderers[columnIndex].MouseExit());
+          tableHeader.repaint();
+      }
+
+      public void mousePressed(MouseEvent e) {
+        int columnIndex = table.columnAtPoint(e.getPoint());
+        if(headerRenderers[columnIndex].MousePress());
+          tableHeader.repaint();
+      }
+
+      public void mouseReleased(MouseEvent e) {
+        int columnIndex = table.columnAtPoint(e.getPoint());
+        if(headerRenderers[columnIndex].MouseRelease());
+          tableHeader.repaint();
+      }
+
+      public void mouseClicked(MouseEvent e) {
+        if(FilterBox.GetInstance() == null) {
+          int columnIndex = table.columnAtPoint(e.getPoint());
+          if(columnIndex < LEFT_COL_COUNT || columnIndex >= LEFT_COL_COUNT + table.getColumnCount())
+            return;
+          QueryConfig config = FilterManager.GetInstance().GetCurrentPreset();
+          Attribute columnAttribute = config.GetShow(columnIndex - LEFT_COL_COUNT);
+          if(config.HasSorting(columnAttribute))
+            config.Sort(columnAttribute, !config.IsAscending(columnAttribute));
+          else
+            config.Sort(columnAttribute, true);
+        }
+      }
+    });
+    
+    tableHeader.addMouseMotionListener(new MouseMotionListener() {
+      private int previousColumnIndex = -1;
+      
+      public void mouseDragged(MouseEvent e) {}
+      public void mouseMoved(MouseEvent e) {
+        if(FilterBox.GetInstance() != null) {
+          boolean changeMade = false;
+          
+          int columnIndex = table.columnAtPoint(e.getPoint());
+          if(columnIndex != previousColumnIndex && previousColumnIndex != -1)
+            changeMade = headerRenderers[previousColumnIndex].MouseExit();
+          previousColumnIndex = columnIndex;
+          
+          changeMade = changeMade || headerRenderers[columnIndex].MouseEnter();
+          
+          if(changeMade)
+            tableHeader.repaint();
+        }
+      }
+    });
+    
+    tableHeaderPanel.add(tableHeader);
     return tableHeaderPanel;
   }
+
 
   private void CreateSearchPanel(JPanel searchPanel){ //placeholder implementation
     searchPanel.add(new TextField("test",1), BorderLayout.NORTH);
   }
   
   
-    public void OpenFilterPanel() {
+  public void OpenFilterPanel() {
     if(FilterPanel.GetInstance() != null)
       headerPanel.remove(FilterPanel.GetInstance());
     headerPanel.add(FilterPanel.MakeOrGetInstance(), BorderLayout.NORTH);

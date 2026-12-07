@@ -83,6 +83,7 @@ public class FilterManager {
         //SaveToFile()
     }
     
+    //This intentionally returns the same copy to all callers
     public QueryConfig GetCurrentPreset() {
         return currentPreset;
     }
