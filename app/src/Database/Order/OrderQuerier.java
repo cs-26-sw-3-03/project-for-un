@@ -41,7 +41,7 @@ public abstract class OrderQuerier {
 
     //Inserts an order's transcation into the database, transactions with the same product id and price are grouped together
     // and their quantities are added to a single database entry
-    protected static void InsertTransactions(int orderId, Order order, String tableName, String orderNameId) throws SQLException {
+    protected static void InsertTransactions(Order order, String tableName, String orderNameId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -83,13 +83,13 @@ public abstract class OrderQuerier {
                 TransactionKey key = entry.getKey();
                 int totalCount = entry.getValue();
 
-                stmt.setInt(parameterIndex++, orderId);
+                stmt.setInt(parameterIndex++, order.GetId());
                 stmt.setInt(parameterIndex++, key.productId);
                 stmt.setInt(parameterIndex++, totalCount);
                 stmt.setBigDecimal(parameterIndex++, key.price);
             }
 
-            querier.Execute(stmt);
+            querier.ExecuteNoCommit(stmt);
          }
     }
 
@@ -165,8 +165,6 @@ public abstract class OrderQuerier {
     
         if (order.GetId() == null) {throw new IllegalStateException("can not update an order without an ID");}
 
-        if (order.GetDate() == null) {throw new IllegalArgumentException("order date can not bee null");}
-
         if (order.GetStatus() != OrderStatus.ONGOING && order.GetStatus() != OrderStatus.COMPLETED) {
             throw new IllegalStateException("only ongoing or completed orders can be updated");
         }
@@ -177,7 +175,7 @@ public abstract class OrderQuerier {
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
-            stmt.setString(1, order.GetDate().toString());
+            stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
             stmt.setBoolean(2, order.GetStatus() == OrderStatus.COMPLETED);
             stmt.setInt(3, order.GetId());
 
@@ -204,11 +202,11 @@ public abstract class OrderQuerier {
 
             stmt.setInt(1, order.GetId());
 
-            querier.Execute(stmt);
+            querier.ExecuteNoCommit(stmt);
         }
 
-        InsertTransactions(order.GetId(), order, tableName, orderNameId);
+        InsertTransactions(order, tableName, orderNameId);
 
-
+        querier.Commit();
     }
 }

@@ -22,7 +22,7 @@ public class SupplierOrderQuerier extends OrderQuerier {
             stmt.setString(1, order.GetDate().toString());
             stmt.setBoolean(2, false);
 
-            querier.Execute(stmt);
+            querier.ExecuteNoCommit(stmt);
 
             // Here gets the auto generated supplier order ID
             try (ResultSet keys = stmt.getGeneratedKeys()) {
@@ -33,10 +33,12 @@ public class SupplierOrderQuerier extends OrderQuerier {
 
                 int generatedId = keys.getInt(1);
 
-                // Inserts the transactions using the generated order Id
-                InsertTransactions(generatedId, order, "SupplierTransaction", "supplier_order_id");
-
                 order.SetOngoing(generatedId);
+
+                // Inserts the transactions using the generated order Id
+                InsertTransactions(order, "SupplierTransaction", "supplier_order_id");
+
+                querier.Commit();
             }
         }      
 
