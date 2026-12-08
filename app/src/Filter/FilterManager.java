@@ -94,13 +94,7 @@ public class FilterManager {
     
     public void SavePreset() {
         presets.set(currentIndex, currentPreset);
-        for (Attribute a : currentPreset.GetShowList())
-          System.out.println("currPreset: " + a.toString());
-
-        System.out.println();
-        System.out.println();
-        System.out.println();
-        System.out.println();
+        
         try {
             SaveToPresetFile();
         } catch (java.io.IOException e) {
@@ -220,6 +214,8 @@ public class FilterManager {
       // ShowList - List of Attributes
       ArrayList<Attribute> showList = new ArrayList<Attribute>();
       for (String s : showListString.split("¿")) {
+        if(s.equals("null"))
+          continue;
         showList.add(Attribute.valueOf(s));
       }
       out.ShowCollection(showList);
@@ -227,6 +223,8 @@ public class FilterManager {
       // SortMap - Map of Attribute and true/false (ascending/descending)
       HashMap<Attribute, Boolean> sortMap = new HashMap<Attribute, Boolean>();
       for (String s : sortMapString.split("¿")) {
+        if(s.equals(""))
+          continue;
         int valDelim = s.indexOf('Ð');
         sortMap.put(Attribute.valueOf(s.substring(0,valDelim)), ((s.substring(valDelim+1, s.length())).equals("1") ? true : false));
       }
@@ -258,7 +256,7 @@ public class FilterManager {
             break;
 
           case FType.EQUALS: case FType.LEQ: case FType.GEQ:
-            if (val.equals("NULL")) continue;
+            if (val.equals("null")) continue;
             Object value = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
             ((SingleValueFilter)filter).SetValue(value);
             break;
