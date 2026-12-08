@@ -8,7 +8,8 @@ public class FilterBox extends JPanel {
     
     private HashMap<Attribute, FilterInputPanel> inputs;
     private JPanel filtersPanel;
-    
+    private Attribute selectedAttribute;
+    private RadioButtonSet buttonSet;
     
     private static final int FILTER_INPUT_WIDTH = 105;
     private static final int FILTER_INPUT_HEIGHT = 25;
@@ -59,6 +60,18 @@ public class FilterBox extends JPanel {
         attributePanel.add(input, BorderLayout.EAST);
     }
     
+    public void SetSelectedAttribute(Attribute a) {
+        selectedAttribute = a;
+    }
+    
+    public void StopAttributeHighlight() {
+        buttonSet.Toggle(null);
+        selectedAttribute = null;
+    }
+    
+    public Attribute GetSelectedAttribute() {
+        return selectedAttribute;
+    }
     
     private FilterBox() {
         super(new BorderLayout());
@@ -94,32 +107,24 @@ public class FilterBox extends JPanel {
         WrapLayout gridWrap = new WrapLayout();
         gridWrap.setAlignment(FlowLayout.LEADING);
         filtersPanel = new JPanel(gridWrap);
+        
+        buttonSet = new RadioButtonSet();
 
         for (Attribute attribute : Attribute.values()) {
+            final Attribute fattribute = attribute;
             //The panel responsible for showing name and input panel and such of one attribute
             JPanel attributePanel = new JPanel(new BorderLayout());
             
             JLabel nameLabel = new JLabel(AttributeDescriber.DkNameOf(attribute), SwingConstants.RIGHT);
             nameLabel.setPreferredSize(new Dimension(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT));
-            nameLabel.addMouseListener(new MouseListener()  {
-                public void mouseEntered(MouseEvent e) {
-                    nameLabel.setOpaque(true);
-                    nameLabel.setBackground(Color.PINK);
+            nameLabel.addMouseListener(new RadioButtonListener(nameLabel, buttonSet, (active) -> {
+                FilterBox box = FilterBox.GetInstance();
+                if(!active && box.GetSelectedAttribute().equals(fattribute)) {
+                    box.SetSelectedAttribute(null);
+                    return;
                 }
-                public void mouseExited(MouseEvent e) {
-                    nameLabel.setOpaque(false);
-                    nameLabel.setBackground(Color.WHITE);
-                }
-                public void mousePressed(MouseEvent e) {
-                    nameLabel.setBackground(Color.RED);
-                }
-                public void mouseReleased(MouseEvent e) {
-                    nameLabel.setBackground(Color.WHITE);
-                }
-                public void mouseClicked(MouseEvent e) {
-                    //Stuff
-                }
-            });
+                box.SetSelectedAttribute(fattribute);
+            }));
             attributePanel.add(nameLabel, BorderLayout.WEST);
             
             
@@ -131,8 +136,8 @@ public class FilterBox extends JPanel {
             JButton cycleButton = new JButton("⇆");
             cycleButton.setPreferredSize(new Dimension(CYCLE_BUTTON_WIDTH, FILTER_INPUT_HEIGHT));
             cycleButton.addMouseListener(new ButtonListener(cycleButton, (e) -> {
-                Filter newFilter = FilterManager.GetInstance().CycleFilter(attribute);
-                FilterBox.GetInstance().ReplaceFilterInput(attribute, MakeInputPanel(newFilter, AttributeDescriber.TypeOf(attribute)));
+                Filter newFilter = FilterManager.GetInstance().CycleFilter(fattribute);
+                FilterBox.GetInstance().ReplaceFilterInput(fattribute, MakeInputPanel(newFilter, AttributeDescriber.TypeOf(fattribute)));
                 Main.window.revalidate();
                 Main.window.repaint();
             }));

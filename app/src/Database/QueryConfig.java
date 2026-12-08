@@ -42,30 +42,51 @@ public class QueryConfig {
     private int offset;
     private int limit;
     
+    private static final int SHOW_LIST_SIZE = 7;
+    
     public QueryConfig(int offset, int limit) {
-        showList = new ArrayList<Attribute>();
+        showList = new ArrayList<Attribute>(SHOW_LIST_SIZE);
+        for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            showList.add(null);
         sortMap = new LinkedHashMap<Attribute, Boolean>();
         filterMap = new AttributeFilterMap();
         this.offset = offset;
         this.limit = limit;
     }
     
-    public void Show(Attribute attribute) {showList.add(attribute);}
+    public void Show(Attribute attribute) {
+        for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            if(showList.get(i) == null) {
+                showList.set(i, attribute);
+                return;
+            }
+        showList.add(attribute);
+    }
     public void ShowAt(int i, Attribute attribute) {showList.set(i, attribute);}
     public void ShowCollection(Collection<Attribute> attributes) {
       showList.clear();
       for(Attribute attribute : attributes)
         showList.add(attribute);
     }
-    public void Hide(Attribute attribute) {showList.remove(attribute);}
+    public void Hide(Attribute attribute) {
+        for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            if(showList.get(i).equals(attribute)) {
+                showList.set(i, null);
+                return;
+            }
+        showList.add(attribute);
+    }
     public void HideAt(int i, Attribute attribute) {showList.set(i, null);}
     public boolean IsHidden(Attribute attribute) {return showList.contains(attribute);}
     public Attribute GetShow(int i) {return showList.get(i);}
     public int ShownCount() {return showList.size();}
     public List<Attribute> GetShowList() {
-        ArrayList<Attribute> out = new ArrayList<Attribute>();
-        for(Attribute attribute : showList)
+        ArrayList<Attribute> out = new ArrayList<Attribute>(SHOW_LIST_SIZE);
+        int i = 0;
+        for(Attribute attribute : showList) {
             out.add(attribute);
+            i++;
+        }
         return out;
     }
     

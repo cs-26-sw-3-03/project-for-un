@@ -35,7 +35,8 @@ public class ProductQuerier {
     
     private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet, AttrToStrFunction after) {
         for(Attribute attribute : attributeSet) {
-            sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
+            if(attribute != null)
+                sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
         }
         return sql;
     }

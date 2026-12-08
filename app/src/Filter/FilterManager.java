@@ -82,6 +82,7 @@ public class FilterManager {
                 }
             }
         }
+        newPreset.Show(Attribute.ID);
         presets.add(newPreset);
         currentIndex = presets.indexOf(newPreset);
         currentPreset = newPreset.Clone();
