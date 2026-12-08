@@ -255,10 +255,33 @@ public class FilterManager {
             ((SingleValueFilter)filter).SetValue(Boolean.parseBoolean(val));
             break;
 
-          case FType.EQUALS: case FType.LEQ: case FType.GEQ:
+          case FType.EQUALS: 
             if (val.equals("null")) continue;
-            Object value = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
+            Object value = null;
+            switch(AttributeDescriber.TypeOf(attr)) {
+              case Type.INT: case Type.DECIMAL:
+                value = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
+                break;
+
+              case Type.STRING:
+                value = val;
+                break;
+
+              case Type.BOOL:
+                value = Boolean.parseBoolean(val);
+                break;
+
+              case Type.IMAGE:
+                break;
+            }
+            if (value == null) continue;
             ((SingleValueFilter)filter).SetValue(value);
+            break;
+
+          case FType.LEQ: case FType.GEQ:
+            if (val.equals("null")) continue;
+            Object numValue = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
+            ((SingleValueFilter)filter).SetValue(numValue);
             break;
 
           case FType.RANGE:
