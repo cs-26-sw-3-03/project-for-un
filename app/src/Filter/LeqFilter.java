@@ -26,4 +26,8 @@ public class LeqFilter extends SingleValueFilter<Object> {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseLeq(this);
     }
+
+    public String GetDataString() {
+      return "LEQ»" + this.value;
+    }
 }

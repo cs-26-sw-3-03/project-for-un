@@ -43,4 +43,8 @@ public class RangeFilter extends Filter {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseRange(this);
     }
+
+    public String GetDataString() {
+      return "RANGE»" + this.min + "¦" + this.max;
+    }
 }

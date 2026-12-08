@@ -26,4 +26,8 @@ public class GeqFilter extends SingleValueFilter<Object> {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseGeq(this);
     }
+
+    public String GetDataString() {
+      return "GEQ»" + this.value;
+    }
 }

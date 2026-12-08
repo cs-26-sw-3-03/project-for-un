@@ -1,6 +1,7 @@
 import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Collection;
 import java.util.Map;
 
@@ -52,6 +53,7 @@ public class QueryConfig {
     public void Show(Attribute attribute) {showList.add(attribute);}
     public void ShowAt(int i, Attribute attribute) {showList.set(i, attribute);}
     public void ShowCollection(Collection<Attribute> attributes) {
+      showList.clear();
       for(Attribute attribute : attributes)
         showList.add(attribute);
     }
@@ -70,6 +72,10 @@ public class QueryConfig {
     
     public void Sort(Attribute attribute, boolean ascending) {sortMap.put(attribute, ascending);}
     public void UnSort(Attribute attribute) {sortMap.remove(attribute);}
+    public void SortMap(Map<Attribute, Boolean> map) {
+        for(Attribute attribute : map.keySet())
+            this.sortMap.put(attribute, map.get(attribute));
+    }
     public boolean HasSorting(Attribute attribute) {return sortMap.containsKey(attribute);}
     public Boolean IsAscending(Attribute attribute) {return sortMap.get(attribute);}
     public int SortCount() {return sortMap.size();}
@@ -83,6 +89,10 @@ public class QueryConfig {
     
     public void SetFilter(Attribute attribute, Filter filter) {filterMap.Put(attribute, filter);}
     public void RemoveFilter(Attribute attribute) {filterMap.Remove(attribute);}
+    public void FilterMap(AttributeFilterMap map) {
+        for (Attribute attribute : map.GetAttributeSet())
+            this.filterMap.Put(attribute, map.Get(attribute));
+    }
     public boolean HasFilter(Attribute attribute) {return filterMap.Contains(attribute);}
     public Filter GetFilter(Attribute attribute) {return filterMap.Get(attribute);}
     public int FilterCount() {return filterMap.Size();}

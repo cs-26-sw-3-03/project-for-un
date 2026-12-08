@@ -1,4 +1,8 @@
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.nio.file.*;
+import java.math.BigDecimal;
 
 
 public class FilterManager {
@@ -12,10 +16,19 @@ public class FilterManager {
     public static final int LIMIT = 100;
 
     private FilterManager() {
-        presets = new ArrayList<QueryConfig>();
-        //ReadFromFile()
+        try {
+            presets = ReadFromPresetFile();
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+            presets = new ArrayList<QueryConfig>();
+        }
+
+        
+
         if(presets.size() == 0)
             AddPreset();
+
+        SwitchPreset(currentIndex);
     }
 
     
@@ -80,7 +93,18 @@ public class FilterManager {
     
     public void SavePreset() {
         presets.set(currentIndex, currentPreset);
-        //SaveToFile()
+        for (Attribute a : currentPreset.GetShowList())
+          System.out.println("currPreset: " + a.toString());
+
+        System.out.println();
+        System.out.println();
+        System.out.println();
+        System.out.println();
+        try {
+            SaveToPresetFile();
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+        }
     }
     
     //This intentionally returns the same copy to all callers
@@ -107,5 +131,160 @@ public class FilterManager {
         currentPreset.SetFilter(attribute, filter);
         return filter;
     }
+
+  private void SaveToPresetFile() throws java.io.IOException {
+    String data = String.valueOf(currentIndex);
+    System.out.println("EOGKGOEKGOEQKQEOKQOGK" + data);
+    // « -> '{'
+    // ¿ -> '+'
+    // Ð -> ', '
+    // ¦ -> '&'
+    // ↑ -> ';'
+    for (QueryConfig qc : presets) {
+      for (Attribute showAttr : qc.GetShowList()) {
+        data = data + showAttr + "¿";
+      }
+      data = data.substring(0, data.length()-1);
+      data = data + "↑ ";
+      System.out.println("After showList: " + data);
+
+      LinkedHashMap<Attribute, Boolean> sortMap = qc.GetSortMap();
+      for (Attribute sortAttr : sortMap.keySet()) {
+        data = data + sortAttr + "Ð" + (sortMap.get(sortAttr).equals("true") ? "1" : "0") + "¿";
+      }
+      data = data.substring(0, data.length()-1);
+      data = data + "↑ ";
+      System.out.println("After sortMap: " + data);
+
+      // AttributeFilterMap: HashMap<Attribute, Filter>
+      AttributeFilterMap filterMap = qc.GetAttributeFilterMap();
+      for (Attribute filterAttr : filterMap.GetAttributeSet()) {
+        data = data + filterAttr + "Ð" + filterMap.Get(filterAttr).GetDataString() + "¿";
+      }
+      data = data.substring(0, data.length()-1);
+      data = data + "↑ ";
+      System.out.println("After filterMap: " + data);
+
+      data = data + "«";
+    }
+    data = data.substring(0, data.length()-1);
+
+    Path path = Path.of("settings/Presets.txt");
+    if (!Files.exists(path)) throw new java.io.IOException();
+
+    try {
+      Files.write(path, data.getBytes());
+    } catch (java.io.IOException e) {
+      e.printStackTrace();
+      return;
+    }
+  }
+
+  private ArrayList<QueryConfig> ReadFromPresetFile() throws java.io.IOException {
+    String data = "";
+    Path path = Path.of("settings/Presets.txt");
+    if (!Files.exists(path)) throw new java.io.IOException();
+
+    try {
+      data = new String(Files.readString(path));
+    } catch (java.io.IOException e) {
+      e.printStackTrace();
+      return new ArrayList<QueryConfig>();
+    }
+    if (data.equals("")) return new ArrayList<QueryConfig>();
+    currentIndex = Integer.parseInt(data.substring(0, 1));
+    data = data.substring(1, data.length());
+    data = data.replace(" ", "");
+
+    System.out.println(data);
+    System.out.println();
+    System.out.println();
+
+    ArrayList<QueryConfig> loadedPresets = new ArrayList<QueryConfig>();
+
+    String[] presetList = data.split("«");
+
+    for (String preset : presetList) {
+      // Magic numbers: offset + limit, (vals are alexs' wishes)
+      if (preset.equals("")) continue;
+      System.out.println(preset);
+
+      QueryConfig out = new QueryConfig(0, 100);
+      String[] presetCollections = preset.split("↑");
+
+      String showListString   = presetCollections[0];
+      String sortMapString    = presetCollections[1];
+      String filterMapString  = presetCollections[2];
+
+      // ShowList - List of Attributes
+      ArrayList<Attribute> showList = new ArrayList<Attribute>();
+      for (String s : showListString.split("¿")) {
+        showList.add(Attribute.valueOf(s));
+      }
+      out.ShowCollection(showList);
+
+      // SortMap - Map of Attribute and true/false (ascending/descending)
+      HashMap<Attribute, Boolean> sortMap = new HashMap<Attribute, Boolean>();
+      for (String s : sortMapString.split("¿")) {
+        int valDelim = s.indexOf('Ð');
+        sortMap.put(Attribute.valueOf(s.substring(0,valDelim)), ((s.substring(valDelim+1, s.length())).equals("1") ? true : false));
+      }
+      out.SortMap(sortMap);
+
+      // FilterMap - Map of Attributes and Filters
+      AttributeFilterMap filterMap = new AttributeFilterMap();
+      for (String s : filterMapString.split("¿")) {
+        int otherDelim = s.indexOf('»');
+
+        Attribute attr = Attribute.valueOf(s.substring(0, s.indexOf('Ð')));
+        FType filterType = FType.valueOf(s.substring(s.indexOf('Ð')+1, s.indexOf('»')));
+
+        Filter filter = FilterFactory.MakeFilter(filterType);
+
+        String val = s.substring(s.indexOf('»')+1, s.length());
+
+        if (val.equals("null")) {
+          filterMap.Put(attr, filter);
+          continue;
+        }
+        switch(filterType) {
+          case FType.CONTAINS:
+            ((SingleValueFilter)filter).SetValue(val);
+            break;
+
+          case FType.EXISTS:
+            ((SingleValueFilter)filter).SetValue(Boolean.parseBoolean(val));
+            break;
+
+          case FType.EQUALS: case FType.LEQ: case FType.GEQ:
+            if (val.equals("NULL")) continue;
+            Object value = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
+            ((SingleValueFilter)filter).SetValue(value);
+            break;
+
+          case FType.RANGE:
+            int rangeDelim = val.indexOf('¦');
+            Object min;
+            Object max;
+
+            if (AttributeDescriber.TypeOf(attr) == Type.INT) {
+              min = Integer.parseInt(val.substring(0,rangeDelim));
+              max = Integer.parseInt(val.substring(rangeDelim+1, val.length()));
+            } else {
+              min = new BigDecimal(val.substring(0,rangeDelim));
+              max = new BigDecimal(val.substring(rangeDelim+1, val.length()));
+            }
+
+            ((RangeFilter)filter).SetRange(min, max);
+            break;
+        }
+        filterMap.Put(attr, filter);
+      }
+      out.FilterMap(filterMap);
+
+      loadedPresets.add(out);
+    }
+    return loadedPresets;
+  }
 }
 

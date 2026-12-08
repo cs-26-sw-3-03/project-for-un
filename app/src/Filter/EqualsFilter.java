@@ -26,4 +26,8 @@ public class EqualsFilter extends SingleValueFilter<Object> {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseEquals(this);
     }
+
+    public String GetDataString() {
+      return "EQUALS»" + this.value;
+    }
 }

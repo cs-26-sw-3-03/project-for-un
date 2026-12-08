@@ -26,4 +26,8 @@ public class ContainsFilter extends SingleValueFilter<String> {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseContains(this);
     }
+
+    public String GetDataString() {
+      return "CONTAINS»" + this.value;
+    }
 }
