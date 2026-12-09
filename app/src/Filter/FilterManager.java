@@ -126,7 +126,7 @@ public class FilterManager {
     }
 
   private void SaveToPresetFile() throws java.io.IOException {
-    String data = String.valueOf(currentIndex);
+    String data = String.valueOf(currentIndex) + "Ω";
     System.out.println("EOGKGOEKGOEQKQEOKQOGK" + data);
     // « -> '{'
     // ¿ -> '+'
@@ -185,13 +185,18 @@ public class FilterManager {
       return new ArrayList<QueryConfig>();
     }
     if (data.equals("")) return new ArrayList<QueryConfig>();
-    currentIndex = Integer.parseInt(data.substring(0, 1));
-    data = data.substring(1, data.length());
     data = data.replace(" ", "");
+
+
+    int currPresetIndex = data.indexOf('Ω');
+    currentIndex = Integer.parseInt(data.substring(0, currPresetIndex));
+    data = data.substring(currPresetIndex+1, data.length());
+
 
     System.out.println(data);
     System.out.println();
     System.out.println();
+
 
     ArrayList<QueryConfig> loadedPresets = new ArrayList<QueryConfig>();
 
