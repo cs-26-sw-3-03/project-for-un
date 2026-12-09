@@ -33,6 +33,14 @@ public class FilterBox extends JPanel {
         return INSTANCE;
     }
     
+    public AttributeFilterMap ToFilterMap() {
+        AttributeFilterMap map = new AttributeFilterMap();
+        for(Attribute attribute : Attribute.values()) {
+            map.Put(attribute, inputs.get(attribute).ToFilter());
+        }
+        return map;
+    }
+    
     private FilterInputPanel MakeInputPanel(Filter filter, Type type) {
         FilterToFilterInputVisitor visitor = new FilterToFilterInputVisitor(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT, type);
         try {
@@ -79,7 +87,9 @@ public class FilterBox extends JPanel {
 
         JButton saveButton = new JButton("Gem");
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
+            FilterManager.GetInstance().GetCurrentPreset().FilterMap(FilterBox.GetInstance().ToFilterMap());
             FilterManager.GetInstance().SavePreset();
+            HomePage.GetInstance().ReloadTablePanel();
         }));
         
         JButton deleteButton = new JButton("Slet");

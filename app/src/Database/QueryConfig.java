@@ -112,10 +112,7 @@ public class QueryConfig {
     
     public void SetFilter(Attribute attribute, Filter filter) {filterMap.Put(attribute, filter);}
     public void RemoveFilter(Attribute attribute) {filterMap.Remove(attribute);}
-    public void FilterMap(AttributeFilterMap map) {
-        for (Attribute attribute : map.GetAttributeSet())
-            this.filterMap.Put(attribute, map.Get(attribute));
-    }
+    public void FilterMap(AttributeFilterMap map) {this.filterMap = map;}
     public boolean HasFilter(Attribute attribute) {return filterMap.Contains(attribute);}
     public Filter GetFilter(Attribute attribute) {return filterMap.Get(attribute);}
     public int FilterCount() {return filterMap.Size();}

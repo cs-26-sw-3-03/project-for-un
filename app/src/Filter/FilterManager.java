@@ -62,6 +62,12 @@ public class FilterManager {
             currentIndex = presets.size() - 1;
         
         SwitchPreset(currentIndex);
+        
+        try {
+            SaveToPresetFile();
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+        }
     }
     
     public void AddPreset() {
@@ -81,8 +87,19 @@ public class FilterManager {
             }
         }
         newPreset.Show(Attribute.ID);
+        newPreset.Show(Attribute.NAME);
+        newPreset.Show(Attribute.FABRIC_ID);
+        newPreset.Show(Attribute.COMPOSITION);
+        newPreset.Show(Attribute.SIZE);
+        newPreset.Show(Attribute.COMMENTS);
+        newPreset.Show(Attribute.COUNT);
         presets.add(newPreset.Clone());
         SwitchPreset(presets.size() - 1);
+        try {
+            SaveToPresetFile();
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+        }
     }
     
     public void SetPreset(QueryConfig preset) {
@@ -127,7 +144,6 @@ public class FilterManager {
 
   private void SaveToPresetFile() throws java.io.IOException {
     String data = String.valueOf(currentIndex) + "Ω";
-    System.out.println("EOGKGOEKGOEQKQEOKQOGK" + data);
     // « -> '{'
     // ¿ -> '+'
     // Ð -> ', '
@@ -139,7 +155,6 @@ public class FilterManager {
       }
       data = data.substring(0, data.length()-1);
       data = data + "↑ ";
-      System.out.println("After showList: " + data);
 
       LinkedHashMap<Attribute, Boolean> sortMap = qc.GetSortMap();
       for (Attribute sortAttr : sortMap.keySet()) {
@@ -147,7 +162,6 @@ public class FilterManager {
       }
       data = data.substring(0, data.length()-1);
       data = data + "↑ ";
-      System.out.println("After sortMap: " + data);
 
       // AttributeFilterMap: HashMap<Attribute, Filter>
       AttributeFilterMap filterMap = qc.GetAttributeFilterMap();
@@ -156,7 +170,6 @@ public class FilterManager {
       }
       data = data.substring(0, data.length()-1);
       data = data + "↑ ";
-      System.out.println("After filterMap: " + data);
 
       data = data + "«";
     }
@@ -193,11 +206,6 @@ public class FilterManager {
     data = data.substring(currPresetIndex+1, data.length());
 
 
-    System.out.println(data);
-    System.out.println();
-    System.out.println();
-
-
     ArrayList<QueryConfig> loadedPresets = new ArrayList<QueryConfig>();
 
     String[] presetList = data.split("«");
@@ -205,7 +213,6 @@ public class FilterManager {
     for (String preset : presetList) {
       // Magic numbers: offset + limit, (vals are alexs' wishes)
       if (preset.equals("")) continue;
-      System.out.println(preset);
 
       QueryConfig out = new QueryConfig(0, 100);
       String[] presetCollections = preset.split("↑");
@@ -250,20 +257,19 @@ public class FilterManager {
           continue;
         }
         switch(filterType) {
-          case FType.CONTAINS:
-            ((SingleValueFilter)filter).SetValue(val);
-            break;
-
           case FType.EXISTS:
             ((SingleValueFilter)filter).SetValue(Boolean.parseBoolean(val));
             break;
 
-          case FType.EQUALS: 
-            if (val.equals("null")) continue;
+          case FType.EQUALS: case FType.CONTAINS: case FType.LEQ: case FType.GEQ:
             Object value = null;
             switch(AttributeDescriber.TypeOf(attr)) {
-              case Type.INT: case Type.DECIMAL:
-                value = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
+              case Type.INT:
+                value = Integer.parseInt(val);
+                break;
+                
+              case Type.DECIMAL:
+                value = new BigDecimal(val);
                 break;
 
               case Type.STRING:
@@ -274,17 +280,11 @@ public class FilterManager {
                 value = Boolean.parseBoolean(val);
                 break;
 
-              case Type.IMAGE:
-                break;
+              default: case Type.IMAGE:
+                continue;
             }
             if (value == null) continue;
             ((SingleValueFilter)filter).SetValue(value);
-            break;
-
-          case FType.LEQ: case FType.GEQ:
-            if (val.equals("null")) continue;
-            Object numValue = AttributeDescriber.TypeOf(attr) == Type.INT ? Integer.parseInt(val) : new BigDecimal(val);
-            ((SingleValueFilter)filter).SetValue(numValue);
             break;
 
           case FType.RANGE:
