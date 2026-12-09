@@ -56,10 +56,13 @@ public class HomePageTable extends JTable {
         } catch (java.sql.SQLException e) {
             System.out.println(e);
         }
-
+        
+        
+        rowCount = 0;
         for (Product p : products) {
             if (p == null) continue;
-            IdLinker.idMap.put(p.GetObject(Attribute.ID).toString(), p.GetId());
+            rowCount++;
+            //IdLinker.idMap.put(p.GetObject(Attribute.ID).toString(), p.GetId());
         }
         
         Integer[] selects = new Integer[products.length];
@@ -179,12 +182,12 @@ public class HomePageTable extends JTable {
         }
         
         setRowHeight(ROW_HEIGHT);
-    }
-    
-    
-    
-    public JTableHeader getTableHeader() {
-        JTableHeader tableHeader = super.getTableHeader();
+        
+        
+        
+        
+        
+        JTableHeader tableHeader = getTableHeader();
         tableHeader.addMouseListener(new MouseListener() {
             public void mouseEntered(MouseEvent e) {}
 
@@ -215,10 +218,12 @@ public class HomePageTable extends JTable {
                 
                 if(filterBox == null) {
                     Attribute columnAttribute = config.GetShow(columnIndex - LEFT_COL_COUNT);
-                    if(config.HasSorting(columnAttribute))
-                        config.Sort(columnAttribute, !config.IsAscending(columnAttribute));
+                    if(config.HasSorting(columnAttribute)) {
+                        config.SetOnlySort(columnAttribute, !config.IsAscending(columnAttribute));
+                    }
                     else
-                        config.Sort(columnAttribute, true);
+                        config.SetOnlySort(columnAttribute, true);
+                    HomePage.GetInstance().ReloadTablePanel();
                 }
                 else if(filterBox.GetSelectedAttribute() != null) {
                     FilterManager.GetInstance().GetCurrentPreset().ShowAt(columnIndex - LEFT_COL_COUNT, filterBox.GetSelectedAttribute());
@@ -248,7 +253,5 @@ public class HomePageTable extends JTable {
                 }
             }
         });
-        
-        return tableHeader;
     }
 }

@@ -60,13 +60,14 @@ public class QueryConfig {
                 showList.set(i, attribute);
                 return;
             }
-        showList.add(attribute);
     }
     public void ShowAt(int i, Attribute attribute) {showList.set(i, attribute);}
     public void ShowCollection(Collection<Attribute> attributes) {
       showList.clear();
+      for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            showList.add(null);
       for(Attribute attribute : attributes)
-        showList.add(attribute);
+        Show(attribute);
     }
     public void Hide(Attribute attribute) {
         for(int i = 0; i < SHOW_LIST_SIZE; i++)
@@ -93,6 +94,7 @@ public class QueryConfig {
     
     public void Sort(Attribute attribute, boolean ascending) {sortMap.put(attribute, ascending);}
     public void UnSort(Attribute attribute) {sortMap.remove(attribute);}
+    public void SetOnlySort(Attribute attribute, boolean ascending) {sortMap.clear(); Sort(attribute, ascending);}
     public void SortMap(Map<Attribute, Boolean> map) {
         for(Attribute attribute : map.keySet())
             this.sortMap.put(attribute, map.get(attribute));

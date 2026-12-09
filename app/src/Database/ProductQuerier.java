@@ -172,12 +172,10 @@ public class ProductQuerier {
             sql = sql.substring(0, sql.length() - "AND ".length());
         }
         
-        if(config.SortCount() > 0) {
-            sql += "ORDER BY ";
-            sql = AddAttributeNamesToSQL(sql, config.GetSortMap().keySet(), ((a) -> {return config.IsAscending(a) ? " ASC, " : " DESC, ";}));   
-            //Remove the last comma
-            sql = sql.substring(0, sql.length() - ", ".length());     
-        }
+        sql += "ORDER BY ";
+        sql = AddAttributeNamesToSQL(sql, config.GetSortMap().keySet(), ((a) -> {return config.IsAscending(a) ? " ASC, " : " DESC, ";}));   
+        //Remove the last comma
+        sql += " int_id ASC ";
         
         sql += " LIMIT " + config.GetLimit() + " OFFSET " + config.GetOffset() + ";";
             

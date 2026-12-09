@@ -87,7 +87,7 @@ public class FilterBox extends JPanel {
 
         JButton saveButton = new JButton("Gem");
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
-            FilterManager.GetInstance().SetPreset(FilterBox.GetInstance().ToQueryConfig());
+            //FilterManager.GetInstance().SetPreset(FilterBox.GetInstance().ToQueryConfig());
             FilterManager.GetInstance().SavePreset();
         }));
         

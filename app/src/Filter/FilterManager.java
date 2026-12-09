@@ -23,8 +23,6 @@ public class FilterManager {
             presets = new ArrayList<QueryConfig>();
         }
 
-        
-
         if(presets.size() == 0)
             AddPreset();
 
@@ -49,7 +47,7 @@ public class FilterManager {
     
     public void SwitchPreset(int i) {
         currentIndex = Math.clamp(i, 0, presets.size() - 1);
-        currentPreset = presets.get(currentIndex).Clone();
+        SetPreset(presets.get(currentIndex).Clone());
     }
     
     public void RemoveCurrentPreset() {
@@ -83,18 +81,18 @@ public class FilterManager {
             }
         }
         newPreset.Show(Attribute.ID);
-        presets.add(newPreset);
-        currentIndex = presets.indexOf(newPreset);
-        currentPreset = newPreset.Clone();
+        presets.add(newPreset.Clone());
+        SwitchPreset(presets.size() - 1);
     }
     
     public void SetPreset(QueryConfig preset) {
         currentPreset = preset;
+        if(HomePage.GetInstance() != null)
+            HomePage.GetInstance().ReloadTablePanel();
     }
     
     public void SavePreset() {
         presets.set(currentIndex, currentPreset);
-        
         try {
             SaveToPresetFile();
         } catch (java.io.IOException e) {

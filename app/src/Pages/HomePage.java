@@ -83,7 +83,6 @@ public class HomePage extends JPanel {
       tablePanel.remove(HomePageTable.GetInstance());    
       Component header = ((BorderLayout)mainPanel.getLayout()).getLayoutComponent(BorderLayout.NORTH);
       if (header != null) {
-        System.out.println("removing header");
         mainPanel.remove(header);
       }
     }
@@ -95,8 +94,13 @@ public class HomePage extends JPanel {
   
   
   public void OpenFilterPanel() {
-    if(FilterPanel.GetInstance() != null)
+    if(FilterPanel.GetInstance() != null) {
       headerPanel.remove(FilterPanel.GetInstance());
+      Component header = ((BorderLayout)mainPanel.getLayout()).getLayoutComponent(BorderLayout.NORTH);
+      if (header != null) {
+        mainPanel.remove(header);
+      }
+    }
     headerPanel.add(FilterPanel.MakeOrGetInstance(), BorderLayout.NORTH);
     mainPanel.add(HomePageTable.GetInstance().getTableHeader(), BorderLayout.NORTH);
     Main.window.revalidate();
