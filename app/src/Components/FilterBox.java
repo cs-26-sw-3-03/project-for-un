@@ -33,14 +33,6 @@ public class FilterBox extends JPanel {
         return INSTANCE;
     }
     
-    public QueryConfig ToQueryConfig() {
-        QueryConfig config = new QueryConfig(FilterManager.OFFSET, FilterManager.LIMIT);
-        for(Attribute attribute : Attribute.values()) {
-            config.SetFilter(attribute, inputs.get(attribute).ToFilter());
-        }
-        return config;
-    }
-    
     private FilterInputPanel MakeInputPanel(Filter filter, Type type) {
         FilterToFilterInputVisitor visitor = new FilterToFilterInputVisitor(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT, type);
         try {
@@ -87,7 +79,6 @@ public class FilterBox extends JPanel {
 
         JButton saveButton = new JButton("Gem");
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
-            //FilterManager.GetInstance().SetPreset(FilterBox.GetInstance().ToQueryConfig());
             FilterManager.GetInstance().SavePreset();
         }));
         
