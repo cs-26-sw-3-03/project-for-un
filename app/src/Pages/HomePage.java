@@ -39,6 +39,7 @@ public class HomePage extends JPanel {
   private int rowCount = 20;
   private int columnCount = 7;
   private HomePage() {
+    setBackground(CustomTheme.GetColor("primær_baggrund"));
     setLayout(new BorderLayout());
 
 //  tree visualisation of HomePage panels:
