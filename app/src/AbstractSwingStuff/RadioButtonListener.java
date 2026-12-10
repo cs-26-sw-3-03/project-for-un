@@ -3,7 +3,6 @@ import javax.swing.*;
 import java.util.HashMap;
 
 public class RadioButtonListener implements MouseListener {
-  private static HashMap<String, java.awt.Color> themeColors = CustomTheme.getTheme();
   private JComponent parent;
   private String colorSet;
   private ToggleFunction OnToggle;
@@ -27,27 +26,27 @@ public class RadioButtonListener implements MouseListener {
     this.colorSet = colorSet;
     this.OnToggle = OnToggle;
     parent.setOpaque(true);
-    parent.setBackground(themeColors.get(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_standard" : "_skifteknap_inaktiv_standard")));
+    parent.setBackground(CustomTheme.GetColor(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_standard" : "_skifteknap_inaktiv_standard")));
   }
 
 
   public void mouseEntered(MouseEvent e) {
-    parent.setBackground(themeColors.get(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_fremhævet" : "_skifteknap_inaktiv_fremhævet")));
+    parent.setBackground(CustomTheme.GetColor(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_fremhævet" : "_skifteknap_inaktiv_fremhævet")));
     mouseOver = true;
   }
 
   public void mouseExited(MouseEvent e) {
-    parent.setBackground(themeColors.get(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_standard" : "_skifteknap_inaktiv_standard")));
+    parent.setBackground(CustomTheme.GetColor(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_standard" : "_skifteknap_inaktiv_standard")));
     mouseOver = false;
   }
 
   public void mousePressed(MouseEvent e) {
-    parent.setBackground(themeColors.get(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_tryk" : "_skifteknap_inaktiv_tryk")));
+    parent.setBackground(CustomTheme.GetColor(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_tryk" : "_skifteknap_inaktiv_tryk")));
     mouseDown = true;
   }
 
   public void mouseReleased(MouseEvent e) {
-    parent.setBackground(themeColors.get(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_standard" : "_skifteknap_inaktiv_standard")));
+    parent.setBackground(CustomTheme.GetColor(colorSet + (buttonSet.GetSelected() == this ? "_skifteknap_aktiv_standard" : "_skifteknap_inaktiv_standard")));
     mouseDown = false;
   }
 
