@@ -31,7 +31,10 @@ public class TableHeaderRenderer implements TableCellRenderer {
         QueryConfig config = FilterManager.GetInstance().GetCurrentPreset();
         String sortIcon = (attribute == null || !config.HasSorting(attribute)) ? "" : (config.IsAscending(attribute) ? " ^" : " v");
         
-        ButtonListener buttonEmulator = new ButtonListener(p, "primær", (e) -> {});
+        boolean filterBoxAttributeSelected = FilterBox.GetInstance() != null && FilterBox.GetInstance().GetSelectedAttribute() != null;
+        boolean highlight = filterBoxAttributeSelected && attribute != null;
+        ButtonListener buttonEmulator = new ButtonListener(p, highlight ? "sekundær" : "primær", (e) -> {});
+        
         if(mouseDown && mouseOver)
             buttonEmulator.mousePressed(null);
         else if(mouseOver)

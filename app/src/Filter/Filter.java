@@ -27,5 +27,5 @@ public abstract class Filter {
     
     public abstract <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E;
 
-    public abstract String GetDataString();
+    public abstract String ToSaveString();
 }

@@ -62,7 +62,6 @@ public class HomePageTable extends JTable {
         for (Product p : products) {
             if (p == null) continue;
             rowCount++;
-            //IdLinker.idMap.put(p.GetObject(Attribute.ID).toString(), p.GetId());
         }
         
         Integer[] selects = new Integer[products.length];
@@ -75,7 +74,7 @@ public class HomePageTable extends JTable {
             
             public boolean isCellEditable(int row, int col) {
                 if(col == 0 || col == LEFT_COL_COUNT + attributeList.size())
-                    return false;
+                    return true;
                 Attribute a = (attributeList.get(col - LEFT_COL_COUNT));
                 if(a == null || a.equals(Attribute.ID) || AttributeDescriber.TypeOf(attributeList.get(col - LEFT_COL_COUNT)).equals(Type.IMAGE))
                     return false;
@@ -98,6 +97,8 @@ public class HomePageTable extends JTable {
                     return Integer.class; //IntId
                 if(attributeList.get(col - LEFT_COL_COUNT) == null)
                     return String.class;
+                if(AttributeDescriber.TypeOf(attributeList.get(col - LEFT_COL_COUNT)) == Type.BOOL)
+                    return Boolean.class;
                 if(AttributeDescriber.TypeOf(attributeList.get(col - LEFT_COL_COUNT)) == Type.IMAGE)
                     return Integer.class; //temp
                 return String.class;
@@ -188,24 +189,25 @@ public class HomePageTable extends JTable {
         
         
         JTableHeader tableHeader = getTableHeader();
+        tableHeader.setReorderingAllowed(false);
         tableHeader.addMouseListener(new MouseListener() {
             public void mouseEntered(MouseEvent e) {}
 
             public void mouseExited(MouseEvent e) {
                 int columnIndex = columnAtPoint(e.getPoint());
-                if(headerRenderers[columnIndex].MouseExit());
+                if(columnIndex != -1 && headerRenderers[columnIndex].MouseExit());
                     tableHeader.repaint();
             }
 
             public void mousePressed(MouseEvent e) {
                 int columnIndex = columnAtPoint(e.getPoint());
-                if(headerRenderers[columnIndex].MousePress());
+                if(columnIndex != -1 && headerRenderers[columnIndex].MousePress());
                     tableHeader.repaint();
             }
 
             public void mouseReleased(MouseEvent e) {
                 int columnIndex = columnAtPoint(e.getPoint());
-                if(headerRenderers[columnIndex].MouseRelease());
+                if(columnIndex != -1 && headerRenderers[columnIndex].MouseRelease());
                     tableHeader.repaint();
             }
 
@@ -216,11 +218,10 @@ public class HomePageTable extends JTable {
                 QueryConfig config = FilterManager.GetInstance().GetCurrentPreset();
                 FilterBox filterBox = FilterBox.GetInstance();
                 
-                if(filterBox == null) {
+                if(filterBox == null || filterBox.GetSelectedAttribute() == null) {
                     Attribute columnAttribute = config.GetShow(columnIndex - LEFT_COL_COUNT);
-                    if(config.HasSorting(columnAttribute)) {
+                    if(config.HasSorting(columnAttribute))
                         config.SetOnlySort(columnAttribute, !config.IsAscending(columnAttribute));
-                    }
                     else
                         config.SetOnlySort(columnAttribute, true);
                     HomePage.GetInstance().ReloadTablePanel();
@@ -236,21 +237,19 @@ public class HomePageTable extends JTable {
         tableHeader.addMouseMotionListener(new MouseMotionListener() {
             private int previousColumnIndex = -1;
             
-            public void mouseDragged(MouseEvent e) {}
+            public void mouseDragged(MouseEvent e) {mouseMoved(e);}
             public void mouseMoved(MouseEvent e) {
-                if(FilterBox.GetInstance() != null) {
-                    boolean changeMade = false;
-                    
-                    int columnIndex = columnAtPoint(e.getPoint());
-                    if(columnIndex != previousColumnIndex && previousColumnIndex != -1)
-                        changeMade = headerRenderers[previousColumnIndex].MouseExit();
-                    previousColumnIndex = columnIndex;
-                    
-                    changeMade = changeMade || headerRenderers[columnIndex].MouseEnter();
-                    
-                    if(changeMade)
-                        tableHeader.repaint();
-                }
+                boolean changeMade = false;
+                
+                int columnIndex = columnAtPoint(e.getPoint());
+                if(columnIndex != previousColumnIndex && previousColumnIndex != -1)
+                    changeMade = headerRenderers[previousColumnIndex].MouseExit();
+                previousColumnIndex = columnIndex;
+                
+                changeMade = changeMade || columnIndex == -1 || headerRenderers[columnIndex].MouseEnter();
+                
+                if(changeMade)
+                    tableHeader.repaint();
             }
         });
     }

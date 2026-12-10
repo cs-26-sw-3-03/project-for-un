@@ -56,7 +56,7 @@ public class HomePage extends JPanel {
     
           //dataTable//
     
-    OpenTablePanel();
+    ReloadTablePanel();
     tableScrollPane = new JScrollPane(tablePanel);
     tableScrollPane.getVerticalScrollBar().setUnitIncrement(12);
     
@@ -64,7 +64,7 @@ public class HomePage extends JPanel {
     
     
           //Header panel//
-    OpenFilterPanel();
+    ReloadFilterPanel();
     
     add(mainPanel, BorderLayout.CENTER);
     add(headerPanel, BorderLayout.NORTH);
@@ -90,6 +90,18 @@ public class HomePage extends JPanel {
     mainPanel.add(HomePageTable.GetInstance().getTableHeader(), BorderLayout.NORTH);
     Main.window.revalidate();
     Main.window.repaint();
+  }
+  
+  public void ReloadTableHeader() {
+    if(HomePageTable.GetInstance() != null) {
+      Component header = ((BorderLayout)mainPanel.getLayout()).getLayoutComponent(BorderLayout.NORTH);
+      if (header != null) {
+        mainPanel.remove(header);
+      }
+      mainPanel.add(HomePageTable.GetInstance().getTableHeader(), BorderLayout.NORTH);
+      Main.window.revalidate();
+      Main.window.repaint();
+    }
   }
   
   

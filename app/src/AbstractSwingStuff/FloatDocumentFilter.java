@@ -38,6 +38,9 @@ class FloatDocumentFilter extends DocumentFilter {
     while(string.length() > 1 && string.charAt(0) == '0') {
       string = string.substring(1, string.length());
     }
+    
+    if(string.length() > 0 && string.charAt(0) == ',')
+      string = "0" + string;
 
     super.replace(fb, 0, doc.getLength(), string, attrs);
   }

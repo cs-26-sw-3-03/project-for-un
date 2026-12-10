@@ -19,8 +19,4 @@ public class ExistsFilter extends SingleValueFilter<Boolean> {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseExists(this);
     }
-
-    public String GetDataString() {
-      return "EXISTS»" + this.value;
-    }
 }
