@@ -15,6 +15,8 @@ public class HomePageTable extends JTable {
     //Columns like details and highlight
     static final int LEFT_COL_COUNT = 1;
     static final int RIGHT_COL_COUNT = 1;
+    static final int DETAILS_COL_WIDTH = 70;
+    static final int HIGHLIGHT_COL_WIDTH = 100;
     
     private TableHeaderRenderer[] headerRenderers;
 
@@ -66,11 +68,11 @@ public class HomePageTable extends JTable {
         
         Integer[] selects = new Integer[products.length];
         
-        final Product[] fproducts = products;
-        final int frowCount = rowCount;
+        final Product[] fProducts = products;
+        final int fRowCount = rowCount;
         DefaultTableModel dataModel = new DefaultTableModel() {
             public int getColumnCount() {return LEFT_COL_COUNT + attributeList.size() + RIGHT_COL_COUNT;}
-            public int getRowCount() {return frowCount;}
+            public int getRowCount() {return fRowCount;}
             
             public boolean isCellEditable(int row, int col) {
                 if(col == 0 || col == LEFT_COL_COUNT + attributeList.size())
@@ -84,7 +86,7 @@ public class HomePageTable extends JTable {
             public String getColumnName(int col) {
                 if(col == 0)
                     return "Marker";
-                if(col > attributeList.size())
+                if(col == LEFT_COL_COUNT + attributeList.size() )
                     return "Detaljer";
                 Attribute a = attributeList.get(col - LEFT_COL_COUNT);
                 return a == null ? "" : AttributeDescriber.DkNameOf(a);
@@ -108,8 +110,8 @@ public class HomePageTable extends JTable {
                 if(col == 0)
                     return selects[row];
                 if(col > attributeList.size())
-                    return fproducts[row].GetId();
-                return fproducts[row].GetObject(attributeList.get(col - LEFT_COL_COUNT));
+                    return fProducts[row].GetId();
+                return fProducts[row].GetObject(attributeList.get(col - LEFT_COL_COUNT));
             }
             
             public void setValueAt(Object value, int row, int col) {
@@ -121,7 +123,7 @@ public class HomePageTable extends JTable {
                     return;
                 
                 Attribute a = attributeList.get(col - LEFT_COL_COUNT);
-                Product p = fproducts[row];
+                Product p = fProducts[row];
                 switch(AttributeDescriber.TypeOf(a)) {
                     case Type.INT:
                         try {
@@ -166,7 +168,7 @@ public class HomePageTable extends JTable {
         TableHeaderRenderer highlightHeaderRenderer = new TableHeaderRenderer(null);
         highlightColumn.setHeaderRenderer(highlightHeaderRenderer);
         headerRenderers[0] = highlightHeaderRenderer;
-        highlightColumn.setMaxWidth(100);
+        highlightColumn.setMaxWidth(HIGHLIGHT_COL_WIDTH);
         
         TableDetails tableDetails = new TableDetails();
         detailsColumn.setCellRenderer(tableDetails);
@@ -174,9 +176,9 @@ public class HomePageTable extends JTable {
         TableHeaderRenderer detailsHeaderRenderer = new TableHeaderRenderer(null);
         detailsColumn.setHeaderRenderer(detailsHeaderRenderer);
         headerRenderers[headerRenderers.length - 1] = detailsHeaderRenderer;
-        detailsColumn.setMaxWidth(70);
+        detailsColumn.setMaxWidth(DETAILS_COL_WIDTH);
         
-        for(int i = 1; i <= attributeList.size(); i++) {
+        for(int i = LEFT_COL_COUNT; i <= attributeList.size(); i++) {
             TableHeaderRenderer headerRenderer = new TableHeaderRenderer(attributeList.get(i - LEFT_COL_COUNT));
             getColumnModel().getColumn(i).setHeaderRenderer(headerRenderer);
             headerRenderers[i] = headerRenderer;

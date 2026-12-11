@@ -18,7 +18,7 @@ public class TableDetails extends AbstractCellEditor implements TableCellEditor,
     public Component getTableCellEditorComponent(JTable table, Object value, boolean selected, int row, int column) {
         lastValue = (Integer) table.getValueAt(row, column);
         
-        JPanel p = new JPanel();
+        JPanel p = new JPanel(new BorderLayout());
         JLabel l = new JLabel("…", JLabel.CENTER);
         p.add(l);
         ButtonListener eventHandler = new ButtonListener(p, "primær", (e) -> {}) {
@@ -46,7 +46,6 @@ public class TableDetails extends AbstractCellEditor implements TableCellEditor,
             }
         };
         l.addMouseListener(eventHandler);
-        p.addMouseListener(eventHandler);
         
         return p;
     }

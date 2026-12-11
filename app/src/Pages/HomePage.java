@@ -38,6 +38,8 @@ public class HomePage extends JPanel {
 
   private int rowCount = 20;
   private int columnCount = 7;
+  private final int SCROLL_UNIT_AMOUNT = 12;
+
   private HomePage() {
     setBackground(CustomTheme.GetColor("primær_baggrund"));
     setLayout(new BorderLayout());
@@ -59,7 +61,7 @@ public class HomePage extends JPanel {
     
     ReloadTablePanel();
     tableScrollPane = new JScrollPane(tablePanel);
-    tableScrollPane.getVerticalScrollBar().setUnitIncrement(12);
+    tableScrollPane.getVerticalScrollBar().setUnitIncrement(SCROLL_UNIT_AMOUNT);
     
     mainPanel.add(tableScrollPane, BorderLayout.CENTER);
     

@@ -198,7 +198,7 @@ public class FilterManager {
             firstPreset = false;
         }
 
-        Path path = Path.of("settings/Presets.txt");
+        Path path = Path.of("settings/Presets.dontedit");
         if (!Files.exists(path)) throw new java.io.IOException();
 
         Files.write(path, saveString.getBytes());
@@ -207,7 +207,7 @@ public class FilterManager {
 
     private ArrayList<QueryConfig> ReadFromPresetFile() throws java.io.IOException {
         String content;
-        Path path = Path.of("settings/Presets.txt");
+        Path path = Path.of("settings/Presets.dontedit");
         if (!Files.exists(path)) throw new java.io.IOException();
 
         try {
@@ -231,12 +231,12 @@ public class FilterManager {
         String[] presetList = presetString.split(PRESET_DELIM_S);
 
         for (String preset : presetList) {
-            // Magic numbers: offset + limit, (vals are alexs' wishes)
             if (preset.equals("")) continue;
 
             QueryConfig out = new QueryConfig(OFFSET, LIMIT);
             String[] presetCollections = preset.split(PRESET_MAP_DELIM_S);
 
+            // presets are divided into 3 things: ShowList, SortMap and FilterMap, with delimeter PRESET_MAP_DELIM
             String showListString  = presetCollections[0];
             String sortMapString   = presetCollections[1];
             String filterMapString = presetCollections[2];
