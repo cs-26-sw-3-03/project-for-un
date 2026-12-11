@@ -159,7 +159,6 @@ public class FilterManager {
     public static final String ENTRY_VALUE_DELIM_S =      String.valueOf(ENTRY_VALUE_DELIM);
     
     private void SaveToPresetFile() throws java.io.IOException {
-    
         String saveString = String.valueOf(currentIndex) + META_PRESET_DELIM_S;
         boolean firstPreset = true;
         for (QueryConfig qc : presets) {
@@ -199,7 +198,8 @@ public class FilterManager {
         }
 
         Path path = Path.of("settings/Presets.dontedit");
-        if (!Files.exists(path)) throw new java.io.IOException();
+        if (!Files.exists(path)) 
+          throw new java.io.IOException();
 
         Files.write(path, saveString.getBytes());
     }
@@ -208,7 +208,8 @@ public class FilterManager {
     private ArrayList<QueryConfig> ReadFromPresetFile() throws java.io.IOException {
         String content;
         Path path = Path.of("settings/Presets.dontedit");
-        if (!Files.exists(path)) throw new java.io.IOException();
+        if (!Files.exists(path)) 
+          throw new java.io.IOException();
 
         try {
             content = new String(Files.readString(path));
@@ -216,7 +217,9 @@ public class FilterManager {
             e.printStackTrace();
             return new ArrayList<QueryConfig>();
         }
-        if (content.equals("")) return new ArrayList<QueryConfig>();
+
+        if (content.equals("")) 
+          return new ArrayList<QueryConfig>();
 
 
         int metaPresetDelimIndex = content.indexOf(META_PRESET_DELIM);
@@ -230,6 +233,7 @@ public class FilterManager {
 
         String[] presetList = presetString.split(PRESET_DELIM_S);
 
+        int presetIndex = 0;
         for (String preset : presetList) {
             if (preset.equals("")) continue;
 
@@ -267,7 +271,18 @@ public class FilterManager {
                 int fTypeStartIndex = filterString.indexOf(ENTRY_META_DELIM) + 1;
                 int valueStartIndex = filterString.indexOf(ENTRY_META_VALUE_DELIM) + 1;
 
-                Attribute a = Attribute.valueOf(filterString.substring(0, fTypeStartIndex - 1));
+                try {
+                  Attribute a = Attribute.valueOf(filterString.substring(0, fTypeStartIndex - 1));
+                } catch (java.lang.IllegalArgumentException e) {
+                  System.out.println(filterString);
+                  // BIG SAD :(
+                  //
+                  //
+                  JOptionPane.showMessageDialog("Fejl i læsning af attributter fra dine presets.\r\n Vil du slette dette preset og prøve igen?");
+                  DeletePreset();
+                  TryReadPresetFileAgain();
+
+                }
                 FType filterType = FType.valueOf(filterString.substring(fTypeStartIndex, valueStartIndex - 1));
 
                 Filter filter = FilterFactory.MakeFilter(filterType);
@@ -305,6 +320,7 @@ public class FilterManager {
             
             out.FilterMap(filterMap);
             loadedPresets.add(out);
+            presetIndex++;
         }
         return loadedPresets;
     }
