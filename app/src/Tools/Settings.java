@@ -16,6 +16,7 @@ public class Settings {
     try {
       data = new String(Files.readString(path));
     } catch (java.io.IOException e) {
+      ErrorManager.ShowError("Indstillinger fil kunne ikke findes");
       e.printStackTrace();
       return;
     }
@@ -53,6 +54,7 @@ public class Settings {
     try {
       data = new String(Files.readString(path));
     } catch (java.io.IOException e) {
+      ErrorManager.ShowError("Indstillinger fil kunne ikke findes");
       e.printStackTrace();
       return;
     }
@@ -62,6 +64,7 @@ public class Settings {
     try {
       Files.write(path, data.getBytes());
     } catch (java.io.IOException e) {
+      ErrorManager.ShowError("Kunne ikke gemme indstillinger");
       e.printStackTrace();
       return;
     }

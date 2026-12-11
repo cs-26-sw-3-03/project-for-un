@@ -91,7 +91,7 @@ public class ProductDetailsPage extends JPanel {
       attributeObjects.put(attribute, isText ? field : checkBox);
     }
 
-    JLabel confirm = new JLabel("Save Changes");
+    JLabel confirm = new JLabel("Gem Ændringer");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     // Handle updating db with new details
@@ -141,12 +141,16 @@ public class ProductDetailsPage extends JPanel {
               attributeValueMap.Put(attribute, value);
             break;
         }
+      confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
+      confirm.setBorder(null);
       }
       try {
         ProductQuerier.SetAttributes(int_id, attributeValueMap);
       } catch (java.sql.SQLException sqlE) {
+        ErrorManager.ShowError("Databasen fejlede med at ændre produktet");
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
         System.out.println(sqlE);
-        // Show popup to warn user
       }
     }));
     tempPanel.add(confirm);

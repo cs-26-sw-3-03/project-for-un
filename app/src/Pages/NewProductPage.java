@@ -63,7 +63,7 @@ public class NewProductPage extends JPanel {
       tempPanel.add(subPanel);
     }
 
-    JLabel confirm = new JLabel("Make Product");
+    JLabel confirm = new JLabel("Lav Produkt");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     confirm.addMouseListener(new ButtonListener(confirm, (e) -> {
@@ -107,18 +107,27 @@ public class NewProductPage extends JPanel {
         }
       }
       Product product;
+      confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
+      confirm.setBorder(null);
       try {
         product = ProductQuerier.MakeProduct(attributeValueMap);
       } catch (IllegalArgumentException argE) {
+        // Error
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
         System.out.println(argE);
         return;
         // Show popup to warn user
       } catch (java.sql.SQLException sqlE) {
+        ErrorManager.ShowError("Databasen fejlede med at tilføje produktet");
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
         sqlE.printStackTrace(System.out);
         return;
         // Show popup to warn user
       }
       System.out.println(product);
+      PageSwitcher.switchPage(Pages.HOME_PAGE);
     }));
     tempPanel.add(confirm);
 

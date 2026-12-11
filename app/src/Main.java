@@ -17,6 +17,8 @@ public class Main {
     Settings.GetSettingsFromSettingsfile();
     CustomTheme.ReadThemesFromThemefile();
 
+    ErrorManager.ShowError("");
+
     // Load window
     SwingUtilities.invokeLater(new Runnable() {
       public void run() { showWindow(); }
