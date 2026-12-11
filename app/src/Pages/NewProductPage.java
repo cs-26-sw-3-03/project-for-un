@@ -107,7 +107,6 @@ public class NewProductPage extends JPanel {
         }
       }
       Product product;
-      System.out.println("Changed attributes: " + attributeValueMap.Values());
       try {
         product = ProductQuerier.MakeProduct(attributeValueMap);
       } catch (IllegalArgumentException argE) {

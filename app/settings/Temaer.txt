@@ -11,6 +11,13 @@
   "godkend_knap_fremhævet":               "#2C9648"
   "godkend_knap_tryk":                    "#237839"
   
+  "primær_skifteknap_aktiv_standard":     "#888888"
+  "primær_skifteknap_aktiv_fremhævet":    "#664444"
+  "primær_skifteknap_aktiv_tryk":         "#442222"
+  "primær_skifteknap_inaktiv_standard":   "#FFFFFF"
+  "primær_skifteknap_inaktiv_fremhævet":  "#FFAAAA"
+  "primær_skifteknap_inaktiv_tryk":       "#FF4444"
+  
   "filter_skifteknap_aktiv_standard":     "#99FF99"
   "filter_skifteknap_aktiv_fremhævet":    "#55FF55"
   "filter_skifteknap_aktiv_tryk":         "#11FF11"

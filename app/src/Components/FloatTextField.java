@@ -9,6 +9,8 @@ public class FloatTextField extends JTextField{
   @Override
   public String getText() {
     String text = super.getText();
+    if(text.length() > 0 && text.charAt(text.length() - 1) == ',')
+        text += "0";
     return text.replace(",", ".");
   }
 }

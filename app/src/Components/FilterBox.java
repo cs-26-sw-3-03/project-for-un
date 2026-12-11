@@ -8,7 +8,8 @@ public class FilterBox extends JPanel {
     
     private HashMap<Attribute, FilterInputPanel> inputs;
     private JPanel filtersPanel;
-    
+    private Attribute selectedAttribute;
+    private RadioButtonSet buttonSet;
     
     private static final int FILTER_INPUT_WIDTH = 105;
     private static final int FILTER_INPUT_HEIGHT = 25;
@@ -32,18 +33,23 @@ public class FilterBox extends JPanel {
         return INSTANCE;
     }
     
-    public QueryConfig ToQueryConfig() {
-        QueryConfig config = new QueryConfig(FilterManager.OFFSET, FilterManager.LIMIT);
+    public AttributeFilterMap ToFilterMap() {
+        AttributeFilterMap map = new AttributeFilterMap();
         for(Attribute attribute : Attribute.values()) {
-            config.SetFilter(attribute, inputs.get(attribute).ToFilter());
+            map.Put(attribute, inputs.get(attribute).ToFilter());
         }
-        return config;
+        return map;
     }
     
-    private FilterInputPanel MakeInputPanel(Filter filter, Type type) {
-        FilterToFilterInputVisitor visitor = new FilterToFilterInputVisitor(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT, type);
+    private FilterInputPanel MakeInputPanel(Filter filter, Attribute attribute) {
+        FilterToFilterInputVisitor visitor = new FilterToFilterInputVisitor(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT, AttributeDescriber.TypeOf(attribute));
         try {
-            return filter.Accept(visitor);
+            FilterInputPanel panel = filter.Accept(visitor);
+            panel.OnChange(() -> {
+                FilterManager.GetInstance().GetCurrentPreset().SetFilter(attribute, panel.ToFilter());
+                HomePage.GetInstance().ReloadTablePanel();
+            });
+            return panel;
         }
         catch (ImpossibleException e) {
             return null;
@@ -59,6 +65,18 @@ public class FilterBox extends JPanel {
         attributePanel.add(input, BorderLayout.EAST);
     }
     
+    public void SetSelectedAttribute(Attribute a) {
+        selectedAttribute = a;
+    }
+    
+    public void StopAttributeHighlight() {
+        buttonSet.Toggle(null);
+        selectedAttribute = null;
+    }
+    
+    public Attribute GetSelectedAttribute() {
+        return selectedAttribute;
+    }
     
     private FilterBox() {
         super(new BorderLayout());
@@ -74,8 +92,9 @@ public class FilterBox extends JPanel {
 
         JButton saveButton = new JButton("Gem");
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
-            FilterManager.GetInstance().SetPreset(FilterBox.GetInstance().ToQueryConfig());
+            FilterManager.GetInstance().GetCurrentPreset().FilterMap(FilterBox.GetInstance().ToFilterMap());
             FilterManager.GetInstance().SavePreset();
+            HomePage.GetInstance().ReloadTablePanel();
         }));
         
         JButton deleteButton = new JButton("Slet");
@@ -94,36 +113,28 @@ public class FilterBox extends JPanel {
         WrapLayout gridWrap = new WrapLayout();
         gridWrap.setAlignment(FlowLayout.LEADING);
         filtersPanel = new JPanel(gridWrap);
+        
+        buttonSet = new RadioButtonSet();
 
         for (Attribute attribute : Attribute.values()) {
+            final Attribute fattribute = attribute;
             //The panel responsible for showing name and input panel and such of one attribute
             JPanel attributePanel = new JPanel(new BorderLayout());
             
             JLabel nameLabel = new JLabel(AttributeDescriber.DkNameOf(attribute), SwingConstants.RIGHT);
             nameLabel.setPreferredSize(new Dimension(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT));
-            nameLabel.addMouseListener(new MouseListener()  {
-                public void mouseEntered(MouseEvent e) {
-                    nameLabel.setOpaque(true);
-                    nameLabel.setBackground(Color.PINK);
-                }
-                public void mouseExited(MouseEvent e) {
-                    nameLabel.setOpaque(false);
-                    nameLabel.setBackground(Color.WHITE);
-                }
-                public void mousePressed(MouseEvent e) {
-                    nameLabel.setBackground(Color.RED);
-                }
-                public void mouseReleased(MouseEvent e) {
-                    nameLabel.setBackground(Color.WHITE);
-                }
-                public void mouseClicked(MouseEvent e) {
-                    //Stuff
-                }
-            });
+            nameLabel.addMouseListener(new RadioButtonListener(nameLabel, buttonSet, (active) -> {
+                FilterBox box = FilterBox.GetInstance();
+                if(!active && box.GetSelectedAttribute().equals(fattribute))
+                    box.SetSelectedAttribute(null);
+                else
+                    box.SetSelectedAttribute(fattribute);
+                HomePage.GetInstance().ReloadTableHeader();
+            }));
             attributePanel.add(nameLabel, BorderLayout.WEST);
             
             
-            FilterInputPanel inputPanel = MakeInputPanel(currentPreset.GetFilter(attribute), AttributeDescriber.TypeOf(attribute));
+            FilterInputPanel inputPanel = MakeInputPanel(currentPreset.GetFilter(attribute), attribute);
             attributePanel.add(inputPanel, BorderLayout.EAST);
             inputs.put(attribute, inputPanel);
             
@@ -131,10 +142,12 @@ public class FilterBox extends JPanel {
             JButton cycleButton = new JButton("⇆");
             cycleButton.setPreferredSize(new Dimension(CYCLE_BUTTON_WIDTH, FILTER_INPUT_HEIGHT));
             cycleButton.addMouseListener(new ButtonListener(cycleButton, (e) -> {
-                Filter newFilter = FilterManager.GetInstance().CycleFilter(attribute);
-                FilterBox.GetInstance().ReplaceFilterInput(attribute, MakeInputPanel(newFilter, AttributeDescriber.TypeOf(attribute)));
-                Main.window.revalidate();
-                Main.window.repaint();
+                Filter newFilter = FilterManager.GetInstance().CycleFilter(fattribute);
+                FilterBox.GetInstance().ReplaceFilterInput(fattribute, MakeInputPanel(newFilter, fattribute));
+                FilterManager.GetInstance().GetCurrentPreset().SetFilter(attribute, inputs.get(attribute).ToFilter());
+                HomePage.GetInstance().ReloadTablePanel();
+                revalidate();
+                repaint();
             }));
             attributePanel.add(cycleButton, BorderLayout.CENTER);
             

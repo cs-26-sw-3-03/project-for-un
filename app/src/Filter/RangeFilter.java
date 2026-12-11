@@ -43,4 +43,10 @@ public class RangeFilter extends Filter {
     public <T, E extends Throwable> T Accept(IFilterVisitor<T, E> visitor) throws E {
         return visitor.CaseRange(this);
     }
+
+    public String ToSaveString() {
+        if(!IsActive())
+            return GetFType() + FilterManager.ENTRY_META_VALUE_DELIM_S + FilterManager.ENTRY_VALUE_DELIM_S;
+        return GetFType() + FilterManager.ENTRY_META_VALUE_DELIM_S + this.min + FilterManager.ENTRY_VALUE_DELIM_S + this.max;
+    }
 }

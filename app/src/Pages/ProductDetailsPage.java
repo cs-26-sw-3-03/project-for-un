@@ -142,7 +142,6 @@ public class ProductDetailsPage extends JPanel {
             break;
         }
       }
-      System.out.println("Changed attributes: " + attributeValueMap.Values());
       try {
         ProductQuerier.SetAttributes(int_id, attributeValueMap);
       } catch (java.sql.SQLException sqlE) {
