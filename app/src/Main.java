@@ -68,7 +68,6 @@ public class Main {
 
     //Draw to window
     window.add(mainPanel);
-    window.pack();
 
     window.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
@@ -87,8 +86,8 @@ public class Main {
     EventQueue.invokeLater(() -> {
       contextPanel.setBounds(0, 0, paneOfContent.getWidth(), paneOfContent.getHeight());
       popupPanel.setBounds(0, 0, paneOfContent.getWidth(), paneOfContent.getHeight()-1);
+      window.pack();
+      window.setVisible(true);
     });
-
-    window.setVisible(true);
   }
 }
