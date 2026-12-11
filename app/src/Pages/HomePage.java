@@ -49,18 +49,17 @@ public class HomePage extends JPanel {
 //         -> headerPanel -> filterPanel
 // HomePage
 //        L-> mainPanel -> tableScrollPane -> tablePanel -> table
-//                     L-> tableHeader
+//                                        L-> tableHeader
 
     headerPanel = new JPanel(new BorderLayout());
     mainPanel = new JPanel(new BorderLayout());
       
     tablePanel = new JPanel(new BorderLayout());
-    JScrollPane tableScrollpane = new JScrollPane(tablePanel);
+    tableScrollPane = new JScrollPane(tablePanel);
     
           //dataTable//
     
     ReloadTablePanel();
-    tableScrollPane = new JScrollPane(tablePanel);
     tableScrollPane.getVerticalScrollBar().setUnitIncrement(SCROLL_UNIT_AMOUNT);
     
     mainPanel.add(tableScrollPane, BorderLayout.CENTER);
@@ -77,47 +76,31 @@ public class HomePage extends JPanel {
     if(HomePageTable.GetInstance() != null)
       tablePanel.remove(HomePageTable.GetInstance());
     tablePanel.add(HomePageTable.MakeOrGetInstance(), BorderLayout.CENTER);
+    tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
     Main.window.revalidate();
     Main.window.repaint();
   }
   
   public void ReloadTablePanel() {
-    if(HomePageTable.GetInstance() != null) {
-      tablePanel.remove(HomePageTable.GetInstance());    
-      Component header = ((BorderLayout)mainPanel.getLayout()).getLayoutComponent(BorderLayout.NORTH);
-      if (header != null) {
-        mainPanel.remove(header);
-      }
-    }
+    if(HomePageTable.GetInstance() != null)
+      tablePanel.remove(HomePageTable.GetInstance());
     tablePanel.add(HomePageTable.MakeInstance(), BorderLayout.CENTER);
-    mainPanel.add(HomePageTable.GetInstance().getTableHeader(), BorderLayout.NORTH);
+    tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
     Main.window.revalidate();
     Main.window.repaint();
   }
   
   public void ReloadTableHeader() {
-    if(HomePageTable.GetInstance() != null) {
-      Component header = ((BorderLayout)mainPanel.getLayout()).getLayoutComponent(BorderLayout.NORTH);
-      if (header != null) {
-        mainPanel.remove(header);
-      }
-      mainPanel.add(HomePageTable.GetInstance().getTableHeader(), BorderLayout.NORTH);
-      Main.window.revalidate();
-      Main.window.repaint();
-    }
+    tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
+    Main.window.revalidate();
+    Main.window.repaint();
   }
   
   
   public void OpenFilterPanel() {
-    if(FilterPanel.GetInstance() != null) {
+    if(FilterPanel.GetInstance() != null)
       headerPanel.remove(FilterPanel.GetInstance());
-      Component header = ((BorderLayout)mainPanel.getLayout()).getLayoutComponent(BorderLayout.NORTH);
-      if (header != null) {
-        mainPanel.remove(header);
-      }
-    }
     headerPanel.add(FilterPanel.MakeOrGetInstance(), BorderLayout.NORTH);
-    mainPanel.add(HomePageTable.GetInstance().getTableHeader(), BorderLayout.NORTH);
     Main.window.revalidate();
     Main.window.repaint();
   }
