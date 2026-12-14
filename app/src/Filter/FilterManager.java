@@ -361,7 +361,7 @@ public class FilterManager {
           String preset = presets[i-1];
           if (preset.equals("") || i-1 == presetIndexToDelete)
             continue;
-          out = out + (i-1 < presets.length && i-1 > 0 ? "«" : "") + preset;
+          out = out + (i-1 < presets.length && i-1 > 0 ? PRESET_DELIM_S : "") + preset;
         }
 
         Files.write(path, out.getBytes());
