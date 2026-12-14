@@ -150,7 +150,7 @@ public class AttributeValueMap implements IAttributeMap{
     public AttributeValueMap NoGeneratedClone() {
         AttributeValueMap clone = new AttributeValueMap();
         for (Attribute a : Attribute.values()) {
-            if (AttributeDescriber.IsGenerated(a) == true)
+            if (AttributeDescriber.Generated(a))
                 continue;
             if (map.containsKey(a))
                 clone.Put(a, map.get(a));

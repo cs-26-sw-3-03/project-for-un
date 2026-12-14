@@ -30,47 +30,26 @@ public class ProductQuerier {
     //Adds the attribute database names to the string sequentially. If before or after are provided, they produce a string based on the attribute to be placed before or after the attribute name.
     
 
-    private static String AddAttributeNamesToSQL(String sql, Set<Attribute> attributeSet) {
+    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet) {
         return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);
     }
 
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet) {
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet) {
         return AddAttributeNamesToSQL(sql, before, attributeSet, empty);
     }
     
-    private static String AddAttributeNamesToSQL(String sql, Set<Attribute> attributeSet, AttrToStrFunction after) {
+    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet, AttrToStrFunction after) {
         return AddAttributeNamesToSQL(sql, empty, attributeSet, after);
     }
     
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet, AttrToStrFunction after) {
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet, AttrToStrFunction after) {
         for(Attribute attribute : Attribute.values()) {
             if (!attributeSet.contains(attribute)) continue;
 
             sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
         }
->>>>>>> origin/junctionAttributesForPrice
         return sql;
     }
-    
-
-    private static String AddAttributeNonGeneratedToSQL(String sql, Set<Attribute> attributeSet)                           
-        {return AddAttributeNonGeneratedToSQL(sql, empty, attributeSet, empty);}
-
-    private static String AddAttributeNonGeneratedToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet) 
-        {return AddAttributeNonGeneratedToSQL(sql, before, attributeSet, empty);}
-
-    private static String AddAttributeNonGeneratedToSQL(String sql, Set<Attribute> attributeSet, AttrToStrFunction after)  
-        {return AddAttributeNonGeneratedToSQL(sql, empty, attributeSet, after);}
-    
-    private static String AddAttributeNonGeneratedToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet, AttrToStrFunction after) {
-        for(Attribute attribute : attributeSet) {
-            if (AttributeDescriber.IsGenerated(attribute))
-                continue;
-            sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
-        }
-        return sql;
-    }
-
     
     
     public static Product ProductFromResultSet(ResultSet res, Set<Attribute> attributeSet) throws SQLException {
