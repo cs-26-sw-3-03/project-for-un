@@ -7,12 +7,9 @@ public class KeyboardShortcuts {
 
   private static Set<Integer> pressedKeys = new HashSet<>();
   
-  public static void Install() {
-    System.out.println("KeyboardShortcuts Installed!");
-    
+  public static void Initialize() {
     KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
       int keyCode = e.getKeyCode();
-      // System.out.println("KeyTyped: " + KeyEvent.KEY_TYPED + " AND getID: " + e.getID());
 
       if (e.getID() == KeyEvent.KEY_PRESSED) 
         if(pressedKeys.add(keyCode))
@@ -28,48 +25,45 @@ public class KeyboardShortcuts {
   }
 
   private static boolean KeyPressed(int keyCode, int modifiers) {
-    // Ignore text input fields
-    // if (isInputComponent(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()))
-    //   return false;
-
     // Handle Keys
     switch (keyCode) {
       case KeyEvent.VK_SPACE:
         if (modifiers != InputEvent.CTRL_DOWN_MASK)
           return false;
 
-        // Toggle:
         if (Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE").equals("toggle"))
           return PopupManager.Toggle(Popups.SelectedProduct);
         else 
           return PopupManager.Show(Popups.SelectedProduct);
+
+      case KeyEvent.VK_1: case KeyEvent.VK_2: case KeyEvent.VK_3: case KeyEvent.VK_4: case KeyEvent.VK_5:
+      case KeyEvent.VK_6: case KeyEvent.VK_7: case KeyEvent.VK_8: case KeyEvent.VK_9: case KeyEvent.VK_0:
+        if (modifiers != InputEvent.CTRL_DOWN_MASK || Main.currentPage != Pages.HOME_PAGE)
+          return false;
+
+        int filterIndex;
+        //0 button maps to 10
+        if(keyCode == KeyEvent.VK_0)
+          filterIndex = 10;
+        else
+          //The constants have the same values as '0' - '9', so subtracting 48 returns the numeric value
+          filterIndex = keyCode - 48;
+        
+        // - 1 to get real index starting at 0 instead of 1
+        FilterPanel.GetInstance().SwitchPreset(filterIndex - 1);
     }
     return false;
   }
 
   private static boolean KeyRelease(int keyCode, int modifiers) {
-    // Ignore text input fields
-    // if (isInputComponent(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner()))
-    //   return false;
-
     // Handle Keys
     switch (keyCode) {
       case KeyEvent.VK_SPACE:
-        // System.out.println("SPACE PRESSED");
-        // if (modifiers != InputEvent.CTRL_DOWN_MASK)
-        //   return false;
 
-        //Holding, Release:
         if (!Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE").equals("toggle"))
           return PopupManager.Hide(Popups.SelectedProduct);
         return true;
     }
     return false;
-  }
-      
-  private static boolean IsInputComponent(Component c) {
-    return c instanceof javax.swing.text.JTextComponent
-        || c instanceof JComboBox
-        || c instanceof JSpinner;
   }
 }

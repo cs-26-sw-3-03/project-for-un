@@ -30,7 +30,7 @@ public class Main {
     window.setLocationRelativeTo(null);
 
     // Activate Shortcut Listener
-    KeyboardShortcuts.Install();
+    KeyboardShortcuts.Initialize();
 
     // Main Panel
     mainPanel = new JPanel(new BorderLayout(0,0));
