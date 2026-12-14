@@ -72,30 +72,28 @@ public class NewProductPage extends JPanel {
       for (Attribute attribute : Attribute.values()) {
         JComponent obj = attributeObjects.get(attribute);
 
-        String objText;
+        String objText = "null";
+        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL)
+          objText = ((JTextComponent)obj).getText();
+
+        if (objText.equals("") && AttributeDescriber.Required(attribute)) {
+          confirm.setBackground(Color.RED);
+          confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+          ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+          return;
+        }
+
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             attributeValueMap.Put(attribute, objText);
             break;
               
           case Type.INT:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             Object value = Integer.parseInt(objText);
             attributeValueMap.Put(attribute, value);
             break;
 
           case Type.DECIMAL:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             value = new BigDecimal(objText);
             attributeValueMap.Put(attribute, value);
             break;
@@ -115,16 +113,14 @@ public class NewProductPage extends JPanel {
         // Error
         confirm.setBackground(Color.RED);
         confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-        System.out.println(argE);
+        ErrorManager.ShowError(argE.getMessage());
         return;
-        // Show popup to warn user
       } catch (java.sql.SQLException sqlE) {
-        ErrorManager.ShowError("Databasen fejlede med at tilføje produktet");
+        ErrorManager.ShowError(sqlE.getMessage());
         confirm.setBackground(Color.RED);
         confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
         sqlE.printStackTrace(System.out);
         return;
-        // Show popup to warn user
       }
       System.out.println(product);
       PageSwitcher.switchPage(Pages.HOME_PAGE);

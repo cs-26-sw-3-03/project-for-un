@@ -103,33 +103,30 @@ public class ProductDetailsPage extends JPanel {
 
         Object productValue = product.GetObject(attribute);
 
-        String objText;
+        String objText = "null";
+        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL)
+          objText = ((JTextComponent)obj).getText();
+
+        if (objText.equals("") && AttributeDescriber.Required(attribute)) {
+          confirm.setBackground(Color.RED);
+          confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+          ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+          return;
+        }
 
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-              continue;
-
             if (productValue == null|| !productValue.equals(objText))
               attributeValueMap.Put(attribute, objText);
             break;
 
           case Type.INT:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-              continue;
-
             Object value = Integer.parseInt(objText);
             if (productValue == null|| !productValue.equals(value))
               attributeValueMap.Put(attribute, value);
             break;
 
           case Type.DECIMAL:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-              continue;
-
             value = new BigDecimal(objText);
             if (productValue == null|| !productValue.equals(value))
               attributeValueMap.Put(attribute, value);
@@ -147,11 +144,12 @@ public class ProductDetailsPage extends JPanel {
       try {
         ProductQuerier.SetAttributes(int_id, attributeValueMap);
       } catch (java.sql.SQLException sqlE) {
-        ErrorManager.ShowError("Databasen fejlede med at ændre produktet");
+        ErrorManager.ShowError(sqlE.getMessage());
         confirm.setBackground(Color.RED);
         confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-        System.out.println(sqlE);
-      }
+        sqlE.printStackTrace(System.out);
+        return;
+        }
     }));
     tempPanel.add(confirm);
 
