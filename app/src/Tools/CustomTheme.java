@@ -55,7 +55,7 @@ public class CustomTheme {
     try {
       data = new String(Files.readString(path));
     } catch (java.io.IOException e) {
-      ErrorManager.ShowError("Temaer filen kunne ikke findes");
+      ErrorManager.ShowError("Temaer.txt kunne ikke findes");
       e.printStackTrace();
       return;
     }

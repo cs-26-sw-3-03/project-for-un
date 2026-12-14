@@ -103,16 +103,18 @@ public class ProductDetailsPage extends JPanel {
 
         Object productValue = product.GetObject(attribute);
 
-        String objText = "null";
-        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL)
+        String objText;
+        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL) {
           objText = ((JTextComponent)obj).getText();
 
-        if (objText.equals("") && AttributeDescriber.Required(attribute)) {
-          confirm.setBackground(Color.RED);
-          confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-          ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
-          return;
+          if (objText.equals("") && AttributeDescriber.Required(attribute)) {
+            confirm.setBackground(Color.RED);
+            confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+            ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+            return;
+          }
         }
+
 
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 

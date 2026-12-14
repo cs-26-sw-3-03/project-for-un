@@ -16,7 +16,7 @@ public class Settings {
     try {
       data = new String(Files.readString(path));
     } catch (java.io.IOException e) {
-      ErrorManager.ShowError("Indstillinger fil kunne ikke findes");
+      ErrorManager.ShowError("indstillinger.txt kunne ikke findes");
       e.printStackTrace();
       return;
     }
@@ -54,7 +54,7 @@ public class Settings {
     try {
       data = new String(Files.readString(path));
     } catch (java.io.IOException e) {
-      ErrorManager.ShowError("Indstillinger fil kunne ikke findes");
+      ErrorManager.ShowError("indstillinger.txt kunne ikke findes");
       e.printStackTrace();
       return;
     }
