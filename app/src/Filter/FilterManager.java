@@ -46,7 +46,9 @@ public class FilterManager {
     }
     
     public void SwitchPreset(int i) {
-        currentIndex = Math.clamp(i, 0, presets.size() - 1);
+        if(i < 0 || i >= presets.size())
+            return;
+        currentIndex = i;
         SetPreset(presets.get(currentIndex).Clone());
     }
     
