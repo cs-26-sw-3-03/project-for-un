@@ -51,6 +51,14 @@ public class KeyboardShortcuts {
         
         // - 1 to get real index starting at 0 instead of 1
         FilterPanel.GetInstance().SwitchPreset(filterIndex - 1);
+        return true;
+        
+      case KeyEvent.VK_S:
+        if (modifiers != InputEvent.CTRL_DOWN_MASK || Main.currentPage != Pages.HOME_PAGE || FilterBox.GetInstance() == null)
+          return false;
+        
+        FilterBox.GetInstance().Save();
+        return true;
     }
     return false;
   }
