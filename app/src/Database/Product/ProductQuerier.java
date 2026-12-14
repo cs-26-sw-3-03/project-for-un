@@ -29,17 +29,47 @@ public class ProductQuerier {
     
     //Adds the attribute database names to the string sequentially. If before or after are provided, they produce a string based on the attribute to be placed before or after the attribute name.
     
-    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet)                           {return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);}
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet) {return AddAttributeNamesToSQL(sql, before, attributeSet, empty);}
-    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet, AttrToStrFunction after)  {return AddAttributeNamesToSQL(sql, empty, attributeSet, after);}
+
+    private static String AddAttributeNamesToSQL(String sql, Set<Attribute> attributeSet) {
+        return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);
+    }
+
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet) {
+        return AddAttributeNamesToSQL(sql, before, attributeSet, empty);
+    }
     
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet, AttrToStrFunction after) {
-        for(Attribute attribute : Attribute.values())
-            if(attribute != null && attributeSet.contains(attribute))
-                sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
+    private static String AddAttributeNamesToSQL(String sql, Set<Attribute> attributeSet, AttrToStrFunction after) {
+        return AddAttributeNamesToSQL(sql, empty, attributeSet, after);
+    }
+    
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet, AttrToStrFunction after) {
+        for(Attribute attribute : Attribute.values()) {
+            if (!attributeSet.contains(attribute)) continue;
+
+            sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
+        }
+>>>>>>> origin/junctionAttributesForPrice
         return sql;
     }
     
+
+    private static String AddAttributeNonGeneratedToSQL(String sql, Set<Attribute> attributeSet)                           
+        {return AddAttributeNonGeneratedToSQL(sql, empty, attributeSet, empty);}
+
+    private static String AddAttributeNonGeneratedToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet) 
+        {return AddAttributeNonGeneratedToSQL(sql, before, attributeSet, empty);}
+
+    private static String AddAttributeNonGeneratedToSQL(String sql, Set<Attribute> attributeSet, AttrToStrFunction after)  
+        {return AddAttributeNonGeneratedToSQL(sql, empty, attributeSet, after);}
+    
+    private static String AddAttributeNonGeneratedToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet, AttrToStrFunction after) {
+        for(Attribute attribute : attributeSet) {
+            if (AttributeDescriber.IsGenerated(attribute))
+                continue;
+            sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
+        }
+        return sql;
+    }
 
     
     
@@ -89,6 +119,7 @@ public class ProductQuerier {
     
     
     public static void SetAttributes(int id, AttributeValueMap attributeMap) throws SQLException {        
+        attributeMap = attributeMap.NoGeneratedClone();
         if(attributeMap.Size() > 0) {
             String sql = "UPDATE Product SET ";
             sql = AddAttributeNamesToSQL(sql, attributeMap.GetAttributeSet(), AlwaysReturn("=?, "));
@@ -103,6 +134,7 @@ public class ProductQuerier {
     
     
     public static Product MakeProduct(AttributeValueMap attributeMap) throws SQLException {
+        attributeMap = attributeMap.NoGeneratedClone();
         if(!attributeMap.HasAllRequiredAttributes())
             throw new IllegalArgumentException("Tried to make a product, but not all required attributes are defined");
         
@@ -121,6 +153,7 @@ public class ProductQuerier {
         sql = sql.substring(0, sql.length() - ", ".length());
         
         sql += ") RETURNING " + ID_NAME + ";";
+
         
         int id;
         try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql, attributeMap);) {

@@ -87,7 +87,6 @@ public class ProductDetailsPage extends JPanel {
       field.setFont(new Font("Times New Roman", Font.PLAIN, 24));
       //Will behave incorrectly if generated boolean attribute is added.
       if(AttributeDescriber.Generated(attribute)) {
-        System.out.println(attribute);
         field.setEditable(false);
       }
       

@@ -91,7 +91,6 @@ public class AttributeDescriber {
                 return "Labels";
             case Attribute.BUTTON_COST:
                 return "Buttons";
-
             case Attribute.HIDDEN:
                 return "Hidden";
             // case Attribute.MATERIAL:

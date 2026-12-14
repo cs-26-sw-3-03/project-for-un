@@ -53,7 +53,20 @@ public class AttributeValueMap implements IAttributeMap{
     
     
     public Object GetObject(Attribute attribute) {
-        return map.get(attribute);
+        switch(AttributeDescriber.TypeOf(attribute)) {
+          case Type.STRING:
+            return GetString(attribute);
+          case Type.INT:
+            return GetInt(attribute);
+          case Type.DECIMAL:
+            return GetDecimal(attribute);
+          case Type.IMAGE:
+            return GetImage(attribute);
+          case Type.BOOL:
+            return GetBool(attribute);
+          default:
+            throw new IllegalArgumentException("Asked for attribute that doesnt exist");
+        }
     }
     
     public String GetString(Attribute attribute) {
@@ -69,9 +82,9 @@ public class AttributeValueMap implements IAttributeMap{
     }
     
     public BigDecimal GetDecimal(Attribute attribute) {
-        if(AttributeDescriber.TypeOf(attribute) == Type.DECIMAL)
-            return (BigDecimal) map.get(attribute);
-        throw new IllegalArgumentException("Asked for decimal value of non-decimal attribute");
+        if (AttributeDescriber.TypeOf(attribute) != Type.DECIMAL)
+            throw new IllegalArgumentException("Asked for decimal value of non-decimal attribute");
+        return (BigDecimal) map.get(attribute);
     }
     
     public Image GetImage(Attribute attribute) {
@@ -132,5 +145,16 @@ public class AttributeValueMap implements IAttributeMap{
                 throw new NullPointerException();
         }
         return 1;
+    }
+
+    public AttributeValueMap NoGeneratedClone() {
+        AttributeValueMap clone = new AttributeValueMap();
+        for (Attribute a : Attribute.values()) {
+            if (AttributeDescriber.IsGenerated(a) == true)
+                continue;
+            if (map.containsKey(a))
+                clone.Put(a, map.get(a));
+        }
+        return clone;
     }
 }
