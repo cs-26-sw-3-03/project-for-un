@@ -47,7 +47,9 @@ public class FilterManager {
     }
     
     public void SwitchPreset(int i) {
-        currentIndex = Math.clamp(i, 0, presets.size() - 1);
+        if(i < 0 || i >= presets.size())
+            return;
+        currentIndex = i;
         SetPreset(presets.get(currentIndex).Clone());
     }
     
@@ -89,7 +91,7 @@ public class FilterManager {
         }
         newPreset.Show(Attribute.ID);
         newPreset.Show(Attribute.NAME);
-        newPreset.Show(Attribute.FABRIC_ID);
+        newPreset.Show(Attribute.MATERIAL_ID);
         newPreset.Show(Attribute.COMPOSITION);
         newPreset.Show(Attribute.SIZE);
         newPreset.Show(Attribute.COMMENTS);

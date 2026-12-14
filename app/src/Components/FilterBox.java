@@ -78,6 +78,12 @@ public class FilterBox extends JPanel {
         return selectedAttribute;
     }
     
+    public void Save() {
+        FilterManager.GetInstance().GetCurrentPreset().FilterMap(ToFilterMap());
+        FilterManager.GetInstance().SavePreset();
+        HomePage.GetInstance().ReloadTablePanel();
+    }
+    
     private FilterBox() {
         super(new BorderLayout());
         setBorder(BorderFactory.createMatteBorder(1,1,1,1,java.awt.Color.GRAY));
@@ -92,9 +98,7 @@ public class FilterBox extends JPanel {
 
         JButton saveButton = new JButton("Gem");
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
-            FilterManager.GetInstance().GetCurrentPreset().FilterMap(FilterBox.GetInstance().ToFilterMap());
-            FilterManager.GetInstance().SavePreset();
-            HomePage.GetInstance().ReloadTablePanel();
+            Save();
         }));
         
         JButton deleteButton = new JButton("Slet");
