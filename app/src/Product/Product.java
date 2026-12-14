@@ -37,8 +37,4 @@ public class Product {
     public BigDecimal GetDecimal(Attribute attribute)   {return attributeValues.GetDecimal(attribute);}
     public Image      GetImage(Attribute attribute)     {return attributeValues.GetImage(attribute);}
     public Boolean    GetBool(Attribute attribute)      {return attributeValues.GetBool(attribute);}
-
-    public Collection<Object> GetAllValues() {
-      return this.attributeValues.Values();
-    }
 }

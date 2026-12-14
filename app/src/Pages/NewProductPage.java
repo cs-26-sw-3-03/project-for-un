@@ -17,8 +17,10 @@ public class NewProductPage extends JPanel {
     tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
 
     for (Attribute attribute : Attribute.values()) {
+      if(attribute == Attribute.HIDDEN || AttributeDescriber.Generated(attribute))
+        continue;
       JPanel subPanel = new JPanel(new GridLayout(1, 2, 10, 10));
-      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute));
+      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -70,6 +72,8 @@ public class NewProductPage extends JPanel {
       AttributeValueMap attributeValueMap = new AttributeValueMap();
       // Spoink
       for (Attribute attribute : Attribute.values()) {
+        if(attribute == Attribute.HIDDEN || AttributeDescriber.Generated(attribute))
+          continue;
         JComponent obj = attributeObjects.get(attribute);
 
         String objText;
@@ -92,6 +96,7 @@ public class NewProductPage extends JPanel {
             break;
 
           case Type.DECIMAL:
+            System.out.println(attribute);
             objText = ((JTextComponent)obj).getText();
             if (objText.equals(""))
                 continue;
@@ -106,6 +111,8 @@ public class NewProductPage extends JPanel {
             break;
         }
       }
+      attributeValueMap.Put(Attribute.HIDDEN, false);
+      
       Product product;
       try {
         product = ProductQuerier.MakeProduct(attributeValueMap);
