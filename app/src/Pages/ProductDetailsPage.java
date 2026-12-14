@@ -43,7 +43,7 @@ public class ProductDetailsPage extends JPanel {
 
     for (Attribute attribute : Attribute.values()) {
       JPanel subPanel = new JPanel(new GridLayout(1,2, 10, 10));
-      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute));
+      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -55,6 +55,10 @@ public class ProductDetailsPage extends JPanel {
       field.setOpaque(true);
       checkBox.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       checkBox.setOpaque(true);
+      
+      //Will behave incorrectly if generated boolean attribute is added.
+      if(AttributeDescriber.Generated(attribute))
+        field.setEditable(false);
 
       Boolean isText = true;
 

@@ -15,8 +15,9 @@ public class Querier {
     
     //Private constructor for singleton
     private Querier() throws SQLException {
-        conn = DriverManager.getConnection("jdbc:sqlite:testdb");
+        conn = DriverManager.getConnection("jdbc:sqlite:Database");
         conn.setAutoCommit(false);
+        Execute("PRAGMA foreign_keys = ON;");
         System.out.println("Made database connection succesfully!");
     }
 

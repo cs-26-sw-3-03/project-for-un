@@ -90,7 +90,7 @@ public class FilterManager {
         }
         newPreset.Show(Attribute.ID);
         newPreset.Show(Attribute.NAME);
-        newPreset.Show(Attribute.FABRIC_ID);
+        newPreset.Show(Attribute.MATERIAL_ID);
         newPreset.Show(Attribute.COMPOSITION);
         newPreset.Show(Attribute.SIZE);
         newPreset.Show(Attribute.COMMENTS);
