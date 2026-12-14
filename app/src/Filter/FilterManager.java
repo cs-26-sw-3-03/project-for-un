@@ -3,6 +3,7 @@ import java.util.Map;
 import java.util.LinkedHashMap;
 import java.nio.file.*;
 import java.math.BigDecimal;
+import javax.swing.JOptionPane;
 
 
 public class FilterManager {
@@ -179,7 +180,7 @@ public class FilterManager {
             for (Attribute a : sortMap.keySet()) {
                 if(!firstTime)
                     saveString += ENTRY_DELIM_S;
-                saveString += a + ENTRY_META_VALUE_DELIM_S + (qc.IsAscending(a) ? "1" : "0");
+                saveString += a + ENTRY_META_VALUE_DELIM_S + (qc.IsAscending(a) ? "true" : "false");
                 firstTime = false;
             }
             saveString += PRESET_MAP_DELIM_S;
@@ -201,11 +202,135 @@ public class FilterManager {
         if (!Files.exists(path)) 
           throw new java.io.IOException();
 
-        Files.write(path, saveString.getBytes());
+        Files.writeString(path, saveString, java.nio.charset.StandardCharsets.UTF_8);
     }
     
 
-    private ArrayList<QueryConfig> ReadFromPresetFile() throws java.io.IOException {
+  private ArrayList<QueryConfig> ReadFromPresetFile() throws java.io.IOException {
+    String content;
+    Path path = Path.of("settings/Presets.dontedit");
+    if (!Files.exists(path)) 
+      throw new java.io.IOException();
+
+    try {
+      content = Files.readString(path).stripTrailing();
+    } catch (java.io.IOException e) {
+      e.printStackTrace();
+      return new ArrayList<QueryConfig>();
+    }
+
+    if (content.equals("")) 
+      return new ArrayList<QueryConfig>();
+
+
+    int metaPresetDelimIndex = content.indexOf(META_PRESET_DELIM);
+    String metaString =   content.substring(0, metaPresetDelimIndex);
+    String presetString = content.substring(metaPresetDelimIndex + 1, content.length());
+
+    //Replace with something else if more metadata is introduced
+    currentIndex = Integer.parseInt(metaString);
+
+    ArrayList<QueryConfig> loadedPresets = new ArrayList<QueryConfig>();
+
+    String[] presetList = presetString.split(PRESET_DELIM_S);
+
+    int presetIndex = 0;
+    for (String preset : presetList) {
+      if (preset.equals("")) continue;
+
+      try {
+        QueryConfig out = new QueryConfig(OFFSET, LIMIT);
+        String[] presetCollections = preset.split(PRESET_MAP_DELIM_S);
+
+        // presets are divided into 3 things: ShowList, SortMap and FilterMap, with delimeter PRESET_MAP_DELIM
+        String showListString  = presetCollections[0];
+        String sortMapString   = presetCollections[1];
+        String filterMapString = presetCollections[2];
+
+        // ShowList - List of attribues to be shown.
+        int i = 0;
+        for (String showString : showListString.split(ENTRY_DELIM_S)) {
+          if (showString.equals("null")) {
+            out.ShowAt(i++, null);
+            continue;
+          }
+          Attribute showAttribute = Attribute.valueOf(showString);
+          out.ShowAt(i++, Attribute.valueOf(showString));
+        }
+        
+        // SortMap - Map of attributes and their sorting direction
+        for (String sortString : sortMapString.split(ENTRY_DELIM_S)) {
+          if(sortString.equals(""))
+            continue;
+          int metaValueDelimIndex = sortString.indexOf(ENTRY_META_VALUE_DELIM);
+          
+          Attribute sortAttribute = Attribute.valueOf(sortString.substring(0, metaValueDelimIndex));
+          boolean sortDirection = sortString.substring(metaValueDelimIndex + 1, sortString.length()).equals("true");
+          out.Sort(sortAttribute, sortDirection);
+        }
+
+
+        // FilterMap - Map of Attributes and Filters
+        AttributeFilterMap filterMap = new AttributeFilterMap();
+        for (String filterString : filterMapString.split(ENTRY_DELIM_S)) {
+          int fTypeStartIndex = filterString.indexOf(ENTRY_META_DELIM) + 1;
+          int valueStartIndex = filterString.indexOf(ENTRY_META_VALUE_DELIM) + 1;
+
+          Attribute filterAttribute = Attribute.valueOf(filterString.substring(0, fTypeStartIndex - 1));
+          FType filterType = FType.valueOf(filterString.substring(fTypeStartIndex, valueStartIndex - 1));
+
+          Filter filter = FilterFactory.MakeFilter(filterType);
+
+          String valueString = filterString.substring(valueStartIndex, filterString.length());
+
+          if (valueString.length() > 0 && valueString.charAt(0) != ENTRY_VALUE_DELIM) {
+            //Set value to filter
+            switch(filterType) {
+              case FType.EXISTS:
+                ((SingleValueFilter)filter).SetValue(ParseSaveValueString(valueString, Type.BOOL));
+                break;
+
+              case FType.EQUALS: case FType.CONTAINS: case FType.LEQ: case FType.GEQ:
+                ((SingleValueFilter)filter).SetValue(ParseSaveValueString(valueString, AttributeDescriber.TypeOf(filterAttribute)));
+                break;
+
+              case FType.RANGE:
+                int delimIndex = valueString.indexOf(ENTRY_VALUE_DELIM);
+                String minString = valueString.substring(0, delimIndex);
+                String maxString = valueString.substring(delimIndex + 1, valueString.length());
+                Object min = ParseSaveValueString(minString, AttributeDescriber.TypeOf(filterAttribute));
+                Object max = ParseSaveValueString(maxString, AttributeDescriber.TypeOf(filterAttribute));
+                ((RangeFilter)filter).SetRange(min, max);
+                break;
+                
+              case null:
+                System.out.println("Tried to read filter without FType. Skipping");
+                break;
+            }
+          }
+          
+          filterMap.Put(filterAttribute, filter);
+        }
+        out.FilterMap(filterMap);
+        loadedPresets.add(out);
+        presetIndex++;
+      
+      } catch (Exception e) {
+        e.printStackTrace();
+        if (JOptionPane.showConfirmDialog(
+          null, "Fejl i læsning af preset #" + (presetIndex+1) + ".\r\n Vil du slette dette preset og prøve igen?", 
+          "Error Window", JOptionPane.YES_NO_OPTION) 
+          == JOptionPane.YES_OPTION) {
+        DeletePresetInFile(presetIndex);
+        return ReadFromPresetFile();
+        } else
+        System.exit(1);
+      }
+    }
+    return loadedPresets;
+  }
+
+    private static void DeletePresetInFile(int presetIndexToDelete) throws java.io.IOException {
         String content;
         Path path = Path.of("settings/Presets.dontedit");
         if (!Files.exists(path)) 
@@ -215,114 +340,31 @@ public class FilterManager {
             content = new String(Files.readString(path));
         } catch (java.io.IOException e) {
             e.printStackTrace();
-            return new ArrayList<QueryConfig>();
+            return;
         }
 
-        if (content.equals("")) 
-          return new ArrayList<QueryConfig>();
+        int metadataLength = content.indexOf(META_PRESET_DELIM_S)+1;
+
+        String[] metaData = content.substring(0, metadataLength).split(ENTRY_DELIM_S);
+        metaData[0] = "0" + (metaData.length > 1 ? ENTRY_DELIM_S : META_PRESET_DELIM_S);
+        String out = "";
+        for (String s : metaData)
+          out = out + s;
 
 
-        int metaPresetDelimIndex = content.indexOf(META_PRESET_DELIM);
-        String metaString =   content.substring(0, metaPresetDelimIndex);
-        String presetString = content.substring(metaPresetDelimIndex + 1, content.length());
+        content = content.substring(metadataLength, content.length());
 
-        //Replace with something else if more metadata is introduced
-        currentIndex = Integer.parseInt(metaString);
+        String[] presets = content.split(PRESET_DELIM_S, -1);
 
-        ArrayList<QueryConfig> loadedPresets = new ArrayList<QueryConfig>();
-
-        String[] presetList = presetString.split(PRESET_DELIM_S);
-
-        int presetIndex = 0;
-        for (String preset : presetList) {
-            if (preset.equals("")) continue;
-
-            QueryConfig out = new QueryConfig(OFFSET, LIMIT);
-            String[] presetCollections = preset.split(PRESET_MAP_DELIM_S);
-
-            // presets are divided into 3 things: ShowList, SortMap and FilterMap, with delimeter PRESET_MAP_DELIM
-            String showListString  = presetCollections[0];
-            String sortMapString   = presetCollections[1];
-            String filterMapString = presetCollections[2];
-
-            int i = 0;
-            for (String showString : showListString.split(ENTRY_DELIM_S)) {
-                if(showString.equals("null"))
-                    out.ShowAt(i++, null);
-                else
-                    out.ShowAt(i++, Attribute.valueOf(showString));
-            }
-            
-
-            for (String sortString : sortMapString.split(ENTRY_DELIM_S)) {
-                if(sortString.equals(""))
-                    continue;
-                int metaValueDelimIndex = sortString.indexOf(ENTRY_META_VALUE_DELIM);
-                
-                Attribute a = Attribute.valueOf(sortString.substring(0, metaValueDelimIndex));
-                boolean sortDirection = sortString.substring(metaValueDelimIndex + 1, sortString.length()).equals("1");
-                out.Sort(a, sortDirection);
-            }
-
-
-            // FilterMap - Map of Attributes and Filters
-            AttributeFilterMap filterMap = new AttributeFilterMap();
-            for (String filterString : filterMapString.split(ENTRY_DELIM_S)) {
-                int fTypeStartIndex = filterString.indexOf(ENTRY_META_DELIM) + 1;
-                int valueStartIndex = filterString.indexOf(ENTRY_META_VALUE_DELIM) + 1;
-
-                try {
-                  Attribute a = Attribute.valueOf(filterString.substring(0, fTypeStartIndex - 1));
-                } catch (java.lang.IllegalArgumentException e) {
-                  System.out.println(filterString);
-                  // BIG SAD :(
-                  //
-                  //
-                  JOptionPane.showMessageDialog("Fejl i læsning af attributter fra dine presets.\r\n Vil du slette dette preset og prøve igen?");
-                  DeletePreset();
-                  TryReadPresetFileAgain();
-
-                }
-                FType filterType = FType.valueOf(filterString.substring(fTypeStartIndex, valueStartIndex - 1));
-
-                Filter filter = FilterFactory.MakeFilter(filterType);
-
-                String valueString = filterString.substring(valueStartIndex, filterString.length());
-
-                if (valueString.length() > 0 && valueString.charAt(0) != ENTRY_VALUE_DELIM) {
-                    //Set value to filter
-                    switch(filterType) {
-                        case FType.EXISTS:
-                            ((SingleValueFilter)filter).SetValue(ParseSaveValueString(valueString, Type.BOOL));
-                            break;
-
-                        case FType.EQUALS: case FType.CONTAINS: case FType.LEQ: case FType.GEQ:
-                            ((SingleValueFilter)filter).SetValue(ParseSaveValueString(valueString, AttributeDescriber.TypeOf(a)));
-                            break;
-
-                        case FType.RANGE:
-                            int delimIndex = valueString.indexOf(ENTRY_VALUE_DELIM);
-                            String minString = valueString.substring(0, delimIndex);
-                            String maxString = valueString.substring(delimIndex + 1, valueString.length());
-                            Object min = ParseSaveValueString(minString, AttributeDescriber.TypeOf(a));
-                            Object max = ParseSaveValueString(maxString, AttributeDescriber.TypeOf(a));
-                            ((RangeFilter)filter).SetRange(min, max);
-                            break;
-                            
-                        case null:
-                            System.out.println("Tried to read filter without FType. Skipping");
-                            break;
-                    }
-                }
-                
-                filterMap.Put(a, filter);
-            }
-            
-            out.FilterMap(filterMap);
-            loadedPresets.add(out);
-            presetIndex++;
+        int i = 0;
+        while (i++ < presets.length-1) {
+          String preset = presets[i-1];
+          if (preset.equals("") || i-1 == presetIndexToDelete)
+            continue;
+          out = out + (i-1 < presets.length && i-1 > 0 ? "«" : "") + preset;
         }
-        return loadedPresets;
+
+        Files.write(path, out.getBytes());
     }
 
     private Object ParseSaveValueString(String s, Type type) {
