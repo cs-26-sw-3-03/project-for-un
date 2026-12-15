@@ -65,7 +65,7 @@ public class NewProductPage extends JPanel {
       tempPanel.add(subPanel);
     }
 
-    JLabel confirm = new JLabel("Make Product");
+    JLabel confirm = new JLabel("Lav Produkt");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     confirm.addMouseListener(new ButtonListener(confirm, (e) -> {
@@ -77,30 +77,29 @@ public class NewProductPage extends JPanel {
         JComponent obj = attributeObjects.get(attribute);
 
         String objText;
+        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL) {
+          objText = ((JTextComponent)obj).getText();
+
+          if (objText.equals("") && AttributeDescriber.Required(attribute)) {
+            confirm.setBackground(Color.RED);
+            confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+            ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+            return;
+          }
+        }
+
+
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             attributeValueMap.Put(attribute, objText);
             break;
               
           case Type.INT:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             Object value = Integer.parseInt(objText);
             attributeValueMap.Put(attribute, value);
             break;
 
           case Type.DECIMAL:
-            System.out.println(attribute);
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             value = new BigDecimal(objText);
             attributeValueMap.Put(attribute, value);
             break;
@@ -114,18 +113,25 @@ public class NewProductPage extends JPanel {
       attributeValueMap.Put(Attribute.HIDDEN, false);
       
       Product product;
+      confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
+      confirm.setBorder(null);
       try {
         product = ProductQuerier.MakeProduct(attributeValueMap);
       } catch (IllegalArgumentException argE) {
-        System.out.println(argE);
+        // Error
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+        ErrorManager.ShowError(argE.getMessage());
         return;
-        // Show popup to warn user
       } catch (java.sql.SQLException sqlE) {
+        ErrorManager.ShowError(sqlE.getMessage());
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
         sqlE.printStackTrace(System.out);
         return;
-        // Show popup to warn user
       }
       System.out.println(product);
+      PageSwitcher.switchPage(Pages.HOME_PAGE);
     }));
     tempPanel.add(confirm);
 

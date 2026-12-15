@@ -45,6 +45,7 @@ public class HomePageTable extends JTable {
             rowCount = ProductQuerier.CountProducts();
         } catch (java.sql.SQLException e) {
             System.out.println(e);
+            ErrorManager.ShowError("Databasen fejlede med at tælle produkter.");
         }
 
 
@@ -57,6 +58,7 @@ public class HomePageTable extends JTable {
             products = ProductQuerier.GetProducts(config);
         } catch (java.sql.SQLException e) {
             System.out.println(e);
+            ErrorManager.ShowError("Databasen fejlede med at finde produkterne.\nTjek evt. dine filtre.");
         }
         
         

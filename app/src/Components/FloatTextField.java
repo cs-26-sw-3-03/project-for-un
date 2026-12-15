@@ -3,6 +3,7 @@ import javax.swing.text.AbstractDocument;
 
 public class FloatTextField extends JTextField{
   public FloatTextField(String defaultValue) {
+    super(defaultValue);
     ((AbstractDocument)this.getDocument()).setDocumentFilter(new FloatDocumentFilter(defaultValue));
   }
   
