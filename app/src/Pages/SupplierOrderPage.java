@@ -189,7 +189,6 @@ public class SupplierOrderPage extends OrderPage {
     }
   }
 
-  @Override
   protected boolean deleteDraft(String number) {
     return drafts.remove(number) != null;
   }

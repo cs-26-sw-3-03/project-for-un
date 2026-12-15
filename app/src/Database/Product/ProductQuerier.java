@@ -158,6 +158,32 @@ public class ProductQuerier {
     }
     
     
+    public static Product GetProduct(String id, Set<Attribute> attributeSet) throws SQLException {
+        String sql = "SELECT " + ID_NAME;
+        sql = AddAttributeNamesToSQL(sql, attributeSet, AlwaysReturn(", "));
+        
+        //Remove the last comma
+        sql = sql.substring(0, sql.length() - ", ".length());
+        sql += " FROM Product WHERE " + AttributeDescriber.DbNameOf(Attribute.ID) + " = " + id + ";";
+        
+        try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql);) {
+            if(res.next())
+                return ProductFromResultSet(res, attributeSet);
+            return null;
+        } finally {
+          Querier.GetInstance().Commit();
+        }
+    }
+    
+    public static Product GetProduct(String id) throws SQLException {
+        HashSet<Attribute> attributeSet = new HashSet<Attribute>();
+        for(Attribute attribute : Attribute.values()) {
+            attributeSet.add(attribute);
+        }
+        return GetProduct(id, attributeSet);
+    }
+    
+    
     public static Product[] GetProducts(QueryConfig config) throws SQLException {
         String sql = "SELECT " + ID_NAME;
         sql = AddAttributeNamesToSQL(sql, AlwaysReturn(", "), config.GetShowSet());
