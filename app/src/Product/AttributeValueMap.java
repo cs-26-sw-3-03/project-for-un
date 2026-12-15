@@ -64,8 +64,8 @@ public class AttributeValueMap implements IAttributeMap{
             return GetImage(attribute);
           case Type.BOOL:
             return GetBool(attribute);
-          default:
-            throw new IllegalArgumentException("Asked for attribute that doesnt exist");
+          case null:
+            return new NullPointerException("Attribute " + attribute " has null type");
         }
     }
     
@@ -147,7 +147,7 @@ public class AttributeValueMap implements IAttributeMap{
         return 1;
     }
 
-    public AttributeValueMap NoGeneratedClone() {
+    public AttributeValueMap CloneWithoutGeneratedAttributes() {
         AttributeValueMap clone = new AttributeValueMap();
         for (Attribute a : Attribute.values()) {
             if (AttributeDescriber.Generated(a))

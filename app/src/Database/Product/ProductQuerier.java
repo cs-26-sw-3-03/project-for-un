@@ -98,7 +98,7 @@ public class ProductQuerier {
     
     
     public static void SetAttributes(int id, AttributeValueMap attributeMap) throws SQLException {        
-        attributeMap = attributeMap.NoGeneratedClone();
+        attributeMap = attributeMap.CloneWithoutGeneratedAttributes();
         if(attributeMap.Size() > 0) {
             String sql = "UPDATE Product SET ";
             sql = AddAttributeNamesToSQL(sql, attributeMap.GetAttributeSet(), AlwaysReturn("=?, "));
@@ -113,7 +113,7 @@ public class ProductQuerier {
     
     
     public static Product MakeProduct(AttributeValueMap attributeMap) throws SQLException {
-        attributeMap = attributeMap.NoGeneratedClone();
+        attributeMap = attributeMap.CloneWithoutGeneratedAttributes();
         if(!attributeMap.HasAllRequiredAttributes())
             throw new IllegalArgumentException("Tried to make a product, but not all required attributes are defined");
         
