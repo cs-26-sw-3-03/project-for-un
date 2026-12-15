@@ -24,9 +24,13 @@ public class RangeFilterPanel extends FilterInputPanel {
         max.setText(maxStr);
     }
     
-    public RangeFilter ToFilter() {
-        if(ReadTextBoxValue(min) == null || ReadTextBoxValue(max) == null)
+    public Filter ToFilter() {
+        if(ReadTextBoxValue(min) == null && ReadTextBoxValue(max) == null)
             return new RangeFilter();
+        if(ReadTextBoxValue(min) == null)
+            return new LeqFilter(ReadTextBoxValue(max));
+        if(ReadTextBoxValue(max) == null)
+            return new GeqFilter(ReadTextBoxValue(min));
         return new RangeFilter(ReadTextBoxValue(min), ReadTextBoxValue(max));
     }
 }

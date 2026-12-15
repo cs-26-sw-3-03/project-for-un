@@ -3,15 +3,15 @@
 public class AttributeDescriber {
     static Type TypeOf(Attribute a) {
         switch(a) {
-            case ID: case Attribute.NAME: case Attribute.FABRIC_ID: case Attribute.COMPOSITION: case Attribute.FINISH: case Attribute.COMMENTS: case Attribute.SIZE:
+            case ID: case Attribute.NAME: case Attribute.MATERIAL_ID: case Attribute.COMPOSITION: case Attribute.COMMENTS: case Attribute.SIZE: case Attribute.CATEGORY: case Attribute.DESCRIPTION:
                 return Type.STRING;
-            case Attribute.COUNT:
+            case Attribute.COUNT: case Attribute.LABEL_COST: case Attribute.BUTTON_COST:
                 return Type.INT;
-            case Attribute.SELL_PRICE: case Attribute.BUY_PRICE:
+            case Attribute.SELL_PRICE_DKK: case Attribute.BUY_PRICE_DKK: case Attribute.SELL_PRICE_EUR: case Attribute.BUY_PRICE_EUR:
                 return Type.DECIMAL;
             case Attribute.HIDDEN:
                 return Type.BOOL;
-            // case Attribute.FABRIC:
+            // case Attribute.MATERIAL:
             //     return Type.IMAGE;
             case null:
                 throw new NullPointerException("Attribute is null");
@@ -24,26 +24,36 @@ public class AttributeDescriber {
                 return "ID";
             case Attribute.NAME:
                 return "Navn";
-            case Attribute.FABRIC_ID:
-                return "Stof-ID";
+            case Attribute.MATERIAL_ID:
+                return "Materiale-ID";
             case Attribute.COMPOSITION:
                 return "Komposition";
-            case Attribute.FINISH:
-                return "Færdighed?";
+            case Attribute.DESCRIPTION:
+                return "Beskrivelse";
             case Attribute.COMMENTS:
                 return "Kommentarer";
             case Attribute.SIZE:
                 return "Størrelse";
             case Attribute.COUNT:
                 return "Antal";
-            case Attribute.SELL_PRICE:
-                return "Salgspris";
-            case Attribute.BUY_PRICE:
-                return "Købspris";
+            case Attribute.SELL_PRICE_DKK:
+                return "Salgspris, DKK";
+            case Attribute.BUY_PRICE_EUR:
+                return "Købspris, EUR";
+            case Attribute.SELL_PRICE_EUR:
+                return "Salgspris, EUR";
+            case Attribute.BUY_PRICE_DKK:
+                return "Købspris, DKK";
+            case Attribute.CATEGORY:
+                return "Kategori";
+            case Attribute.LABEL_COST:
+                return "Etiketter pr. vare";
+            case Attribute.BUTTON_COST:
+                return "Knapper pr. vare";
             case Attribute.HIDDEN:
                 return "Skjult";
-            // case Attribute.FABRIC:
-            //     return "Stof";
+            // case Attribute.MATERIAL:
+            //     return "Materiale";
             case null:
                 throw new NullPointerException("Attribute is null");
         }
@@ -55,26 +65,37 @@ public class AttributeDescriber {
                 return "ID";
             case Attribute.NAME:
                 return "Name";
-            case Attribute.FABRIC_ID:
-                return "Fabric ID";
+            case Attribute.MATERIAL_ID:
+                return "Material ID";
             case Attribute.COMPOSITION:
                 return "Composition";
-            case Attribute.FINISH:
-                return "Finish";
+            case Attribute.DESCRIPTION:
+                return "Description";
             case Attribute.COMMENTS:
                 return "Comments";
             case Attribute.SIZE:
                 return "Size";
             case Attribute.COUNT:
                 return "Count";
-            case Attribute.SELL_PRICE:
-                return "Sell price";
-            case Attribute.BUY_PRICE:
-                return "Purchace price";
+            case Attribute.SELL_PRICE_DKK:
+                return "Sell Price, DKK";
+            case Attribute.BUY_PRICE_EUR:
+                return "Purchase Price, EUR";
+            case Attribute.SELL_PRICE_EUR:
+                return "Sell Price, EUR";
+            case Attribute.BUY_PRICE_DKK:
+                return "Purchase Price, DKK";
+            case Attribute.CATEGORY:
+                return "Category";
+            case Attribute.LABEL_COST:
+                return "Labels";
+            case Attribute.BUTTON_COST:
+                return "Buttons";
+
             case Attribute.HIDDEN:
                 return "Hidden";
-            // case Attribute.FABRIC:
-            //     return "Fabric";
+            // case Attribute.MATERIAL:
+            //     return "Material";
             case null:
                 throw new NullPointerException("Attribute is null");
         }
@@ -86,26 +107,36 @@ public class AttributeDescriber {
                 return "string_id";
             case Attribute.NAME:
                 return "name";
-            case Attribute.FABRIC_ID:
-                return "fabric_id";
+            case Attribute.MATERIAL_ID:
+                return "material_id";
             case Attribute.COMPOSITION:
-                return "fabric_composition";
-            case Attribute.FINISH:
-                return "finish";
+                return "composition";
+            case Attribute.DESCRIPTION:
+                return "description";
             case Attribute.COMMENTS:
                 return "comments";
             case Attribute.SIZE:
                 return "size";
             case Attribute.COUNT:
                 return "count";
-            case Attribute.SELL_PRICE:
-                return "sell_price";
-            case Attribute.BUY_PRICE:
-                return "buy_price";
+            case Attribute.SELL_PRICE_DKK:
+                return "sell_price_dkk";
+            case Attribute.BUY_PRICE_DKK:
+                return "buy_price_dkk";
+            case Attribute.SELL_PRICE_EUR:
+                return "sell_price_eur";
+            case Attribute.BUY_PRICE_EUR:
+                return "buy_price_eur";
+            case Attribute.CATEGORY:
+                return "category";
+            case Attribute.LABEL_COST:
+                return "labels";
+            case Attribute.BUTTON_COST:
+                return "buttons";
             case Attribute.HIDDEN:
                 return "hidden";
-            // case Attribute.FABRIC:
-            //     return "fabric";
+            // case Attribute.MATERIAL:
+            //     return "material";
             case null:
                 throw new NullPointerException("Attribute is null");
         }
@@ -113,10 +144,21 @@ public class AttributeDescriber {
     
     static boolean Required(Attribute a) {
         switch(a) {
-            case ID: case Attribute.NAME: case Attribute.FABRIC_ID: case Attribute.SIZE: case Attribute.COUNT: case Attribute.HIDDEN:
+            case ID: case Attribute.NAME: case Attribute.MATERIAL_ID: case Attribute.SIZE: case Attribute.COUNT: case Attribute.HIDDEN: case Attribute.CATEGORY:
                 return true;
-            case Attribute.COMPOSITION: case Attribute.FINISH: case Attribute.COMMENTS: /*case Attribute.FABRIC: */case Attribute.SELL_PRICE: case Attribute.BUY_PRICE:
+            case Attribute.COMPOSITION: case Attribute.COMMENTS: case Attribute.DESCRIPTION: /*case Attribute.MATERIAL: */case Attribute.SELL_PRICE_DKK: case Attribute.BUY_PRICE_DKK: case Attribute.SELL_PRICE_EUR: case Attribute.BUY_PRICE_EUR: case Attribute.LABEL_COST: case Attribute.BUTTON_COST:
                 return false;
+            case null:
+                throw new NullPointerException("Attribute is null");
+        }
+    }
+    
+    static boolean Generated(Attribute a) {
+        switch(a) {
+            case ID: case Attribute.NAME: case Attribute.MATERIAL_ID: case Attribute.SIZE: case Attribute.COUNT: case Attribute.HIDDEN: case Attribute.CATEGORY: case Attribute.COMPOSITION: case Attribute.COMMENTS: case Attribute.DESCRIPTION: /*case Attribute.MATERIAL: */case Attribute.SELL_PRICE_DKK: case Attribute.BUY_PRICE_EUR: case Attribute.LABEL_COST: case Attribute.BUTTON_COST:
+                return false;
+            case Attribute.BUY_PRICE_DKK: case Attribute.SELL_PRICE_EUR:
+                return true;
             case null:
                 throw new NullPointerException("Attribute is null");
         }

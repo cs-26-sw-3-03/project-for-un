@@ -43,7 +43,7 @@ public class ProductDetailsPage extends JPanel {
 
     for (Attribute attribute : Attribute.values()) {
       JPanel subPanel = new JPanel(new GridLayout(1,2, 10, 10));
-      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute));
+      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -83,7 +83,14 @@ public class ProductDetailsPage extends JPanel {
         default:
           throw new IllegalArgumentException("Attribute type doesnt match string/int/decimal/bool");
       }
+      
       field.setFont(new Font("Times New Roman", Font.PLAIN, 24));
+      //Will behave incorrectly if generated boolean attribute is added.
+      if(AttributeDescriber.Generated(attribute)) {
+        System.out.println(attribute);
+        field.setEditable(false);
+      }
+      
       subPanel.add(aName);
       subPanel.add(isText ? field : checkBox);
       tempPanel.add(subPanel);
@@ -91,7 +98,7 @@ public class ProductDetailsPage extends JPanel {
       attributeObjects.put(attribute, isText ? field : checkBox);
     }
 
-    JLabel confirm = new JLabel("Save Changes");
+    JLabel confirm = new JLabel("Gem Ændringer");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     // Handle updating db with new details
@@ -104,32 +111,31 @@ public class ProductDetailsPage extends JPanel {
         Object productValue = product.GetObject(attribute);
 
         String objText;
+        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL) {
+          objText = ((JTextComponent)obj).getText();
+
+          if (objText.equals("") && AttributeDescriber.Required(attribute)) {
+            confirm.setBackground(Color.RED);
+            confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+            ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+            return;
+          }
+        }
+
 
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-              continue;
-
             if (productValue == null|| !productValue.equals(objText))
               attributeValueMap.Put(attribute, objText);
             break;
 
           case Type.INT:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-              continue;
-
             Object value = Integer.parseInt(objText);
             if (productValue == null|| !productValue.equals(value))
               attributeValueMap.Put(attribute, value);
             break;
 
           case Type.DECIMAL:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-              continue;
-
             value = new BigDecimal(objText);
             if (productValue == null|| !productValue.equals(value))
               attributeValueMap.Put(attribute, value);
@@ -141,14 +147,18 @@ public class ProductDetailsPage extends JPanel {
               attributeValueMap.Put(attribute, value);
             break;
         }
+      confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
+      confirm.setBorder(null);
       }
-      System.out.println("Changed attributes: " + attributeValueMap.Values());
       try {
         ProductQuerier.SetAttributes(int_id, attributeValueMap);
       } catch (java.sql.SQLException sqlE) {
-        System.out.println(sqlE);
-        // Show popup to warn user
-      }
+        ErrorManager.ShowError(sqlE.getMessage());
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+        sqlE.printStackTrace(System.out);
+        return;
+        }
     }));
     tempPanel.add(confirm);
 

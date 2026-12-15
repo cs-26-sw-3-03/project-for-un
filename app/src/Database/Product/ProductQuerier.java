@@ -2,6 +2,7 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.Collection;
 
 //This class is used to query for products (wow).
 //Function desctiptions:
@@ -28,14 +29,14 @@ public class ProductQuerier {
     
     //Adds the attribute database names to the string sequentially. If before or after are provided, they produce a string based on the attribute to be placed before or after the attribute name.
     
-    private static String AddAttributeNamesToSQL(String sql, Set<Attribute> attributeSet)                           {return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);}
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet) {return AddAttributeNamesToSQL(sql, before, attributeSet, empty);}
-    private static String AddAttributeNamesToSQL(String sql, Set<Attribute> attributeSet, AttrToStrFunction after)  {return AddAttributeNamesToSQL(sql, empty, attributeSet, after);}
+    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet)                           {return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);}
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet) {return AddAttributeNamesToSQL(sql, before, attributeSet, empty);}
+    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet, AttrToStrFunction after)  {return AddAttributeNamesToSQL(sql, empty, attributeSet, after);}
     
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Set<Attribute> attributeSet, AttrToStrFunction after) {
-        for(Attribute attribute : attributeSet) {
-            sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
-        }
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet, AttrToStrFunction after) {
+        for(Attribute attribute : Attribute.values())
+            if(attribute != null && attributeSet.contains(attribute))
+                sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
         return sql;
     }
     
@@ -160,7 +161,7 @@ public class ProductQuerier {
     
     public static Product[] GetProducts(QueryConfig config) throws SQLException {
         String sql = "SELECT " + ID_NAME;
-        sql = AddAttributeNamesToSQL(sql, AlwaysReturn(", "), config.GetShowSet());
+        sql = AddAttributeNamesToSQL(sql, AlwaysReturn(", "), config.GetShowList());
         sql += " FROM Product ";
         
         if(config.ActiveFilterCount() > 0) {
@@ -170,19 +171,17 @@ public class ProductQuerier {
             sql = sql.substring(0, sql.length() - "AND ".length());
         }
         
-        if(config.SortCount() > 0) {
-            sql += "ORDER BY ";
-            sql = AddAttributeNamesToSQL(sql, config.GetSortMap().keySet(), ((a) -> {return config.IsAscending(a) ? " ASC, " : " DESC, ";}));   
-            //Remove the last comma
-            sql = sql.substring(0, sql.length() - ", ".length());     
-        }
+        sql += "ORDER BY ";
+        sql = AddAttributeNamesToSQL(sql, config.GetSortMap().keySet(), ((a) -> {return config.IsAscending(a) ? " ASC, " : " DESC, ";}));   
+        //Remove the last comma
+        sql += " int_id ASC ";
         
         sql += " LIMIT " + config.GetLimit() + " OFFSET " + config.GetOffset() + ";";
             
         Product[] out = new Product[config.GetLimit()];
         try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql, config.GetActiveAttributeFilterMap());) {
             for(int i = 0; res.next(); i++) {
-                out[i] = ProductFromResultSet(res, config.GetShowSet());
+                out[i] = ProductFromResultSet(res, new HashSet<Attribute>(config.GetShowList()));
             }
         }
         
