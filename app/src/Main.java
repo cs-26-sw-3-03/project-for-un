@@ -27,7 +27,7 @@ public class Main {
 
   private static void showWindow() {
     //Window Setup
-    window = new JFrame("Window Name");
+    window = new JFrame("Ordexa");
     window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     window.setLocationRelativeTo(null);
 
