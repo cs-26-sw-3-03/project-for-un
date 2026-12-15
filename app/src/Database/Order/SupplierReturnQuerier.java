@@ -8,16 +8,16 @@ public class SupplierReturnQuerier extends ReturnQuerier{
 
 
     // creates a supplier return and inserts its transactions
-    public static SupplierReturn MakeSupplierReturn(SupplierReturn returnObject) throws SQLException {
+    public static SupplierReturnOrder MakeSupplierReturn(SupplierReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
         try {
-            InsertReturnOrder(returnObject, "SupplierOrderReturn", "supplier_order_id");
+            InsertReturnOrder(returnOrder, "SupplierOrderReturn", "supplier_order_id");
 
             querier.Commit();
 
-            return returnObject;
+            return returnOrder;
         }
         catch (SQLException | RuntimeException e) {
             querier.Rollback();
@@ -26,22 +26,26 @@ public class SupplierReturnQuerier extends ReturnQuerier{
     }
 
     // gets a specific supplier return including its transactions
-    public static SupplierReturn GetSupplierReturn(int orderId, int returnNum) throws SQLException {
+    public static SupplierReturnOrder GetSupplierReturn(int orderId, int returnNum) throws SQLException {
 
-        SupplierReturn returnObject = new SupplierReturn(orderId, returnNum, null);
+        SupplierReturnOrder returnOrder = new SupplierReturnOrder(orderId, returnNum, null);
 
-        GetReturnOrder(returnObject, "SupplierOrderReturn", "SupplierTransaction", "supplier_order_id");
+        boolean found = GetReturnOrder(returnOrder, "SupplierOrderReturn", "SupplierTransaction", "supplier_order_id");
 
-        return returnObject;
+        if (!found) {
+            return null;
+        }
+
+        return returnOrder;
     }
 
-    public static ArrayList<SupplierReturn> GetSupplierReturns(int orderId) throws SQLException {
+    public static ArrayList<SupplierReturnOrder> GetSupplierReturns(int orderId) throws SQLException {
 
-        ArrayList<SupplierReturns> returns = new ArrayList<>();
+        ArrayList<SupplierReturnOrder> returns = new ArrayList<>();
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT return_num, date SupplierOrderReturn WHERE supplier_order_id = ?";
+        String sql = "SELECT return_num, date FROM SupplierOrderReturn WHERE supplier_order_id = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -54,9 +58,9 @@ public class SupplierReturnQuerier extends ReturnQuerier{
                     int returnNum = res.getInt("return_num");
                     LocalDate date = LocalDate.parse(res.getString("date"));
 
-                    SupplierReturn returnObject = new SupplierReturn(orderId, returnNum, date);
+                    SupplierReturnOrder returnOrder = new SupplierReturnOrder(orderId, returnNum, date);
 
-                    returns.add(returnObject);
+                    returns.add(returnOrder);
                 }
             }
         }
@@ -65,28 +69,12 @@ public class SupplierReturnQuerier extends ReturnQuerier{
     }
 
     // updates the date of an existing supplier return
-    public static void UpdateSupplierReturn(SupplierReturn returnObject) throws SQLException {
+    public static void UpdateSupplierReturn(SupplierReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
         try {
-            UpdateReturnOrder(returnObject, "SupplierOrderReturn", "supplier_order_id");
-
-            querier.Commit();
-        }
-        catch (SQLException | RuntimeException e) {
-            querier.RollBack();
-            throw e;
-        }
-    }
-
-    // updates transactions for an existing supplier return
-    public static void UpdateSupplierReturnTransactions(SupplierReturn returnObject) throws SQLException {
-
-        Querier querier = Querier.GetInstance();
-
-        try {
-            UpdateReturnOrderTransactions(returnObject, "SupplierReturn", "supplier_order_id");
+            UpdateReturnOrder(returnOrder, "SupplierOrderReturn", "supplier_order_id");
 
             querier.Commit();
         }
@@ -94,5 +82,28 @@ public class SupplierReturnQuerier extends ReturnQuerier{
             querier.Rollback();
             throw e;
         }
+    }
+
+    // updates transactions for an existing supplier return
+    public static void UpdateSupplierReturnTransactions(SupplierReturnOrder returnOrder) throws SQLException {
+
+        Querier querier = Querier.GetInstance();
+
+        try {
+            UpdateReturnOrderTransactions(returnOrder, "SupplierReturn", "supplier_order_id");
+
+            querier.Commit();
+        }
+        catch (SQLException | RuntimeException e) {
+            querier.Rollback();
+            throw e;
+        }
+    }
+
+    public static void DeleteSupplierReturn(SupplierReturnOrder returnOrder) throws SQLException {
+
+        DeleteReturnOrder(returnOrder, "SupplierOrderReturn", "supplier_order_id");
+
+        Querier.GetInstance().Commit();
     }
 }

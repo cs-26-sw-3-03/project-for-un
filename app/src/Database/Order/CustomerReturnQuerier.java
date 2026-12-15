@@ -7,37 +7,41 @@ import java.util.ArrayList;
 public class CustomerReturnQuerier extends ReturnQuerier {
 
     // creates a customer return and inserts its transactions
-    public static CustomerReturn MakeCustomerReturn(CustomerReturn returnObject) throws SQLException {
+    public static CustomerReturnOrder MakeCustomerReturn(CustomerReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
         try {
-            InsertReturnOrder(returnObject, "CustomerOrderReturn", "customer_order_id");
+            InsertReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
 
             querier.Commit();
             
-            return returnObject;
+            return returnOrder;
         }
-        catch (SQLExeption | RuntimeException e) {
+        catch (SQLException | RuntimeException e) {
             querier.Rollback();
             throw e;
         }
     }
 
     // gets a specific customer return including its transactions
-    public static CustomerReturn GetCustomerReturn(int orderId, int returnNum) throws SQLException {
+    public static CustomerReturnOrder GetCustomerReturn(int orderId, int returnNum) throws SQLException {
 
-        CustomerReturn returnObject = new CustomerReturn(orderId, returnNum, null);
+        CustomerReturnOrder returnOrder = new CustomerReturnOrder(orderId, returnNum, null);
 
-        GetReturnOrder(returnObject, "CustomerOrderReturn", "CustomerTransaction", "customer_order_id");
+        boolean found = GetReturnOrder(returnOrder, "CustomerOrderReturn", "CustomerTransaction", "customer_order_id");
 
-        return returnObject;
+        if (!found) {
+            return null;
+        }
+
+        return returnOrder;
     }
 
     // gets all returns belonging to a specific customer order
-    public static ArrayList<CustomerReturn> GetCustomerReturns(int orderId) throws SQLException {
+    public static ArrayList<CustomerReturnOrder> GetCustomerReturns(int orderId) throws SQLException {
 
-        ArrayList<CustomerReturn> returns = new ArrayList<>();
+        ArrayList<CustomerReturnOrder> returns = new ArrayList<>();
 
         Querier querier = Querier.GetInstance();
 
@@ -54,9 +58,9 @@ public class CustomerReturnQuerier extends ReturnQuerier {
                     int returnNum = res.getInt("return_num");
                     LocalDate date = LocalDate.parse(res.getString("date"));
 
-                    CustomerReturn returnObject = new CustomerReturn(orderId, returnNum, date);
+                    CustomerReturnOrder returnOrder = new CustomerReturnOrder(orderId, returnNum, date);
 
-                    returns.add(returnObject);
+                    returns.add(returnOrder);
                 }
             }
         }
@@ -65,12 +69,12 @@ public class CustomerReturnQuerier extends ReturnQuerier {
     }
 
     // updates the date of an existing customer return
-    public static void UpdateCustomerReturn(CustomerReturn returnObject) throws SQLException {
+    public static void UpdateCustomerReturn(CustomerReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
         try {
-            UpdateReturnOrder(returnObject, "CustomerOrderReturn", "customer_order_id");
+            UpdateReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
 
             querier.Commit();
         }
@@ -81,12 +85,12 @@ public class CustomerReturnQuerier extends ReturnQuerier {
     }
 
     // updates the transactions of an existing customer return
-    public static void UpdateCustomerReturnTransactions(CustomerReturn returnObject) throws SQLException {
+    public static void UpdateCustomerReturnTransactions(CustomerReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
         try {
-            UpdateReturnOrderTransactions(returnObject, "CustomerReturn", "customer_order_id");
+            UpdateReturnOrderTransactions(returnOrder, "CustomerReturn", "customer_order_id");
 
             querier.Commit();
         }
@@ -94,5 +98,13 @@ public class CustomerReturnQuerier extends ReturnQuerier {
             querier.Rollback();
             throw e;
         }
+    }
+
+    // deletes an exisiting customer return and its transactions
+    public static void DeleteCustomerReturn(CustomerReturnOrder returnOrder) throws SQLException {
+
+        DeleteReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
+
+        Querier.GetInstance().Commit();
     }
 }
