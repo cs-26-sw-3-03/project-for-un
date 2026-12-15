@@ -29,18 +29,27 @@ public class ProductQuerier {
     
     //Adds the attribute database names to the string sequentially. If before or after are provided, they produce a string based on the attribute to be placed before or after the attribute name.
     
-    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet)                           {return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);}
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet) {return AddAttributeNamesToSQL(sql, before, attributeSet, empty);}
-    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet, AttrToStrFunction after)  {return AddAttributeNamesToSQL(sql, empty, attributeSet, after);}
-    
-    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet, AttrToStrFunction after) {
-        for(Attribute attribute : Attribute.values())
-            if(attribute != null && attributeSet.contains(attribute))
-                sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
-        return sql;
+
+    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet) {
+        return AddAttributeNamesToSQL(sql, empty, attributeSet, empty);
+    }
+
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet) {
+        return AddAttributeNamesToSQL(sql, before, attributeSet, empty);
     }
     
+    private static String AddAttributeNamesToSQL(String sql, Collection<Attribute> attributeSet, AttrToStrFunction after) {
+        return AddAttributeNamesToSQL(sql, empty, attributeSet, after);
+    }
+    
+    private static String AddAttributeNamesToSQL(String sql, AttrToStrFunction before, Collection<Attribute> attributeSet, AttrToStrFunction after) {
+        for(Attribute attribute : Attribute.values()) {
+            if (!attributeSet.contains(attribute)) continue;
 
+            sql += before.run(attribute) + AttributeDescriber.DbNameOf(attribute) + after.run(attribute);
+        }
+        return sql;
+    }
     
     
     public static Product ProductFromResultSet(ResultSet res, Set<Attribute> attributeSet) throws SQLException {
@@ -89,6 +98,7 @@ public class ProductQuerier {
     
     
     public static void SetAttributes(int id, AttributeValueMap attributeMap) throws SQLException {        
+        attributeMap = attributeMap.CloneWithoutGeneratedAttributes();
         if(attributeMap.Size() > 0) {
             String sql = "UPDATE Product SET ";
             sql = AddAttributeNamesToSQL(sql, attributeMap.GetAttributeSet(), AlwaysReturn("=?, "));
@@ -103,6 +113,7 @@ public class ProductQuerier {
     
     
     public static Product MakeProduct(AttributeValueMap attributeMap) throws SQLException {
+        attributeMap = attributeMap.CloneWithoutGeneratedAttributes();
         if(!attributeMap.HasAllRequiredAttributes())
             throw new IllegalArgumentException("Tried to make a product, but not all required attributes are defined");
         
@@ -121,6 +132,7 @@ public class ProductQuerier {
         sql = sql.substring(0, sql.length() - ", ".length());
         
         sql += ") RETURNING " + ID_NAME + ";";
+
         
         int id;
         try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql, attributeMap);) {
