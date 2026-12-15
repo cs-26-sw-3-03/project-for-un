@@ -1,6 +1,6 @@
 import java.time.LocalDate;
 
-public class CustomerReturn extends Return {
+public class CustomerReturn extends ReturnOrder {
 
     // creates a new c return
     public CustomerReturn(int orderId, LocalDate date) {
