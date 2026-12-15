@@ -109,8 +109,9 @@ public class ProductDetailsPage extends JPanel {
 
         Object productValue = product.GetObject(attribute);
 
-        String objText;
-        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL) {
+        String objText = null;
+        final Type type = AttributeDescriber.TypeOf(attribute);
+        if (type != Type.BOOL) {
           objText = ((JTextComponent)obj).getText();
 
           if (objText.equals("") && AttributeDescriber.Required(attribute)) {
@@ -121,33 +122,37 @@ public class ProductDetailsPage extends JPanel {
           }
         }
 
-
-        switch(AttributeDescriber.TypeOf(attribute)) {
-          case Type.STRING: 
-            if (productValue == null|| !productValue.equals(objText))
-              attributeValueMap.Put(attribute, objText);
+        Object value;
+        switch(type) {
+          case Type.STRING:
+            value = objText;
             break;
 
           case Type.INT:
-            Object value = Integer.parseInt(objText);
-            if (productValue == null|| !productValue.equals(value))
-              attributeValueMap.Put(attribute, value);
+            value = Integer.parseInt(objText);
             break;
 
           case Type.DECIMAL:
             value = new BigDecimal(objText);
-            if (productValue == null|| !productValue.equals(value))
-              attributeValueMap.Put(attribute, value);
             break;
 
           case Type.BOOL:
             value = ((AbstractButton)obj).isSelected();
-            if (productValue == null|| !productValue.equals(value) || productValue == null)
-              attributeValueMap.Put(attribute, value);
             break;
+            
+          case Type.IMAGE:
+            value = null;
+            break;
+          
+          case null:
+            throw new NullPointerException();
         }
-      confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
-      confirm.setBorder(null);
+        
+        if ((productValue == null && value != null) || !productValue.equals(value))
+          attributeValueMap.Put(attribute, value);
+        
+        confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
+        confirm.setBorder(null);
       }
       try {
         ProductQuerier.SetAttributes(int_id, attributeValueMap);

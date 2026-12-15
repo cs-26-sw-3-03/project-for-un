@@ -76,7 +76,7 @@ public class NewProductPage extends JPanel {
           continue;
         JComponent obj = attributeObjects.get(attribute);
 
-        String objText;
+        String objText = null;
         if (AttributeDescriber.TypeOf(attribute) != Type.BOOL) {
           objText = ((JTextComponent)obj).getText();
 
@@ -88,27 +88,33 @@ public class NewProductPage extends JPanel {
           }
         }
 
-
+        Object value;
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 
-            attributeValueMap.Put(attribute, objText);
+            value = objText;
             break;
               
           case Type.INT:
-            Object value = Integer.parseInt(objText);
-            attributeValueMap.Put(attribute, value);
+            value = Integer.parseInt(objText);
             break;
 
           case Type.DECIMAL:
             value = new BigDecimal(objText);
-            attributeValueMap.Put(attribute, value);
+            
             break;
 
           case Type.BOOL:
             value = (Boolean)((AbstractButton)obj).isSelected();
-            attributeValueMap.Put(attribute, value);
             break;
+          
+          case Type.IMAGE:
+            value = null;
+            break;
+          
+          case null:
+            throw new NullPointerException();
         }
+        attributeValueMap.Put(attribute, value);
       }
       attributeValueMap.Put(Attribute.HIDDEN, false);
       
