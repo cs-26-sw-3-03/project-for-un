@@ -40,7 +40,7 @@ public class TableHighlight extends AbstractCellEditor implements TableCellEdito
                 else if(table.getValueAt(row, column) == null) {
                     table.setValueAt(0, row, column);
                     lastValue = 0;
-                }
+                    }
                 stopCellEditing();
             }
         });

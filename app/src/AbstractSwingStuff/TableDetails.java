@@ -8,10 +8,13 @@ import java.awt.event.*;
 public class TableDetails extends AbstractCellEditor implements TableCellEditor, TableCellRenderer {
     
     private Integer lastValue = null;
-    
+
+    public static int detailColumn;
+
     public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focus, final int row, final int column) {
         JPanel p = new JPanel();
         p.add(new JLabel("…"));
+        detailColumn = column;
         return p;
     }
     

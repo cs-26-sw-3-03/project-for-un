@@ -65,7 +65,8 @@ public class SelectedProductsPopup extends JPanel {
     }
 
     JTextField[] productsArr = new JTextField[amount];
-    String[] productIds = HighlightManager.GetProducts();
+    String[] productIds = HighlightManager.GetStringIds();
+    Integer[] intIds = HighlightManager.GetIntIds();
     
     int offset = 0;
 
@@ -102,12 +103,12 @@ public class SelectedProductsPopup extends JPanel {
       }
       offset += PRODUCT_WIDTH; //next column
     }
-    CreateProductButtons(productsPanel, productsLayout, productsArr);
-    CreateProductAmounts(productsPanel, productsLayout, productsArr);
+    CreateProductButtons(productsPanel, productsLayout, productsArr, intIds);
+    CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);
     
   }
 
-  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr){
+  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
   
     for(int number = 0; number < productsArr.length; number++){
       final int i = number;// used to make number effectively final. needed for line 12 and line 30 of this function
@@ -122,7 +123,7 @@ public class SelectedProductsPopup extends JPanel {
                                                                                                                          // paralel with the textfield for the id.
       removeProductButton.addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
-          HighlightManager.RemoveProduct(productsArr[i].getText());
+          HighlightManager.RemoveProduct(intIds[i]);
 
           PopupManager.Hide(Popups.SelectedProduct);
 
@@ -143,12 +144,9 @@ public class SelectedProductsPopup extends JPanel {
                                                                                                                          // paralel with the textfield for the id.
       detailProductButton.addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
-          String stringId = productsArr[i].getText().toString();
-          int intId = IdLinker.idMap.get(stringId);
-
           PopupManager.Hide(Popups.SelectedProduct);
 
-          PageSwitcher.switchPage(Pages.PRODUCT_DETAILS, intId);
+          PageSwitcher.switchPage(Pages.PRODUCT_DETAILS, intIds[i]);
         }
       });
       
@@ -161,8 +159,8 @@ public class SelectedProductsPopup extends JPanel {
   Takes the Jpanel, Layout and products as inputs.
   Gives each product a IntTextField showing the current amount, and icons to decrease/increase it.
   */
-  private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr){
-        
+  private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
+
     for(int number = 0; number < productsArr.length; number++){
       final int i = number; //same number as number, used to make number effectively final
 
@@ -170,12 +168,12 @@ public class SelectedProductsPopup extends JPanel {
       IntTextField productsAmount = new IntTextField("0"); 
 
       productsAmount.setColumns(PRODUCT_AMOUNT_TEXTFIELD_COLUMNS);
-      productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr[number].getText())));
+      productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intIds[i])));
       productsAmount.setFont(PRODUCT_FONT);
 
       productsAmount.addKeyListener(new KeyAdapter() {
         public void keyReleased(KeyEvent e) {
-          HighlightManager.AddProduct(productsArr[i].getText(), Integer.parseInt(productsAmount.getText()));
+          HighlightManager.AddProduct(intIds[i], Integer.parseInt(productsAmount.getText()));
         }
       });
 
@@ -183,31 +181,37 @@ public class SelectedProductsPopup extends JPanel {
       productsLayout.putConstraint(SpringLayout.NORTH, productsAmount, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the textfield for the amount,
                                                                                                                                // paralel with the textfield for the id.
         //Increase icon
-      JLabel productsAmountIncrease = new JLabel(INCREASE); 
+      JButton productsAmountIncrease = new JButton("↑"); 
 
+      productsAmountIncrease.setFont(BUTTON_FONT);
+      productsAmountIncrease.setPreferredSize(new Dimension(FONT_SIZE + PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, FONT_SIZE/2 + 5));
+      productsAmountIncrease.setMargin(new Insets(0,0,0,0));
+                                                
+      productsAmountIncrease.addMouseListener(new MouseAdapter() {
+        public void mouseClicked(MouseEvent e) {
+          IncreaseProductCount(productsAmount, intIds[i]);
+        }
+      });
+      
       productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
       productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountIncrease, 2, SpringLayout.NORTH, productsAmount); 
-                                                                      
-      productsAmountIncrease.addMouseListener(new MouseAdapter() {
-      public void mouseClicked(MouseEvent e) {
-          IncreaseProductCount(productsAmount, productsArr[i]);
-        }
-      });
-
+                      
         //Decrease icon
-      JLabel productsAmountDecrease = new JLabel(DECREASE); 
+      JButton productsAmountDecrease = new JButton("↓"); 
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountDecrease, 2, SpringLayout.SOUTH, productsAmount); 
-      
+      productsAmountDecrease.setFont(BUTTON_FONT);
+      productsAmountDecrease.setPreferredSize(new Dimension(FONT_SIZE + PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, FONT_SIZE/2 + 5));
+      productsAmountDecrease.setMargin(new Insets(0,0,0,0));
+
       productsAmountDecrease.addMouseListener(new MouseAdapter() {
-      
         public void mouseClicked(MouseEvent e) {
-          DecreaseProductCount(productsAmount, productsArr[i]);
+          DecreaseProductCount(productsAmount, intIds[i]);
         }
-
       });
-
+            
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountDecrease, 0, SpringLayout.SOUTH, productsAmount); 
+      
       productsPanel.add(productsAmount);
       productsPanel.add(productsAmountIncrease);
       productsPanel.add(productsAmountDecrease);
@@ -229,18 +233,18 @@ public class SelectedProductsPopup extends JPanel {
            
   }
 
-  private void IncreaseProductCount(IntTextField productsAmount, JTextField productsArr){
+  private void IncreaseProductCount(IntTextField productsAmount, Integer intId){
     int count = Integer.parseInt(productsAmount.getText());
     count++;
-    HighlightManager.AddProduct(productsArr.getText(), count);
-    productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
+    HighlightManager.AddProduct(intId, count);
+    productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intId)));
   }
 
-  private void DecreaseProductCount(IntTextField productsAmount, JTextField productsArr){
+  private void DecreaseProductCount(IntTextField productsAmount, Integer intId){
     int count = Integer.parseInt(productsAmount.getText());
     if (count > 0) count--;
-    HighlightManager.AddProduct(productsArr.getText(), count);
-    productsAmount.setText(Integer.toString(HighlightManager.GetAmount(productsArr.getText())));
+    HighlightManager.AddProduct(intId, count);
+    productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intId)));
   }
 
   private JPanel CreateButtonPanel(){
@@ -261,14 +265,6 @@ public class SelectedProductsPopup extends JPanel {
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing customer order
-        HashMap<Integer, Integer> productsAmountMap = new HashMap<Integer, Integer>();
-        String[] stringIds= HighlightManager.GetProducts();
-        for(int i = 0; i < stringIds.length; i++){
-          productsAmountMap.put(
-            HighlightManager.ToIntId(stringIds[i]), 
-            HighlightManager.GetAmount(stringIds[i])
-          );
-        }
         //UpdateOngoingCustomerOrderFunction(hashMap);
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
@@ -282,14 +278,6 @@ public class SelectedProductsPopup extends JPanel {
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing supplier order
-        HashMap<Integer, Integer> productsAmountMap = new HashMap<Integer, Integer>();
-        String[] stringIds= HighlightManager.GetProducts();
-        for(int i = 0; i < stringIds.length; i++){
-          productsAmountMap.put(
-            HighlightManager.ToIntId(stringIds[i]), 
-            HighlightManager.GetAmount(stringIds[i])
-          );
-        }
         //UpdateOngoingSupplierOrderFunction(productsAmountMap);
 
         PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
