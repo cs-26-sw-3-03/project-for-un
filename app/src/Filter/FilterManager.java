@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.nio.file.*;
 import java.math.BigDecimal;
 import javax.swing.JOptionPane;
+import javax.swing.UIManager;
 
 
 public class FilterManager {
@@ -319,6 +320,8 @@ public class FilterManager {
       
       } catch (Exception e) {
         e.printStackTrace();
+        UIManager.put("OptionPane.yesButtonText", "Ja");
+        UIManager.put("OptionPane.noButtonText", "Nej");
         if (JOptionPane.showConfirmDialog(
           null, "Fejl i læsning af preset #" + (presetIndex+1) + ".\r\n Vil du slette dette preset og prøve igen?", 
           "Error Window", JOptionPane.YES_NO_OPTION) 

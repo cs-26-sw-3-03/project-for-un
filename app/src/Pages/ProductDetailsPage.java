@@ -13,7 +13,7 @@ public class ProductDetailsPage extends JPanel {
     setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     if (int_id == 0) {
-      JLabel info = new JLabel("Tryk på '#' på 'Home' eller 'Selected Products' siden for at se dets detaljer", SwingConstants.CENTER);
+      JLabel info = new JLabel("Tryk på '...' på 'Home' eller 'Selected Products' siden for at se dets detaljer", SwingConstants.CENTER);
       info.setFont(new Font("Times New Roman", Font.BOLD, 36));
       add(info);
       return;
@@ -165,6 +165,32 @@ public class ProductDetailsPage extends JPanel {
         }
     }));
     tempPanel.add(confirm);
+
+    JLabel delete = new JLabel("Fjern Produkt");
+    delete.setFont(new Font("Times New Roman", Font.PLAIN, 24));
+    delete.setForeground(Color.RED);
+
+    delete.addMouseListener(new ButtonListener(delete, (e) -> {
+      UIManager.put("OptionPane.yesButtonText", "Ja");
+      UIManager.put("OptionPane.noButtonText", "Nej");
+      if (JOptionPane.showConfirmDialog(null, 
+            "Er du sikker på, at du vil fjerne produktet?", 
+            "Bekræft", 
+            JOptionPane.YES_NO_OPTION
+      ) == JOptionPane.YES_OPTION) {
+        try {
+          ProductQuerier.DeleteProduct(int_id);
+        } catch (java.sql.SQLException sqlE) {
+          ErrorManager.ShowError(sqlE.getMessage());
+          delete.setBackground(Color.RED);
+          delete.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+          sqlE.printStackTrace(System.out);
+          return;
+        }
+        PageSwitcher.switchPage(Pages.HOME_PAGE, 0);
+      }
+    }));
+    tempPanel.add(delete);
 
     add(tempPanel);
   }
