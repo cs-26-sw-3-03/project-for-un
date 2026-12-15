@@ -26,34 +26,25 @@ public class PageSwitcher {
 
     // Add new page to screen
     JPanel showedPage = null;
+    Main.currentPage = page;
     switch(page) {
       case HOME_PAGE:
-        showedPage = HomePage.MakeInstance();
-        Main.currentPage = Pages.HOME_PAGE;
+        Main.contextPanel.add(HomePage.MakeInstance());
        break;
       case SUPPLIER_ORDERS:
-        showedPage = new SupplierOrderPage();
-        Main.currentPage = Pages.SUPPLIER_ORDERS;
+        Main.contextPanel.add(new SupplierOrderPage());
        break;
       case CUSTOMER_ORDERS:
-        showedPage = new CustomerOrderPage();
-        Main.currentPage = Pages.CUSTOMER_ORDERS;
-       break;
-      case STATISTICS:
-        showedPage = new StatisticsPage();
-        Main.currentPage = Pages.STATISTICS;
+        Main.contextPanel.add(new CustomerOrderPage());
        break;
       case PRODUCT_DETAILS:
-        showedPage = new ProductDetailsPage(detailsId);
-        Main.currentPage = Pages.PRODUCT_DETAILS;
+        Main.contextPanel.add(new ProductDetailsPage(detailsId));
        break;
       case NEW_PRODUCT:
-        showedPage = new NewProductPage();
-        Main.currentPage = Pages.NEW_PRODUCT;
+        Main.contextPanel.add(new NewProductPage());
        break;
       case SETTINGS:
-        showedPage = new SettingsPage();
-        Main.currentPage = Pages.SETTINGS;
+        Main.contextPanel.add(new SettingsPage());
        break;
 
       default:
@@ -63,10 +54,8 @@ public class PageSwitcher {
        break;
     }
 
-    Main.contextPanel.add(showedPage);
-
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.contextPanel.revalidate();
+    Main.contextPanel.repaint();
   }
 
   public static void setDetailsId(int int_id) {
