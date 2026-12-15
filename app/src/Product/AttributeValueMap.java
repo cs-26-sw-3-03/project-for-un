@@ -65,7 +65,7 @@ public class AttributeValueMap implements IAttributeMap{
           case Type.BOOL:
             return GetBool(attribute);
           case null:
-            return new NullPointerException("Attribute " + attribute " has null type");
+            return new NullPointerException("Attribute " + attribute + " has null type");
         }
     }
     
