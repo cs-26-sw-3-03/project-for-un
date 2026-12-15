@@ -1,0 +1,20 @@
+public class PageName {
+  public static String GetDkName(Pages page) {
+    switch(page) {
+      case Pages.HOME_PAGE:
+        return "Produkter";
+      case Pages.SUPPLIER_ORDERS:
+        return "Leverandør Ordre";
+      case Pages.CUSTOMER_ORDERS:
+        return "Kunde Ordre";
+      case Pages.PRODUCT_DETAILS:
+        return "Produkt Detaljer";
+      case Pages.NEW_PRODUCT:
+        return "Nyt Produkt";
+      case Pages.SETTINGS:
+        return "Indstillinger";
+    }
+    System.out.println("PAGE " + page + " DOESN'T EXIST - NO NAME");
+    return "PAGE DOESNT EXIST";
+  }
+}
