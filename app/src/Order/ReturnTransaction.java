@@ -1,0 +1,21 @@
+import java.math.BigDecimal;
+
+public class ReturnTransaction extends Transaction {
+    private int returnedCount;
+
+    // a return transaction using the existing transaction attributes and extra for return
+    public ReturnTransaction(int intId, String stringId, String productName, int count, BigDecimal price, int returnedCount) {
+        super(intId, stringId, productName, count, price);
+        this.returnedCount = returnedCount;
+    }
+
+    public int GetReturnedCount() {
+        return returnedCount;
+    }
+
+    public void SetReturnedCount(int returnedCount) {
+        this.returnedCount = returnedCount;
+    }
+
+
+}

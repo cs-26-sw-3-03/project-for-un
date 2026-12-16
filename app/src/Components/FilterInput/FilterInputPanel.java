@@ -1,4 +1,5 @@
 import java.awt.Dimension;
+import java.awt.event.*;
 
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
@@ -14,6 +15,12 @@ public abstract class FilterInputPanel extends JPanel {
     protected static final int SYMBOL_WIDTH = 20;
     protected Dimension symbolSize;
     protected Dimension inputSize;
+    protected OnChangeFunction onChange = null;
+    
+    public interface OnChangeFunction {
+        public void run();
+    }
+    
 
     public FilterInputPanel(int preferedWidth, int preferedHeight, Type type) {
 
@@ -46,11 +53,23 @@ public abstract class FilterInputPanel extends JPanel {
         }
         
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+        field.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {TriggerOnChange();}
+        });
         add(field);
         return field;
     }
     
     public abstract Filter ToFilter();
+    
+    public void OnChange(OnChangeFunction f) {
+        onChange = f;
+    }
+    
+    protected void TriggerOnChange() {
+        if(onChange != null)
+            onChange.run();
+    }
     
     protected Object ReadTextBoxValue(JTextComponent box) {
         String str;

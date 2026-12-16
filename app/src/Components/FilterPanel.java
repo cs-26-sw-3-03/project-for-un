@@ -6,23 +6,23 @@ public class FilterPanel extends JPanel {
     private static FilterPanel INSTANCE;
 
     public void OpenFilterBox() {
+        OpenFilterBoxInvisible();
+        Main.window.revalidate();
+        Main.window.repaint();
+    }
+    
+    public void OpenFilterBoxInvisible() {
         if(FilterBox.GetInstance() != null)
             remove(FilterBox.GetInstance());
         add(FilterBox.MakeOrGetInstance(), BorderLayout.CENTER);
-        Main.window.revalidate();
-        Main.window.repaint();
     }
     
     public void ReloadFilterBox() {
-        ReloadFilterBoxInvisible();
-        Main.window.revalidate();
-        Main.window.repaint();
-    }
-    
-    private void ReloadFilterBoxInvisible() {
         if(FilterBox.GetInstance() != null)
             remove(FilterBox.GetInstance());
         add(FilterBox.MakeInstance(), BorderLayout.CENTER);
+        Main.window.revalidate();
+        Main.window.repaint();
     }
     
     public void CloseFilterBox() {
@@ -60,14 +60,24 @@ public class FilterPanel extends JPanel {
         return INSTANCE;
     }
     
+    public void SwitchPreset(final int i) {
+        FilterManager.GetInstance().SwitchPreset(i);
+        //Repaint the filter panel
+        HomePage.GetInstance().ReloadFilterPanel();
+        //The new filter panel defaults to the old filter box, so makes it sure reloads
+        if(FilterBox.GetInstance() != null)
+            FilterPanel.GetInstance().ReloadFilterBox();
+    }
+    
     private FilterPanel() {
         //Constructor of JPanel with layout to set the layout of FilterPanel
         super(new BorderLayout());
         
         FilterManager filterManager = FilterManager.GetInstance();
         int presetIndex = filterManager.GetCurrentIndex();
-    
-        ReloadFilterBoxInvisible();
+
+        if(FilterBox.GetInstance() != null)
+            OpenFilterBoxInvisible();
     
                 //Tab button things at the top//
 
@@ -77,13 +87,11 @@ public class FilterPanel extends JPanel {
         tabPanel.setBorder(BorderFactory.createMatteBorder(1,1,1,1,java.awt.Color.GRAY));
 
         for(int i = 0; i < filterManager.PresetCount(); i++) {
-            JButton tabButton = new JButton(String.valueOf(i));
+            JButton tabButton = new JButton(String.valueOf(i + 1));
             
             final int fi = i;
             tabButton.addMouseListener(new ButtonListener(tabButton, i == presetIndex ? "sekundær" : "primær", (e) -> {
-                filterManager.SwitchPreset(fi);
-                //Repaint the filter panel
-                HomePage.GetInstance().ReloadFilterPanel();
+                SwitchPreset(fi);
             }));
             tabPanel.add(tabButton);
         }

@@ -17,8 +17,10 @@ public class NewProductPage extends JPanel {
     tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
 
     for (Attribute attribute : Attribute.values()) {
+      if(attribute == Attribute.HIDDEN || AttributeDescriber.Generated(attribute))
+        continue;
       JPanel subPanel = new JPanel(new GridLayout(1, 2, 10, 10));
-      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute));
+      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -63,63 +65,79 @@ public class NewProductPage extends JPanel {
       tempPanel.add(subPanel);
     }
 
-    JLabel confirm = new JLabel("Make Product");
+    JLabel confirm = new JLabel("Lav Produkt");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     confirm.addMouseListener(new ButtonListener(confirm, (e) -> {
       AttributeValueMap attributeValueMap = new AttributeValueMap();
       // Spoink
       for (Attribute attribute : Attribute.values()) {
+        if(attribute == Attribute.HIDDEN || AttributeDescriber.Generated(attribute))
+          continue;
         JComponent obj = attributeObjects.get(attribute);
 
-        String objText;
+        String objText = null;
+        if (AttributeDescriber.TypeOf(attribute) != Type.BOOL) {
+          objText = ((JTextComponent)obj).getText();
+
+          if (objText.equals("") && AttributeDescriber.Required(attribute)) {
+            confirm.setBackground(Color.RED);
+            confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+            ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+            return;
+          }
+        }
+
+        Object value;
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING: 
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
-            attributeValueMap.Put(attribute, objText);
+            value = objText;
             break;
               
           case Type.INT:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
-            Object value = Integer.parseInt(objText);
-            attributeValueMap.Put(attribute, value);
+            value = Integer.parseInt(objText);
             break;
 
           case Type.DECIMAL:
-            objText = ((JTextComponent)obj).getText();
-            if (objText.equals(""))
-                continue;
-
             value = new BigDecimal(objText);
-            attributeValueMap.Put(attribute, value);
+            
             break;
 
           case Type.BOOL:
             value = (Boolean)((AbstractButton)obj).isSelected();
-            attributeValueMap.Put(attribute, value);
             break;
+          
+          case Type.IMAGE:
+            value = null;
+            break;
+          
+          case null:
+            throw new NullPointerException();
         }
+        attributeValueMap.Put(attribute, value);
       }
+      attributeValueMap.Put(Attribute.HIDDEN, false);
+      
       Product product;
-      System.out.println("Changed attributes: " + attributeValueMap.Values());
+      confirm.setBackground(CustomTheme.GetColor("primær_knap_standard"));
+      confirm.setBorder(null);
       try {
         product = ProductQuerier.MakeProduct(attributeValueMap);
       } catch (IllegalArgumentException argE) {
-        System.out.println(argE);
+        // Error
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+        ErrorManager.ShowError(argE.getMessage());
         return;
-        // Show popup to warn user
       } catch (java.sql.SQLException sqlE) {
+        ErrorManager.ShowError(sqlE.getMessage());
+        confirm.setBackground(Color.RED);
+        confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
         sqlE.printStackTrace(System.out);
         return;
-        // Show popup to warn user
       }
       System.out.println(product);
+      PageSwitcher.switchPage(Pages.HOME_PAGE);
     }));
     tempPanel.add(confirm);
 
