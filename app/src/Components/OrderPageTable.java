@@ -30,7 +30,7 @@ public class OrderPageTable<O extends Order> extends JTable {
     
         AbstractTableModel tableModel = new AbstractTableModel() {
             public int getRowCount() {
-                orders.size();
+                return orders.size();
             }
             
             public int getColumnCount() {
@@ -48,6 +48,8 @@ public class OrderPageTable<O extends Order> extends JTable {
                         return o.GetDate() == null ? "" : o.GetDate();
                     case DELIVERY_DATE_COLUMN:
                         return o.GetDeliveryDate() == null ? "" : o.GetDeliveryDate();
+                    default:
+                        return null;
                 }
             }
             
@@ -61,6 +63,8 @@ public class OrderPageTable<O extends Order> extends JTable {
                         return "Ordredato";
                     case DELIVERY_DATE_COLUMN:
                         return "Leveringsdato";
+                    default:
+                        return "";
                 }
             }
         };

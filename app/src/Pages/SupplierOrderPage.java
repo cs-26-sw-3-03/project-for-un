@@ -10,7 +10,25 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 
-public class SupplierOrderPage extends OrderPage {
+public class SupplierOrderPage extends OrderPage<SupplierOrder> {
+    SupplierOrderQuerier querier;
+    
+    protected SupplierOrderQuerier GetQuerier() {
+        if(querier == null)
+            querier = new SupplierOrderQuerier();
+        return querier;
+    }
+    protected SupplierOrder GetNewDraftOrder() {
+        return new SupplierOrder();
+    }
+    protected SupplierOrderPageTopPanel GetNewTopPanel(SupplierOrder order) {
+        return new SupplierOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    }
+
     public SupplierOrderPage() {
     }
+    
+    
+    public void Reset() {}
+    public void Cancel() {}
 }

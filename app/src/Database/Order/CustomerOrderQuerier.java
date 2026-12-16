@@ -3,6 +3,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
 
 public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
     public CustomerOrderQuerier() {
@@ -32,7 +33,7 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
                 }
 
                 String dateValue = res.getString("date");
-                LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
+                LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue, DateTimeFormatter.ofPattern("d/M/yyyy"));
 
                 boolean finished = res.getBoolean("finished");
 
@@ -69,7 +70,7 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
                     int orderId = res.getInt("customer_order_id");
 
                     String dateValue = res.getString("date");
-                    LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
+                LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue, DateTimeFormatter.ofPattern("d/M/yyyy"));
 
                     boolean finished = res.getBoolean("finished");
 

@@ -11,28 +11,30 @@ import javax.swing.*;
 
 
 public abstract class OrderPage<O extends Order> extends JPanel {
-
-
-    protected OrderPageTable table;
-    protected O draftOrder;
+    private OrderPageTable table;
+    private O draftOrder;
+    private JPanel topPanel;
     
-    protected abstract OrderQuerier<O> GetQuerier();
-    protected abstract O GetNewDraftOrder();
-
-    public OrderPage(String[] newOrderColumns, String[] oldOrderColumns) {
+    public OrderPage() {
         setLayout(new BorderLayout());
         
         draftOrder = GetNewDraftOrder();
         
-        
-        
-        JPanel top = new OrderPageTopPanel<O>(draftOrder, GetQuerier());
+        topPanel = GetNewTopPanel(draftOrder);
 
-        add(top, BorderLayout.NORTH);
+        add(topPanel, BorderLayout.NORTH);
         add(new JScrollPane(new OrderPageTable(GetQuerier())), BorderLayout.CENTER);
     }
+    
+    protected abstract OrderQuerier<O> GetQuerier();
+    protected abstract O GetNewDraftOrder();
+    protected abstract OrderPageTopPanel<O> GetNewTopPanel(O order);
 
     public abstract void Reset();
     public abstract void Cancel();
-    public abstract void ReloadTopPanel();
+    public void ReloadTopPanel(O order) {
+        remove(topPanel);
+        topPanel = GetNewTopPanel(order);
+        add(topPanel, BorderLayout.NORTH);
+    }
 }

@@ -14,13 +14,15 @@ import java.util.*;
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 
-public class OrderPageTopPanel<O extends Order> extends JPanel {
+public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     private JTable table;
     private AbstractTableModel tableModel;
     
-    private O order;
-    private OrderQuerier<O> querier;
+    protected O order;
+    protected OrderQuerier<O> querier;
     private boolean editable;
+    private OrderPage<O> orderPage;
+    private Attribute priceAttribute;
     
     private JLabel orderNumber;
     private JLabel orderDate;
@@ -35,7 +37,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
     public static final int PRICE_COLUMN = 2;
     public static final int COUNT_COLUMN = 3;
     
-    public OrderPageTopPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage) {
+    public OrderPageTopPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage, Attribute priceAttribute) {
         if(order == null) {
             JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
             orderPage.Cancel();
@@ -45,6 +47,8 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         this.order = order;
         this.querier = querier;
         this.editable = order.GetStatus() == OrderStatus.DRAFT;
+        this.orderPage = orderPage;
+        this.priceAttribute = priceAttribute;
         
         JPanel header = new JPanel(new WrapLayout(FlowLayout.LEFT));
 
@@ -110,10 +114,9 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                         Product p = FetchProduct((String) value);
                         if(p == null)
                             return;
-                        // NEEDS TO BE FIXED -> BUYPRICE AND SELLPRICE AS INPUT
                         
-                        // Transaction t = new Transaction(p.GetId(), (String) value, p.GetString(Attribute.NAME), 0, p.GetDecimal(Attribute.PRICE));
-                        // order.GetTransactions().set(row, t);
+                        Transaction t = new Transaction(p.GetId(), (String) value, p.GetString(Attribute.NAME), 0, p.GetDecimal(priceAttribute));
+                        order.GetTransactions().set(row, t);
                         return;
                         
                     case COUNT_COLUMN:
@@ -143,8 +146,13 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                     return;
                 
                 MakeEmail();
-                SaveDraft();
-                orderPage.ReloadTopPanel();
+                try {            
+                    this.order = SaveDraft();
+                    orderPage.ReloadTopPanel(this.order);
+                }
+                catch(SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Der opstod en fejl med at oprette ordren:\r\n" + ex.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+                }
             });
         }
         else {
@@ -154,8 +162,13 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                     return;
                 if(order.GetStatus() == OrderStatus.ONGOING)
                     MakeEmail();
-                // SaveOrder();
-                orderPage.ReloadTopPanel(); //?
+                try {                
+                    SaveOrder();
+                    orderPage.ReloadTopPanel(this.order); //?
+                }
+                catch(SQLException ex) {
+                    JOptionPane.showMessageDialog(this, "Der opstod en fejl med at gemme ordren:\r\n" + ex.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+                }
             });
         }
         rightButtons.add(saveButton);
@@ -187,11 +200,20 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         return panel;
     }
     
-    private abstract void SaveDraft() throws SQLException;
+    protected abstract O SaveDraft() throws SQLException;
+    protected void SaveOrder() throws SQLException {
+        querier.UpdateOrder(order);
+        querier.UpdateOrderTransactions(order);
+    }
     
     protected void DeleteOrder() {
-        querier.DeleteOrder(order.GetId());
-        orderPage.Reset();
+        try {
+            querier.DeleteOrder(order.GetId());
+            orderPage.Reset();        
+        }
+        catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Der opstod en fejl med at slette ordren:\r\n" + e.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+        }
     }
     
     protected LocalDate ReadDeliveryDate() {
@@ -364,7 +386,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         try {
             Set<Attribute> wantedAttributes = new HashSet<Attribute>();
             wantedAttributes.add(Attribute.NAME);
-            wantedAttributes.add(Attribute.BUY_PRICE);
+            wantedAttributes.add(priceAttribute);
         
             Product product = ProductQuerier.GetProduct(id.toString().trim(), wantedAttributes);
             
