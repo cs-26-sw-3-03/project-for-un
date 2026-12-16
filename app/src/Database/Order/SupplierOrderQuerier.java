@@ -7,7 +7,7 @@ import java.util.ArrayList;
 public class SupplierOrderQuerier extends OrderQuerier {
 
     // Creates a supplier order in the database, gets the generated order ID and inserts the order's transactions
-    public static SupplierOrder MakeSupplierOrder(SupplierOrder order) throws SQLException {
+    public SupplierOrder MakeSupplierOrder(SupplierOrder order) throws SQLException {
 
         if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
             throw new IllegalStateException("only draft orders can be create");
@@ -46,12 +46,12 @@ public class SupplierOrderQuerier extends OrderQuerier {
     }
 
     // Gets all transactions belonging to a specific supplier order
-    public static ArrayList<Transaction> GetSupplierTransactions(int orderId) throws SQLException {
+    public ArrayList<Transaction> GetSupplierTransactions(int orderId) throws SQLException {
         return GetTransactions(orderId, "SupplierTransaction", "supplier_order_id");
     }
 
     // Gets a supplier order from the database, including its transactions
-    public static SupplierOrder GetSupplierOrder(int orderId) throws SQLException {
+    public SupplierOrder GetSupplierOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -90,7 +90,7 @@ public class SupplierOrderQuerier extends OrderQuerier {
     }
 
 
-    public static ArrayList<SupplierOrder> GetSupplierOrders() throws SQLException {
+    public ArrayList<SupplierOrder> GetSupplierOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -123,15 +123,15 @@ public class SupplierOrderQuerier extends OrderQuerier {
     }
 
     // delete a specific transaction from a supplier order
-    public static void DeleteSupplierTransaction(int orderId, Transaction transaction) throws SQLException {
+    public void DeleteSupplierTransaction(int orderId, Transaction transaction) throws SQLException {
         DeleteTransaction(orderId, transaction, "SupplierTransaction", "supplier_order_id");
     }
 
-    public static void DeleteSupplierOrder(int orderId) throws SQLException {
+    public void DeleteSupplierOrder(int orderId) throws SQLException {
         DeleteOrder(orderId, "SupplierOrder", "supplier_order_id");
     }
 
-    public static void UpdateSupplierOrder(SupplierOrder order) throws SQLException {
+    public void UpdateSupplierOrder(SupplierOrder order) throws SQLException {
         UpdateOrder(order, "SupplierOrder", "supplier_order_id");
     }
 }

@@ -11,7 +11,7 @@ public class CustomerOrderQuerier extends OrderQuerier {
 
 
     // Creates a customer order in the database with the specffied status
-    public static CustomerOrder MakeCustomerOrder(CustomerOrder order, OrderStatus status) throws SQLException {
+    public CustomerOrder MakeCustomerOrder(CustomerOrder order, OrderStatus status) throws SQLException {
 
         if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
             throw new IllegalStateException("Only draft orders can be created");
@@ -58,12 +58,12 @@ public class CustomerOrderQuerier extends OrderQuerier {
     }
 
     // Gets all transactions belonging to a specific customer order
-    public static ArrayList<Transaction> GetCustomerTransactions(int orderId) throws SQLException {
+    public ArrayList<Transaction> GetCustomerTransactions(int orderId) throws SQLException {
         return GetTransactions(orderId, "CustomerTransaction", "customer_order_id");
     }
 
     // gets a customer order from the database, including its transactions
-    public static CustomerOrder GetCustomerOrder(int orderId) throws SQLException {
+    public CustomerOrder GetCustomerOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -102,7 +102,7 @@ public class CustomerOrderQuerier extends OrderQuerier {
     }
 
     // gets all customer orders from db WITHOUT their transactions
-    public static ArrayList<CustomerOrder> GetCustomerOrders() throws SQLException {
+    public ArrayList<CustomerOrder> GetCustomerOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -135,16 +135,16 @@ public class CustomerOrderQuerier extends OrderQuerier {
     }
 
     // deletes a specific transaction from a customer order
-    public static void DeleteCustomerTransaction(int orderId, Transaction transaction) throws SQLException {
+    public void DeleteCustomerTransaction(int orderId, Transaction transaction) throws SQLException {
         DeleteTransaction(orderId, transaction, "CustomerTransaction", "customer_order_id");
     }
 
 
-    public static void DeleteCustomerOrder(int orderId) throws SQLException {
+    public void DeleteCustomerOrder(int orderId) throws SQLException {
         DeleteOrder(orderId, "CustomerOrder", "customer_order_id");
     }
 
-    public static void UpdateCustomerOrder(CustomerOrder order) throws SQLException {
+    public void UpdateCustomerOrder(CustomerOrder order) throws SQLException {
         UpdateOrder(order, "CustomerOrder", "customer_order_id");
     }
 

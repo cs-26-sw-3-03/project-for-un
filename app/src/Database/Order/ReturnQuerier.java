@@ -8,7 +8,7 @@ import java.util.ArrayList;
 public abstract class ReturnQuerier {
 
     // inserts a return into the db and assigns its return num
-    protected static void InsertReturn(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    protected void InsertReturn(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
 
         if (returnOrder.GetDate() == null) {
             throw new IllegalStateException("a return must have a date");        
@@ -46,7 +46,7 @@ public abstract class ReturnQuerier {
     } 
 
     // gets the total number of previously returned products from a specific order
-    protected static int GetPreviouslyReturnedCount(int orderId, int productId, BigDecimal price, String tableName, String orderNameId) throws SQLException {
+    protected int GetPreviouslyReturnedCount(int orderId, int productId, BigDecimal price, String tableName, String orderNameId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -67,7 +67,7 @@ public abstract class ReturnQuerier {
     }
 
     // inserts the returned transactions into the db after confirming the return count
-    protected static void InsertReturnTransactions(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    protected void InsertReturnTransactions(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must be inserted before its transactions");
@@ -140,7 +140,7 @@ public abstract class ReturnQuerier {
     }
 
     // inserts a return order and its transactions into db
-    protected static void InsertReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    protected void InsertReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
 
         InsertReturn(returnOrder, tableName, orderNameId);
 
@@ -148,7 +148,7 @@ public abstract class ReturnQuerier {
     }
 
     // gets a return order and its transactions from the db
-    protected static boolean GetReturnOrder(ReturnOrder returnOrder, String tableName, String transactionTableName, String orderNameId) throws SQLException {
+    protected boolean GetReturnOrder(ReturnOrder returnOrder, String tableName, String transactionTableName, String orderNameId) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -181,7 +181,7 @@ public abstract class ReturnQuerier {
     }
 
     // gets all transactions belonging to a return
-    protected static void GetReturnTransactions(ReturnOrder returnOrder, String tableName, String transactionTableName, String orderNameId) throws SQLException {
+    protected void GetReturnTransactions(ReturnOrder returnOrder, String tableName, String transactionTableName, String orderNameId) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -224,7 +224,7 @@ public abstract class ReturnQuerier {
     }
 
     // updates the date of a return order
-    protected static void UpdateReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    protected void UpdateReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -249,7 +249,7 @@ public abstract class ReturnQuerier {
     }
 
     // updates the transactions of an existing return order by deleting the old transactions and inserting the updated ones
-    protected static void UpdateReturnOrderTransactions(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    protected void UpdateReturnOrderTransactions(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -269,7 +269,7 @@ public abstract class ReturnQuerier {
         InsertReturnTransactions(returnOrder, tableName, orderNameId);
     }
 
-    protected static void DeleteReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId ) throws SQLException {
+    protected void DeleteReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId ) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");

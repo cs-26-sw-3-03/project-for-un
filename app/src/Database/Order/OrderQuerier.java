@@ -41,7 +41,7 @@ public abstract class OrderQuerier {
 
     //Inserts an order's transcation into the database, transactions with the same product id and price are grouped together
     // and their quantities are added to a single database entry
-    protected static void InsertTransactions(Order order, String tableName, String orderNameId) throws SQLException {
+    protected void InsertTransactions(Order order, String tableName, String orderNameId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -95,7 +95,7 @@ public abstract class OrderQuerier {
 
     // Get transaction details and product information for a specific order
     // Each returned row is then converted into a transaction object
-    protected static ArrayList<Transaction> GetTransactions(int orderId, String tableName, String orderNameId) throws SQLException {
+    protected ArrayList<Transaction> GetTransactions(int orderId, String tableName, String orderNameId) throws SQLException {
         
         Querier querier = Querier.GetInstance();
 
@@ -128,7 +128,7 @@ public abstract class OrderQuerier {
     }
 
     // deletes a specific transaction from an order
-    protected static void DeleteTransaction(int orderId, Transaction transaction, String tableName, String orderNameId) throws SQLException {
+    protected void DeleteTransaction(int orderId, Transaction transaction, String tableName, String orderNameId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -145,7 +145,7 @@ public abstract class OrderQuerier {
     }
 
     // deletes an order from db using its ID
-    protected static void DeleteOrder(int orderId, String tableName, String orderNameId) throws SQLException {
+    protected void DeleteOrder(int orderId, String tableName, String orderNameId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -160,7 +160,7 @@ public abstract class OrderQuerier {
     }
 
     // updates an orders date and status in db
-    protected static void UpdateOrder(Order order, String tableName, String orderNameId) throws SQLException {
+    protected void UpdateOrder(Order order, String tableName, String orderNameId) throws SQLException {
 
     
         if (order.GetId() == null) {throw new IllegalStateException("can not update an order without an ID");}
@@ -184,7 +184,7 @@ public abstract class OrderQuerier {
     }
 
     // updates an orders transactions by replacing the existing ones (NOT DONE)
-    protected static void UpdateOrderTransactions(Order order, String tableName, String orderNameId) throws SQLException {
+    protected void UpdateOrderTransactions(Order order, String tableName, String orderNameId) throws SQLException {
 
         if (order.GetId() == null) {
             throw new IllegalStateException("can not update transactions for an order without an ID");
