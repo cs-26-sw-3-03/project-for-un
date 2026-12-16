@@ -1,11 +1,11 @@
 import java.math.BigDecimal;
 
 public class Transaction {
-    private int intId;
-    private String stringId;
-    private String productName;
-    private int count;
-    private BigDecimal price;
+    protected int intId;
+    protected String stringId;
+    protected String productName;
+    protected int count;
+    protected BigDecimal price;
 
     public Transaction(int intId, String stringId, String productName, int count, BigDecimal price) {
         this.intId = intId;
