@@ -34,12 +34,12 @@ public abstract class OrderPage extends JPanel {
     private JTable oldOrderTable;
 
     private DefaultTableModel oldModel;
-    private String highlightedOrder;
+    private int highlightedRow;
 
     protected OrderPage(String[] newOrderColumns, String[] oldOrderColumns) {
         setLayout(new BorderLayout());
 
-        JPanel top = new JPanel(new BorderLayout());
+        JPanel top = new OrderPageTopPanel(???));
         
 
         
@@ -58,7 +58,7 @@ public abstract class OrderPage extends JPanel {
             public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
                 Component cell = super.prepareRenderer(renderer, row, column);
                 if (!isRowSelected(row)) {
-                    boolean isNew = oldModel.getValueAt(row, 1).equals(highlightedOrder);
+                    boolean isNew = row == highlightedRow;
                     cell.setBackground(isNew ? new Color(200, 240, 200) : getBackground());
                 }
                 return cell;
@@ -96,101 +96,5 @@ public abstract class OrderPage extends JPanel {
 
     protected void stopEditing() {
         if (newOrderTable.isEditing()) newOrderTable.getCellEditor().stopCellEditing();
-    }
-
-    protected void highlightOrder(int id) {
-        highlightedOrder = String.valueOf(id);
-        oldOrderTable.repaint();
-    }
-
-    protected static boolean isBlank(Object information) {
-        return information == null || information.toString().trim().isEmpty();
-    }
-
-    
-
-    private void deleteSelectedOrder() {
-        int row = oldOrderTable.getSelectedRow();
-        if (row == -1) {
-            JOptionPane.showMessageDialog(this, "Vælg en ordre, der skal slettes");
-            return;
-        }
-
-        String number = oldModel.getValueAt(row, 1).toString();
-        boolean isReturn = number.endsWith("*");
-
-        int choice = JOptionPane.showConfirmDialog(this,
-                "Er du sikker på, at du vil slette " + (isReturn ? "returnering " : "ordre ") + number
-                        + "?\nDette kan ikke fortrydes.",
-                "Slet", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (choice != JOptionPane.YES_OPTION)
-            return;
-
-        if (!isReturn && !deleteDraft(number)) {
-            try {
-                deleteOrder(Integer.parseInt(number));
-            } catch (SQLException e) {
-                e.printStackTrace();
-                JOptionPane.showMessageDialog(this, "Kunne ikke slette ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-        }
-
-        oldModel.removeRow(row);
-
-        if (newOrderTable.isEditing())
-            newOrderTable.getCellEditor().stopCellEditing();
-        newOrderTable.setModel(newOrderModel);
-        lineScroll.setRowHeaderView(rowButtons);
-        sendReturnButton.setVisible(false);
-        orderNumber.setText("");
-        orderDate.setText("");
-        deliveryDate.setText("");
-    }
-
-
-    protected void showOrderInfo() {
-        int row = oldOrderTable.getSelectedRow();
-        if (row == -1)
-            return;
-
-        String oldDraftNumber = oldModel.getValueAt(row, 1).toString();
-        if (oldDraftNumber.endsWith("*"))
-            oldDraftNumber = oldDraftNumber.substring(0, oldDraftNumber.length() - 1);
-
-        Order order;
-        try {
-            order = fetchOrder(Integer.parseInt(oldDraftNumber));
-        } catch (SQLException | NumberFormatException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        if (order == null)
-            return;
-
-        DefaultTableModel info = new DefaultTableModel(
-                new String[] { "Vare-id", "Produkt navn", "Købspris", "Antal" }, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        for (Transaction t : order.GetTransactions()) {
-            info.addRow(new Object[] {
-                    t.GetStringId(),
-                    t.GetProductName(),
-                    t.GetPrice(),
-                    t.GetCount()
-            });
-        }
-
-        newOrderTable.setModel(info);
-        lineScroll.setRowHeaderView(null);
-
-        orderNumber.setText(String.valueOf(order.GetId()));
-        orderDate.setText(order.GetDate() != null ? order.GetDate().toString() : "");
-        deliveryDate.setText(""); // Når jeg har fundet ud af hvordan leverings dato beregnes
     }
 }

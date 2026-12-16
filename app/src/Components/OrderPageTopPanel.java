@@ -1,34 +1,112 @@
+//TODO:
+//  delete
+
+
 public class OrderPageTopPanel extends JPanel {
     private JTable table;
-    private DefaultTableModel tableModel;
-    private JButton sendReturnButton;
-    private JPanel rowButtons;
-    private JPanel topButtons;
+    private AbstractTableModel tableModel;
+    
+    private Order order;
+    private boolean editable;
+    
     private JLabel orderNumber;
     private JLabel orderDate;
     private JTextField deliveryDate;
+    //Maybe useless references
+    private JButton saveButton;
+    private JPanel rowButtons;
     
     
-    public OrderPageTopPanel {
+    public static final int ID_COLUMN = 0;
+    public static final int NAME_COLUMN = 1;
+    public static final int PRICE_COLUMN = 2;
+    public static final int COUNT_COLUMN = 3;
+    
+    public OrderPageTopPanel(Order order) {
+        if(order == null) {
+            JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
+            OrderPage.GetInstance().Cancel();
+            return;
+        }
+    
+        this.order = order;
+        editable = order.GetStatus() == OrderStatus.DRAFT;
+        
         header = new JPanel(new WrapLayout(FlowLayout.LEFT));
 
-        orderNumber = new JLabel("99999");
+        orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId());
         orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
         header.add(HeaderTextFieldPanel("Ordrenummer: ", orderNumber, new Dimension(50, 20)));
 
-        orderDate = new JLabel("YYYY-MM-DD");
+        orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate());
         orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
         header.add(HeaderTextFieldPanel("Ordredato: ", orderDate, new Dimension(100, 20)));
 
         deliveryDate = new JTextField();
         header.add(HeaderTextFieldPanel("Leveringsdato: ", deliveryDate, new Dimension(100, 20)));
         
+        add(header, BorderLayout.NORTH);
         
-        tableModel = new DefaultTableModel(newOrderColumns, 1) {
-            public boolean isCellEditable(int row, int column) {
-                return column == 0 || column == 3;
+        tableModel = new AbstractTableModel {
+            public int getRowCount() {
+                return 4;
             }
-        };
+            
+            public int getColumnCount() {
+                return order.GetTransactions().length();
+            }
+            
+            public Object getValueAt(int row, int column) {
+                Transaction t = order.GetTransactions().get(row);
+                if(t == null)
+                    return null;
+                
+                switch(column) {
+                    case ID_COLUMN:
+                        return t.GetId();
+                    case NAME_COLUMN:
+                        return t.GetName();
+                    case PRICE_COLUMN:
+                        return t.GetPrice();
+                    case COUNT_COLUMN:
+                        return t.GetCount();
+                    default:
+                        System.out.println("Asked for value of non-existant column");
+                        return null;
+                }
+            }
+            
+            public boolean isCellEditable(int row, int column) {
+                switch(column) {
+                    case ID_COLUMN:
+                        return true;
+                    case COUNT_COLUMN:
+                        return order.GetTransactions().get(row) != null;
+                    case NAME_COLUMN: case PRICE_COLUMN:
+                        return false;
+                    default:
+                        System.out.println("Asked for editability of non-existant column");
+                        return false;
+                }
+            }
+            
+            public void setValueAt(Object value, int row, int column) {
+                switch(column) {
+                    case ID_COLUMN:
+                        Product p = FetchProduct((String) value);
+                        if(p == null)
+                            return;
+                        
+                        Transaction t = new Transaction(p.GetId(), (String) value, p.GetString(Attribute.NAME), 0, p.GetDecimal(Attribute.PRICE));
+                        order.GetTransactions().set(row, t);
+                        return;
+                        
+                    case COUNT_COLUMN:
+                        //Error handling missing
+                        order.GetTransactions().get(row).SetCount(Integer.valueOf((String) value));
+                }
+            }
+        }
 
         table = new JTable(tableModel);
 
@@ -38,34 +116,49 @@ public class OrderPageTopPanel extends JPanel {
         lineScroll.setRowHeaderView(rowButtons);
         
         
-        sendReturnButton = new JButton("Send returnering");
+        JPanel buttonRow = new JPanel(new BorderLayout());
+        
+        JPanel rightButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        
+        if(order.GetStatus() == OrderStatus.DRAFT) {
+            saveButton = new JButton("Lav ordre");
 
-        topButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+            saveButton.addActionListener(e -> {
+                if (!CanMakeOrder())
+                    return;
+                
+                MakeEmail();
+                SaveDraft();
+                OrderPage.GetInstance().ReloadTopPanel();
+            });
+        }
+        else {
+            saveButton = new JButton("Gem");
+            saveButton.addActionListener(e -> {
+                if (!CanMakeOrder())
+                    return;
+                if(order.GetStatus() == OrderStatus.ONGOING)
+                    MakeEmail();
+                SaveOrder();
+                OrderPage.GetInstance().ReloadTopPanel(); //?
+            });
+        }
+        rightButtons.add(saveButton);
+        buttonRow.add(rightButtons, BorderLayout.EAST);        
 
-        topButtons.add(sendReturnButton);
 
-        sendReturnButton.setVisible(false);
-        sendReturnButton.addActionListener(e -> {
-            if (createReturnOrder())
-                SendReturn();
-        });
+        JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         JButton deleteButton = new JButton("Slet ordre");
         deleteButton.addActionListener(e -> deleteSelectedOrder());
+        
+        leftButtons.add(deleteButton);
+        buttonRow.add(leftButtons, BorderLayout.WEST);
 
-        JPanel leftButton = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        leftButton.add(deleteButton);
-
-        JPanel buttonRow = new JPanel(new BorderLayout());
-        buttonRow.add(leftButton, BorderLayout.WEST);
-        buttonRow.add(topButtons, BorderLayout.EAST);
         add(buttonRow, BorderLayout.SOUTH);
-        
-        
-        
-        add(header, BorderLayout.NORTH);
     }
     
+    //For the tet fields at the top
     private JPanel HeaderTextFieldPanel(String attributeText, JComponent valueField, Dimension valueFieldSize) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
@@ -79,9 +172,7 @@ public class OrderPageTopPanel extends JPanel {
         return panel;
     }
     
-    protected abstract boolean deleteDraft(String number);
-    
-    protected abstract Order fetchOrder(int id) throws SQLException;
+    private abstract void SaveDraft() throws SQLException;
     
     protected abstract void deleteOrder(int id) throws SQLException;
     
@@ -93,27 +184,20 @@ public class OrderPageTopPanel extends JPanel {
         }
     }
     
-    protected void showNewOrder() {
-        table.setModel(tableModel);
-        lineScroll.setRowHeaderView(rowButtons);
-        sendReturnButton.setVisible(false);
-        draftNumber = null;
-    }
-    
     protected void ReloadRowButtons() {
         rowButtons.removeAll();
         DefaultTableModel model = (DefaultTableModel) table.getModel();
         Dimension size = new Dimension(30, table.getRowHeight());
 
         for (int i = 0; i < model.getRowCount(); i++) {
-            int row = i;
+            final int fi = i;
             removeButton = new JButton("X");
             removeButton.setForeground(Color.RED);
             removeButton.setMargin(new Insets(0, 0, 0, 0));
             removeButton.setPreferredSize(size);
             removeButton.setMaximumSize(size);
             removeButton.addActionListener(e -> {
-                model.removeRow(row);
+                order.GetTransactions.remove(fi);
                 ReloadRowButtons();
             });
             rowButtons.add(removeButton);
@@ -126,7 +210,7 @@ public class OrderPageTopPanel extends JPanel {
         addButton.setPreferredSize(size);
         addButton.setMaximumSize(size);
         addButton.addActionListener(e -> {
-            model.addRow(new Object[model.getColumnCount()]);
+            order.AddTransaction(null);
             ReloadRowButtons();
         });
         rowButtons.add(addButton);
@@ -139,34 +223,10 @@ public class OrderPageTopPanel extends JPanel {
     
     protected boolean CanMakeOrder() {
         boolean hasValidProduct = false;
-        for (int row = 0; row < tableModel.getRowCount(); row++) {
-            Object productId = tableModel.getValueAt(row, 0);
-            Object name = tableModel.getValueAt(row, 1);
-            Object amount = tableModel.getValueAt(row, 3);
-            if (isBlank(productId) && isBlank(amount))
+        for (int row = 0; row < order.GetTransactions().length(); row++) {
+            if (order.GetTransactions().get(row) == null)
                 continue;
-
-            if (isBlank(productId)) {
-                JOptionPane.showMessageDialog(this, "Række " + (row + 1) + " mangler et gyldigt vare-id", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
-            if (isBlank(tableModel.getValueAt(row, 2))) {
-                JOptionPane.showMessageDialog(this, "\"" + name + "\" mangler en købspris", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
-
-            int count;
-
-            try {
-                count = Integer.parseInt(amount.toString().trim());
-            } catch (NullPointerException | NumberFormatException e) {
-                JOptionPane.showMessageDialog(this, "Ugyldigt antal for \"" + name + "\"", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
-            if (count <= 0) {
-                JOptionPane.showMessageDialog(this, "Antal for \"" + name + "\" skal være større end 0", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
+            //Mangler pris?
             hasValidProduct = true;
         }
         
@@ -182,13 +242,12 @@ public class OrderPageTopPanel extends JPanel {
             table.getCellEditor().stopCellEditing();
 
         String body = "Kære Supplier\n\nJeg vil gerne bestille følgende produkter:\n\n";
-        for (int row = 0; row < tableModel.getRowCount(); row++) {
-            Object name = tableModel.getValueAt(row, 1);
-            Object amount = tableModel.getValueAt(row, 3);
-            if (isBlank(productId) && isBlank(amount))
+        for (int row = 0; row < order.GetTransactions().length(); row++) {
+            Transaction t = order.GetTransactions().get(row);
+            if(t == null)
                 continue;
 
-            body += "- " + name + ": " + count + " stk.\n";
+            body += "- " + t.GetProductName() + ": " + t.GetCount() + " stk.\n";
         }
 
         body += "\nMed venlig hilsen\nU&N";
@@ -277,46 +336,13 @@ public class OrderPageTopPanel extends JPanel {
         if (choice != JOptionPane.YES_OPTION)
             return;
 
-        table.setModel(tableModel);
-        lineScroll.setRowHeaderView(rowButtons); //?
-        sendReturnButton.setVisible(false);
-        ReloadRowButtons();
+        OrderPage.GetInstance().Cancel();
     }
     
     
-    // Sets the table values to represent the order.
-    protected void OpenOrder(Order order) {
-        if (order == null) {
-            JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-    
-        tableModel.setRowCount(0);
-        
-        for (Transaction t : order.GetTransactions()) {
-            tableModel.addRow(new Object[] {t.GetProductId(), t.GetProductName(), t.GetBuyPrice() t.GetCount()});
-        }
-
-        sendReturnButton.setVisible(true);
-    }
-    
-    
-    private void SendReturn() {
-        ///Send to database();
-    }
-
-    //Autocompletes the row when id is typed
-    protected void fillProductRow(int row) {
-
-        Object id = tableModel.getValueAt(row, 0);
-        if (isBlank(id)) {
-            tableModel.setValueAt(null, row, 1);
-            tableModel.setValueAt(null, row, 2);
-            return;
-        }
-
+    protected Product FetchProduct(String id) {
         if (id == null)
-            return;
+            return null;
 
         try {
             Set<Attribute> wantedAttributes = new HashSet<Attribute>();
@@ -324,18 +350,15 @@ public class OrderPageTopPanel extends JPanel {
             wantedAttributes.add(Attribute.BUY_PRICE);
         
             Product product = ProductQuerier.GetProduct(id.toString().trim(), wantedAttributes);
-            if (product == null) {
-                tableModel.setValueAt(null, row, 1);
-                tableModel.setValueAt(null, row, 2);
-                return;
-            }
-            tableModel.setValueAt(product.GetString(Attribute.NAME), row, 1);
-            tableModel.setValueAt(product.GetDecimal(Attribute.BUY_PRICE), row, 2);
+            
+            return product;
         } catch (SQLException e) {
             e.printStackTrace();
-
-            tableModel.setValueAt(null, row, 1);
-            tableModel.setValueAt(null, row, 2);
+            return null;
         }
+    }
+    
+    protected void stopEditing() {
+        if (table.isEditing()) table.getCellEditor().stopCellEditing();
     }
 }
