@@ -8,7 +8,7 @@ public class SupplierReturnQuerier extends ReturnQuerier{
 
 
     // creates a supplier return and inserts its transactions
-    public static SupplierReturnOrder MakeSupplierReturn(SupplierReturnOrder returnOrder) throws SQLException {
+    public static SupplierReturnOrder MakeSupplierReturnOrder(SupplierReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -26,7 +26,7 @@ public class SupplierReturnQuerier extends ReturnQuerier{
     }
 
     // gets a specific supplier return including its transactions
-    public static SupplierReturnOrder GetSupplierReturn(int orderId, int returnNum) throws SQLException {
+    public static SupplierReturnOrder GetSupplierReturnOrder(int orderId, int returnNum) throws SQLException {
 
         SupplierReturnOrder returnOrder = new SupplierReturnOrder(orderId, returnNum, null);
 
@@ -39,7 +39,7 @@ public class SupplierReturnQuerier extends ReturnQuerier{
         return returnOrder;
     }
 
-    public static ArrayList<SupplierReturnOrder> GetSupplierReturns(int orderId) throws SQLException {
+    public static ArrayList<SupplierReturnOrder> GetSupplierReturnOrders(int orderId) throws SQLException {
 
         ArrayList<SupplierReturnOrder> returns = new ArrayList<>();
 
@@ -69,7 +69,7 @@ public class SupplierReturnQuerier extends ReturnQuerier{
     }
 
     // updates the date of an existing supplier return
-    public static void UpdateSupplierReturn(SupplierReturnOrder returnOrder) throws SQLException {
+    public static void UpdateSupplierReturnOrder(SupplierReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -100,7 +100,7 @@ public class SupplierReturnQuerier extends ReturnQuerier{
         }
     }
 
-    public static void DeleteSupplierReturn(SupplierReturnOrder returnOrder) throws SQLException {
+    public static void DeleteSupplierReturnOrder(SupplierReturnOrder returnOrder) throws SQLException {
 
         DeleteReturnOrder(returnOrder, "SupplierOrderReturn", "supplier_order_id");
 

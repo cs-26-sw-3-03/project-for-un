@@ -7,7 +7,7 @@ import java.util.ArrayList;
 public class CustomerReturnQuerier extends ReturnQuerier {
 
     // creates a customer return and inserts its transactions
-    public static CustomerReturnOrder MakeCustomerReturn(CustomerReturnOrder returnOrder) throws SQLException {
+    public static CustomerReturnOrder MakeCustomerReturnOrder(CustomerReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -25,7 +25,7 @@ public class CustomerReturnQuerier extends ReturnQuerier {
     }
 
     // gets a specific customer return including its transactions
-    public static CustomerReturnOrder GetCustomerReturn(int orderId, int returnNum) throws SQLException {
+    public static CustomerReturnOrder GetCustomerReturnOrder(int orderId, int returnNum) throws SQLException {
 
         CustomerReturnOrder returnOrder = new CustomerReturnOrder(orderId, returnNum, null);
 
@@ -39,7 +39,7 @@ public class CustomerReturnQuerier extends ReturnQuerier {
     }
 
     // gets all returns belonging to a specific customer order
-    public static ArrayList<CustomerReturnOrder> GetCustomerReturns(int orderId) throws SQLException {
+    public static ArrayList<CustomerReturnOrder> GetCustomerReturnOrders(int orderId) throws SQLException {
 
         ArrayList<CustomerReturnOrder> returns = new ArrayList<>();
 
@@ -69,7 +69,7 @@ public class CustomerReturnQuerier extends ReturnQuerier {
     }
 
     // updates the date of an existing customer return
-    public static void UpdateCustomerReturn(CustomerReturnOrder returnOrder) throws SQLException {
+    public static void UpdateCustomerReturnOrder(CustomerReturnOrder returnOrder) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -101,7 +101,7 @@ public class CustomerReturnQuerier extends ReturnQuerier {
     }
 
     // deletes an exisiting customer return and its transactions
-    public static void DeleteCustomerReturn(CustomerReturnOrder returnOrder) throws SQLException {
+    public static void DeleteCustomerReturnOrder(CustomerReturnOrder returnOrder) throws SQLException {
 
         DeleteReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
 
