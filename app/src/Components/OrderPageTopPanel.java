@@ -127,8 +127,8 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
 
         rowButtons = new JPanel();
         rowButtons.setLayout(new BoxLayout(rowButtons, BoxLayout.Y_AXIS));
-        JScrollPane lineScroll = new JScrollPane(table);
-        lineScroll.setRowHeaderView(rowButtons);
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setRowHeaderView(rowButtons);
         
         
         JPanel buttonRow = new JPanel(new BorderLayout());
@@ -214,7 +214,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
             removeButton.setPreferredSize(size);
             removeButton.setMaximumSize(size);
             removeButton.addActionListener(e -> {
-                order.GetTransactions.remove(fi);
+                order.GetTransactions().remove(fi);
                 ReloadRowButtons();
             });
             rowButtons.add(removeButton);

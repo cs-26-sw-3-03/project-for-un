@@ -6,9 +6,9 @@ import java.time.LocalDate;
 import java.util.*;
 
 public abstract class ReturnQuerier<R extends ReturnOrder> {
-    private String tableName;
-    private String orderNameId;
-    private String transactionTableName;
+    protected String tableName;
+    protected String orderNameId;
+    protected String transactionTableName;
 
     public void SetTableName(String name) {
       tableName = name;
@@ -161,8 +161,6 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
             InsertReturnOrderAttributes(returnOrder);
             InsertReturnTransactions(returnOrder);
             querier.Commit();
-            
-            return returnOrder;
         }
         catch (SQLException | RuntimeException e) {
             querier.Rollback();
@@ -277,12 +275,12 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
     // updates the transactions of an existing return order by deleting the old transactions and inserting the updated ones
     public void UpdateReturnOrderTransactions(R returnOrder) throws SQLException {
         
+        Querier querier = Querier.GetInstance();
         try {
             if (returnOrder.GetReturnNum() == null) {
                 throw new IllegalStateException("return must have a return num");
             }
 
-            Querier querier = Querier.GetInstance();
 
             String sql = "DELETE FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
 

@@ -6,9 +6,10 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+import java.util.List;
 
 import javax.swing.*;
-import javax.swing.table.AbstractTableModel;
+import javax.swing.table.*;
 public class OrderPageTable<O extends Order> extends JTable {
 
     private AbstractTableModel tableModel;
@@ -23,12 +24,13 @@ public class OrderPageTable<O extends Order> extends JTable {
     private static final int DELIVERY_DATE_COLUMN = 3;
 
     public OrderPageTable(OrderQuerier<O> querier) {
+        super();
         this.querier = querier;
-        orders = fetchOrders();
+        orders = FetchOrders();
     
-        tableModel = new AbstractTableModel() {
+        AbstractTableModel tableModel = new AbstractTableModel() {
             public int getRowCount() {
-                orders.length();
+                orders.size();
             }
             
             public int getColumnCount() {
@@ -63,10 +65,8 @@ public class OrderPageTable<O extends Order> extends JTable {
             }
         };
 
-        super(tableModel);
-
-        loadOldOrders();
-
+        setModel(tableModel);
+        this.tableModel = tableModel;
     }
     
     @Override

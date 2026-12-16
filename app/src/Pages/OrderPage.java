@@ -22,9 +22,11 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     public OrderPage(String[] newOrderColumns, String[] oldOrderColumns) {
         setLayout(new BorderLayout());
         
+        draftOrder = GetNewDraftOrder();
         
         
-        JPanel top = new OrderPageTopPanel<O>(GetQuerier().GetProduct, GetQuerier());
+        
+        JPanel top = new OrderPageTopPanel<O>(draftOrder, GetQuerier());
 
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(new OrderPageTable(GetQuerier())), BorderLayout.CENTER);

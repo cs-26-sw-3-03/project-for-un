@@ -41,7 +41,7 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
         } 
 
         // Gets and adds all transactions belonging to the customer order
-        ArrayList<Transaction> transactions = GetCustomerTransactions(orderId);
+        ArrayList<Transaction> transactions = GetTransactions(orderId);
 
         for (Transaction transaction : transactions) {
             order.AddTransaction(transaction);
