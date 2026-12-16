@@ -12,11 +12,9 @@ public class InformationPage extends JPanel {
     setLayout(new BorderLayout());
     setBackground(CustomTheme.GetColor("primær_baggrund"));
     
-    WrapLayout tabWrap = new WrapLayout();
-    tabWrap.setAlignment(FlowLayout.LEADING);
-    JPanel tempPanel = new JPanel(tabWrap);
-    tempPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
-    tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
+    JPanel mainPanel = new JPanel(new GridLayout(4,2,6,6));
+    mainPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
+    mainPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
     
 
     JPanel popupPanel = new JPanel(new GridLayout(2, 1, 10, 10));
@@ -38,7 +36,7 @@ public class InformationPage extends JPanel {
     popupPanel.add(popupName);
     popupPanel.add(toggleModesDropdown);
 
-    tempPanel.add(popupPanel);
+    mainPanel.add(popupPanel);
 
     // Panel with button count
     JPanel buttonsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
@@ -49,6 +47,7 @@ public class InformationPage extends JPanel {
 
     JLabel buttonsLabel = standardLabel();
 
+
     // Panel with button count
     JPanel labelsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
     labelsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
@@ -58,17 +57,19 @@ public class InformationPage extends JPanel {
 
     JLabel labelsLabel = standardLabel();
 
+
     // Panel with Buy Stock
     JPanel buyStockPanel = new JPanel(new GridLayout(2, 2, 10, 10));
     buyStockPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     JLabel buyEuStockName = standardName();
     JLabel buyDkStockName = standardName();
-    buyEuStockName.setText("Total lager Værdi (Som købt), EUR:");
-    buyDkStockName.setText("Total lager Værdi (Som købt), DKK:");
+    buyEuStockName.setText("Total lager Værdi (Købspris), EUR:");
+    buyDkStockName.setText("Total lager Værdi (Købspris), DKK:");
 
     JLabel buyEuStockLabel = standardLabel();
     JLabel buyDkStockLabel = standardLabel();
+
 
     // Panel with Sell Stock
     JPanel sellStockPanel = new JPanel(new GridLayout(2, 2, 10, 10));
@@ -76,11 +77,12 @@ public class InformationPage extends JPanel {
 
     JLabel sellEuStockName = standardName();
     JLabel sellDkStockName = standardName();
-    sellEuStockName.setText("Total lager Værdi (Som solgt), EUR:");
-    sellDkStockName.setText("Total lager Værdi (Som solgt), DKK:");
+    sellEuStockName.setText("Total lager Værdi (Salgspris), EUR:");
+    sellDkStockName.setText("Total lager Værdi (Salgspris), DKK:");
 
     JLabel sellEuStockLabel = standardLabel();
     JLabel sellDkStockLabel = standardLabel();
+
 
     // Get Buttons
     int productCount = 0;
@@ -118,8 +120,6 @@ public class InformationPage extends JPanel {
         BigDecimal sellDk  = p.GetDecimal(Attribute.SELL_PRICE_DKK);
         BigDecimal buyEu   = p.GetDecimal(Attribute.BUY_PRICE_EUR);
         BigDecimal buyDk   = p.GetDecimal(Attribute.BUY_PRICE_DKK);
-        System.out.println(sellEu.toString() + ", " + sellDk.toString());
-        System.out.println(buyEu.toString() + ", " + buyDk.toString());
 
         buttonsCount          += count * buttons;
         labelsCount           += count * labels;
@@ -144,35 +144,23 @@ public class InformationPage extends JPanel {
       sellStockPanel.setBackground(Color.RED);
       sqlE.printStackTrace(System.out);
     }
-    buttonsLabel.setText(buttonsCount == 0 ? 
-        "Ingen produkter kræver knapper eller\n fejl i optælling af databasen" : 
-        String.valueOf(buttonsCount)
-    );
+    buttonsLabel.setText(buttonsCount == 0 
+        ? "Ingen produkter kræver knapper eller fejl i optælling af databasen" : String.valueOf(buttonsCount));
 
-    labelsLabel.setText(labelsCount == 0 ? 
-        "Ingen produkter kræver etiketter eller\n fejl i optælling af databasen" : 
-        String.valueOf(labelsCount)
-    );
+    labelsLabel.setText(labelsCount == 0 
+        ? "Ingen produkter kræver etiketter eller fejl i optælling af databasen" : String.valueOf(labelsCount));
 
-    buyEuStockLabel.setText(buttonsCount == 0 ? 
-        "Ingen produkter med købspris eller\n fejl i optælling af databasen" : 
-        inventoryBuyPriceEu.toPlainString()
-    );
+    buyEuStockLabel.setText(inventoryBuyPriceEu.compareTo(new BigDecimal(0)) == 0
+        ? "Ingen produkter med købspris eller fejl i optælling af databasen" : inventoryBuyPriceEu.toPlainString());
 
-    buyDkStockLabel.setText(labelsCount == 0 ? 
-        "Ingen produkter med købspris eller\n fejl i optælling af databasen" : 
-        inventoryBuyPriceDk.toPlainString()
-    );
+    buyDkStockLabel.setText(inventoryBuyPriceDk.compareTo(new BigDecimal(0)) == 0
+        ? "Ingen produkter med købspris eller fejl i optælling af databasen" : inventoryBuyPriceDk.toPlainString());
 
-    sellEuStockLabel.setText(buttonsCount == 0 ? 
-        "Ingen produkter med salgspris eller\n fejl i optælling af databasen" : 
-        inventorySellPriceEu.toPlainString()
-    );
+    sellEuStockLabel.setText(inventorySellPriceEu.compareTo(new BigDecimal(0)) == 0
+        ? "Ingen produkter med salgspris eller fejl i optælling af databasen" : inventorySellPriceEu.toPlainString());
 
-    sellDkStockLabel.setText(labelsCount == 0 ? 
-        "Ingen produkter med salgspris eller\n fejl i optælling af databasen" : 
-        inventorySellPriceDk.toPlainString()
-    );
+    sellDkStockLabel.setText(inventorySellPriceDk.compareTo(new BigDecimal(0)) == 0
+        ? "Ingen produkter med salgspris eller fejl i optælling af databasen" : inventorySellPriceDk.toPlainString());
 
     buttonsPanel.add(buttonsName);
     buttonsPanel.add(buttonsLabel);
@@ -190,12 +178,12 @@ public class InformationPage extends JPanel {
     sellStockPanel.add(sellEuStockLabel);
     sellStockPanel.add(sellDkStockLabel);
 
-    tempPanel.add(buttonsPanel);
-    tempPanel.add(labelsPanel);
-    tempPanel.add(buyStockPanel);
-    tempPanel.add(sellStockPanel);
+    mainPanel.add(buttonsPanel);
+    mainPanel.add(labelsPanel);
+    mainPanel.add(buyStockPanel);
+    mainPanel.add(sellStockPanel);
 
-    add(tempPanel);
+    add(mainPanel);
   }
 
   private JLabel standardName() {

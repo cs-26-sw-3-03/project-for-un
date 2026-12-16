@@ -12,7 +12,7 @@ public class PageName {
       case Pages.NEW_PRODUCT:
         return "Nyt Produkt";
       case Pages.INFORMATION:
-        return "Info Panel";
+        return "Information";
     }
     System.out.println("PAGE " + page + " DOESN'T EXIST - NO NAME");
     return "PAGE DOESNT EXIST";
