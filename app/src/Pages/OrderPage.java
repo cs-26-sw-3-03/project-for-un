@@ -13,11 +13,11 @@ import javax.swing.*;
 public abstract class OrderPage<O extends Order> extends JPanel {
 
 
-    private OrderPageTable table;
-    private O draftOrder;
+    protected OrderPageTable table;
+    protected O draftOrder;
     
-    private abstract OrderQuerier<O> GetQuerier();
-    private abstract O GetNewDraftOrder();
+    protected abstract OrderQuerier<O> GetQuerier();
+    protected abstract O GetNewDraftOrder();
 
     public OrderPage(String[] newOrderColumns, String[] oldOrderColumns) {
         setLayout(new BorderLayout());
@@ -29,4 +29,8 @@ public abstract class OrderPage<O extends Order> extends JPanel {
         add(top, BorderLayout.NORTH);
         add(new JScrollPane(new OrderPageTable(GetQuerier())), BorderLayout.CENTER);
     }
+
+    public abstract void Reset();
+    public abstract void Cancel();
+    public abstract void ReloadTopPanel();
 }

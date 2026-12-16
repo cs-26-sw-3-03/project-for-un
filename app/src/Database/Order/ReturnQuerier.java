@@ -10,6 +10,16 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
     private String orderNameId;
     private String transactionTableName;
 
+    public void SetTableName(String name) {
+      tableName = name;
+    }
+    public void SetOrderNameId(String val) {
+      orderNameId = val;
+    }
+    public void SetTransactionTableName(String name) {
+      transactionTableName = name;
+    }
+
 
     // inserts a return into the db and assigns its return num
     private void InsertReturnOrderAttributes(R returnOrder) throws SQLException {

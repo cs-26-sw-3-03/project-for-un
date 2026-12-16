@@ -7,9 +7,9 @@ import java.util.*;
 public class CustomerReturnQuerier extends ReturnQuerier<CustomerReturnOrder> {
     public CustomerReturnQuerier() {
         super();
-        this.tableName = "CustomerOrderReturn";
-        this.orderNameId = "customer_order_id";
-        this.transactionTableName = "CustomerTransaction";
+        this.SetTableName("SupplierOrderReturn");
+        this.SetOrderNameId("supplier_order_id");
+        this.SetTransactionTableName("SupplierTransaction");
     }
 
     // gets a specific customer return including its transactions

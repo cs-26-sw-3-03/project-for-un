@@ -35,10 +35,10 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
     public static final int PRICE_COLUMN = 2;
     public static final int COUNT_COLUMN = 3;
     
-    public OrderPageTopPanel(O order, OrderQuerier<O> querier) {
+    public OrderPageTopPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage) {
         if(order == null) {
             JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
-            OrderPage.GetInstance().Cancel();
+            orderPage.Cancel();
             return;
         }
     
@@ -46,7 +46,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         this.querier = querier;
         this.editable = order.GetStatus() == OrderStatus.DRAFT;
         
-        header = new JPanel(new WrapLayout(FlowLayout.LEFT));
+        JPanel header = new JPanel(new WrapLayout(FlowLayout.LEFT));
 
         orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
         orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
@@ -67,7 +67,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
             }
             
             public int getColumnCount() {
-                return order.GetTransactions().length();
+                return order.GetTransactions().size();
             }
             
             public Object getValueAt(int row, int column) {
@@ -77,9 +77,9 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                 
                 switch(column) {
                     case ID_COLUMN:
-                        return t.GetId();
+                        return t.GetStringId();
                     case NAME_COLUMN:
-                        return t.GetName();
+                        return t.GetProductName();
                     case PRICE_COLUMN:
                         return t.GetPrice();
                     case COUNT_COLUMN:
@@ -110,9 +110,10 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                         Product p = FetchProduct((String) value);
                         if(p == null)
                             return;
+                        // NEEDS TO BE FIXED -> BUYPRICE AND SELLPRICE AS INPUT
                         
-                        Transaction t = new Transaction(p.GetId(), (String) value, p.GetString(Attribute.NAME), 0, p.GetDecimal(Attribute.PRICE));
-                        order.GetTransactions().set(row, t);
+                        // Transaction t = new Transaction(p.GetId(), (String) value, p.GetString(Attribute.NAME), 0, p.GetDecimal(Attribute.PRICE));
+                        // order.GetTransactions().set(row, t);
                         return;
                         
                     case COUNT_COLUMN:
@@ -126,7 +127,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
 
         rowButtons = new JPanel();
         rowButtons.setLayout(new BoxLayout(rowButtons, BoxLayout.Y_AXIS));
-        lineScroll = new JScrollPane(table);
+        JScrollPane lineScroll = new JScrollPane(table);
         lineScroll.setRowHeaderView(rowButtons);
         
         
@@ -143,7 +144,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                 
                 MakeEmail();
                 SaveDraft();
-                OrderPage.GetInstance().ReloadTopPanel();
+                orderPage.ReloadTopPanel();
             });
         }
         else {
@@ -153,8 +154,8 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
                     return;
                 if(order.GetStatus() == OrderStatus.ONGOING)
                     MakeEmail();
-                SaveOrder();
-                OrderPage.GetInstance().ReloadTopPanel(); //?
+                // SaveOrder();
+                orderPage.ReloadTopPanel(); //?
             });
         }
         rightButtons.add(saveButton);
@@ -164,7 +165,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         JButton deleteButton = new JButton("Slet ordre");
-        deleteButton.addActionListener(e -> deleteSelectedOrder());
+        deleteButton.addActionListener(e -> DeleteOrder());
         
         leftButtons.add(deleteButton);
         buttonRow.add(leftButtons, BorderLayout.WEST);
@@ -190,7 +191,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
     
     protected void DeleteOrder() {
         querier.DeleteOrder(order.GetId());
-        OrderPage.GetIntstance().Reset();
+        orderPage.Reset();
     }
     
     protected LocalDate ReadDeliveryDate() {
@@ -205,9 +206,9 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         rowButtons.removeAll();
         Dimension size = new Dimension(30, table.getRowHeight());
 
-        for (int i = 0; i < order.GetTransactions().length(); i++) {
+        for (int i = 0; i < order.GetTransactions().size(); i++) {
             final int fi = i;
-            removeButton = new JButton("X");
+            JButton removeButton = new JButton("X");
             removeButton.setForeground(Color.RED);
             removeButton.setMargin(new Insets(0, 0, 0, 0));
             removeButton.setPreferredSize(size);
@@ -219,7 +220,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
             rowButtons.add(removeButton);
         }
 
-        addButton = new JButton("+");
+        JButton addButton = new JButton("+");
         addButton.setForeground(Color.GREEN);
         addButton.setFont(addButton.getFont().deriveFont(Font.BOLD));
         addButton.setMargin(new Insets(0, 0, 0, 0));
@@ -239,7 +240,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
     
     protected boolean CanMakeOrder() {
         boolean hasValidProduct = false;
-        for (int row = 0; row < order.GetTransactions().length(); row++) {
+        for (int row = 0; row < order.GetTransactions().size(); row++) {
             if (order.GetTransactions().get(row) == null)
                 continue;
             //Mangler pris?
@@ -253,12 +254,12 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         return true;
     }
     
-    protected void MakeEMail() {
+    protected void MakeEmail() {
         if (table.isEditing())
             table.getCellEditor().stopCellEditing();
 
         String body = "Kære Supplier\n\nJeg vil gerne bestille følgende produkter:\n\n";
-        for (int row = 0; row < order.GetTransactions().length(); row++) {
+        for (int row = 0; row < order.GetTransactions().size(); row++) {
             Transaction t = order.GetTransactions().get(row);
             if(t == null)
                 continue;
@@ -352,7 +353,7 @@ public class OrderPageTopPanel<O extends Order> extends JPanel {
         if (choice != JOptionPane.YES_OPTION)
             return;
 
-        OrderPage.GetInstance().Cancel();
+        orderPage.Cancel();
     }
     
     

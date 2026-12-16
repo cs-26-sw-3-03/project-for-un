@@ -40,7 +40,7 @@ public class OrderPageTable<O extends Order> extends JTable {
                 switch(column) {
                     case STATUS_COLUMN:
                         return o.GetStatus();
-                    case ID_COLUM:
+                    case ID_COLUMN:
                         return o.GetId() == null ? "" : o.GetId();
                     case ORDER_DATE_COLUMN:
                         return o.GetDate() == null ? "" : o.GetDate();
@@ -53,7 +53,7 @@ public class OrderPageTable<O extends Order> extends JTable {
                 switch(column) {
                     case STATUS_COLUMN:
                         return "Status";
-                    case ID_COLUM:
+                    case ID_COLUMN:
                         return "ID";
                     case ORDER_DATE_COLUMN:
                         return "Ordredato";
