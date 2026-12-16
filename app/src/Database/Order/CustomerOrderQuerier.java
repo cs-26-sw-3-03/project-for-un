@@ -12,7 +12,7 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
     }
 
     // gets a customer order from the database, including its transactions
-    public CustomerOrder GetCustomerOrder(int orderId) throws SQLException {
+    public CustomerOrder GetOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -51,7 +51,7 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
     }
 
     // gets all customer orders from db WITHOUT their transactions
-    public ArrayList<CustomerOrder> GetCustomerOrders() throws SQLException {
+    public ArrayList<CustomerOrder> GetOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 

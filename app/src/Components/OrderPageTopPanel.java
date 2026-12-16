@@ -1,12 +1,25 @@
 //TODO:
-//  delete
+//  stopEditing
 
 
-public class OrderPageTopPanel extends JPanel {
+import java.awt.*;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.*;
+
+import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
+
+public class OrderPageTopPanel<O extends Order> extends JPanel {
     private JTable table;
     private AbstractTableModel tableModel;
     
-    private Order order;
+    private O order;
+    private OrderQuerier<O> querier;
     private boolean editable;
     
     private JLabel orderNumber;
@@ -22,7 +35,7 @@ public class OrderPageTopPanel extends JPanel {
     public static final int PRICE_COLUMN = 2;
     public static final int COUNT_COLUMN = 3;
     
-    public OrderPageTopPanel(Order order) {
+    public OrderPageTopPanel(O order, OrderQuerier<O> querier) {
         if(order == null) {
             JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
             OrderPage.GetInstance().Cancel();
@@ -30,15 +43,16 @@ public class OrderPageTopPanel extends JPanel {
         }
     
         this.order = order;
-        editable = order.GetStatus() == OrderStatus.DRAFT;
+        this.querier = querier;
+        this.editable = order.GetStatus() == OrderStatus.DRAFT;
         
         header = new JPanel(new WrapLayout(FlowLayout.LEFT));
 
-        orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId());
+        orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
         orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
         header.add(HeaderTextFieldPanel("Ordrenummer: ", orderNumber, new Dimension(50, 20)));
 
-        orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate());
+        orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
         orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
         header.add(HeaderTextFieldPanel("Ordredato: ", orderDate, new Dimension(100, 20)));
 
@@ -47,7 +61,7 @@ public class OrderPageTopPanel extends JPanel {
         
         add(header, BorderLayout.NORTH);
         
-        tableModel = new AbstractTableModel {
+        tableModel = new AbstractTableModel() {
             public int getRowCount() {
                 return 4;
             }
@@ -106,7 +120,7 @@ public class OrderPageTopPanel extends JPanel {
                         order.GetTransactions().get(row).SetCount(Integer.valueOf((String) value));
                 }
             }
-        }
+        };
 
         table = new JTable(tableModel);
 
@@ -174,9 +188,12 @@ public class OrderPageTopPanel extends JPanel {
     
     private abstract void SaveDraft() throws SQLException;
     
-    protected abstract void deleteOrder(int id) throws SQLException;
+    protected void DeleteOrder() {
+        querier.DeleteOrder(order.GetId());
+        OrderPage.GetIntstance().Reset();
+    }
     
-    protected LocalDate readDeliveryDate() {
+    protected LocalDate ReadDeliveryDate() {
         try {
             return LocalDate.parse(deliveryDate.getText().trim());
         } catch (DateTimeParseException e) {
@@ -186,10 +203,9 @@ public class OrderPageTopPanel extends JPanel {
     
     protected void ReloadRowButtons() {
         rowButtons.removeAll();
-        DefaultTableModel model = (DefaultTableModel) table.getModel();
         Dimension size = new Dimension(30, table.getRowHeight());
 
-        for (int i = 0; i < model.getRowCount(); i++) {
+        for (int i = 0; i < order.GetTransactions().length(); i++) {
             final int fi = i;
             removeButton = new JButton("X");
             removeButton.setForeground(Color.RED);
@@ -358,7 +374,7 @@ public class OrderPageTopPanel extends JPanel {
         }
     }
     
-    protected void stopEditing() {
+    protected void StopEditing() {
         if (table.isEditing()) table.getCellEditor().stopCellEditing();
     }
 }

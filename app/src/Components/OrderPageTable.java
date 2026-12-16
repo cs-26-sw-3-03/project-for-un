@@ -5,34 +5,38 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
+import java.util.*;
 
 import javax.swing.*;
-public abstract class OrderPageTable() extends JTable {
+import javax.swing.table.AbstractTableModel;
+public class OrderPageTable<O extends Order> extends JTable {
 
     private AbstractTableModel tableModel;
+    
     private int highlightedRow;
-    private ArrayList<Order> orders;
+    private OrderQuerier<O> querier;
+    private List<O> orders;
     
     private static final int STATUS_COLUMN = 0;
     private static final int ID_COLUMN = 1;
     private static final int ORDER_DATE_COLUMN = 2;
     private static final int DELIVERY_DATE_COLUMN = 3;
 
-    protected OrderPage(String[] newOrderColumns, String[] oldOrderColumns) {
-        orders = fetchOrders()
+    public OrderPageTable(OrderQuerier<O> querier) {
+        this.querier = querier;
+        orders = fetchOrders();
     
-        tableModel = new AbstractTableModel {
+        tableModel = new AbstractTableModel() {
             public int getRowCount() {
-                orders.length()
+                orders.length();
             }
             
             public int getColumnCount() {
                 return 4;
             }
             
-            public Object GetValueAt(int row, int column) {
-                Order o = orders.get(row);
+            public Object getValueAt(int row, int column) {
+                O o = orders.get(row);
                 switch(column) {
                     case STATUS_COLUMN:
                         return o.GetStatus();
@@ -57,7 +61,7 @@ public abstract class OrderPageTable() extends JTable {
                         return "Leveringsdato";
                 }
             }
-        }
+        };
 
         super(tableModel);
 
@@ -75,7 +79,13 @@ public abstract class OrderPageTable() extends JTable {
         return cell;
     }
 
-    protected JTable getOldOrderTable()             { return oldOrderTable; }
-
-    protected abstract List<? extends Order> fetchOrders() throws SQLException;
+    private List<O> FetchOrders() {
+        try {
+            return querier.GetOrders();        
+        }
+        catch (SQLException e) {
+            //Warn
+            return new ArrayList<O>();
+        }
+    }
 }

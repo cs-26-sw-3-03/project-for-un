@@ -2,9 +2,7 @@ import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 // Provides database operations for customer and supplier orders
 public abstract class OrderQuerier<O extends Order> {
