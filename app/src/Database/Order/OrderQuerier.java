@@ -7,10 +7,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 // Provides database operations for customer and supplier orders
-public abstract class OrderQuerier {
+public abstract class OrderQuerier<O extends Order> {
+    protected String tableName;
+    protected String orderNameId;
+    
     
     // This clsas groups transactions with the same product ID and price
-    protected static class TransactionKey {
+    private static class TransactionKey {
         private final int productId;
         private final BigDecimal price;
 
@@ -41,7 +44,7 @@ public abstract class OrderQuerier {
 
     //Inserts an order's transcation into the database, transactions with the same product id and price are grouped together
     // and their quantities are added to a single database entry
-    protected void InsertTransactions(Order order, String tableName, String orderNameId) throws SQLException {
+    private void InsertTransactions(O order) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -95,7 +98,7 @@ public abstract class OrderQuerier {
 
     // Get transaction details and product information for a specific order
     // Each returned row is then converted into a transaction object
-    protected ArrayList<Transaction> GetTransactions(int orderId, String tableName, String orderNameId) throws SQLException {
+    protected ArrayList<Transaction> GetTransactions(int orderId) throws SQLException {
         
         Querier querier = Querier.GetInstance();
 
@@ -128,7 +131,7 @@ public abstract class OrderQuerier {
     }
 
     // deletes a specific transaction from an order
-    protected void DeleteTransaction(int orderId, Transaction transaction, String tableName, String orderNameId) throws SQLException {
+    public void DeleteTransaction(int orderId, Transaction transaction) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -145,7 +148,7 @@ public abstract class OrderQuerier {
     }
 
     // deletes an order from db using its ID
-    protected void DeleteOrder(int orderId, String tableName, String orderNameId) throws SQLException {
+    public void DeleteOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -160,9 +163,7 @@ public abstract class OrderQuerier {
     }
 
     // updates an orders date and status in db
-    protected void UpdateOrder(Order order, String tableName, String orderNameId) throws SQLException {
-
-    
+    public void UpdateOrder(O order) throws SQLException {
         if (order.GetId() == null) {throw new IllegalStateException("can not update an order without an ID");}
 
         if (order.GetStatus() != OrderStatus.ONGOING && order.GetStatus() != OrderStatus.COMPLETED) {
@@ -184,7 +185,7 @@ public abstract class OrderQuerier {
     }
 
     // updates an orders transactions by replacing the existing ones (NOT DONE)
-    protected void UpdateOrderTransactions(Order order, String tableName, String orderNameId) throws SQLException {
+    public void UpdateOrderTransactions(O order) throws SQLException {
 
         if (order.GetId() == null) {
             throw new IllegalStateException("can not update transactions for an order without an ID");
@@ -205,8 +206,56 @@ public abstract class OrderQuerier {
             querier.ExecuteNoCommit(stmt);
         }
 
-        InsertTransactions(order, tableName, orderNameId);
+        InsertTransactions(order);
 
         querier.Commit();
     }
+    
+    
+    // Creates an order in the database, gets the generated order ID and inserts the order's transactions
+    public O MakeOrder(O order, OrderStatus status) throws SQLException {
+
+        if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
+            throw new IllegalStateException("only draft orders can be created");
+        }
+
+        Querier querier = Querier.GetInstance();
+
+        String sql = "INSERT INTO " + tableName + " (date, finished) VALUES (?, ?)";
+
+        try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
+
+            stmt.setString(1, order.GetDate().toString());
+            stmt.setBoolean(2, status == OrderStatus.COMPLETED);
+
+            querier.ExecuteNoCommit(stmt);
+
+            // Here gets the auto generated order ID
+            try (ResultSet keys = stmt.getGeneratedKeys()) {
+
+                if (!keys.next()) {
+                    throw new SQLException("Could not get " + orderNameId);
+                }
+
+                int generatedId = keys.getInt(1);
+
+                // sets the generated Id and updates the order status
+                if (status == OrderStatus.ONGOING)
+                    order.SetOngoing(generatedId);
+                else
+                    order.SetDone(generatedId);
+
+                // Inserts the transactions using the generated order Id
+                InsertTransactions(order);
+
+                querier.Commit();
+            }
+        }      
+
+        return order;
+    }
+    
+    public abstract O GetOrder(int orderId) throws SQLException;
+    
+    public abstract ArrayList<O> GetOrders() throws SQLException;
 }

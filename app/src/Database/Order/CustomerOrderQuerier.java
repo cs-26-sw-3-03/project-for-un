@@ -4,62 +4,11 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 
-
-
-
-public class CustomerOrderQuerier extends OrderQuerier {
-
-
-    // Creates a customer order in the database with the specffied status
-    public CustomerOrder MakeCustomerOrder(CustomerOrder order, OrderStatus status) throws SQLException {
-
-        if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
-            throw new IllegalStateException("Only draft orders can be created");
-        }
-
-        if (status != OrderStatus.ONGOING && status != OrderStatus.COMPLETED) {
-            throw new IllegalArgumentException("Invalid order status");
-        }
-        Querier querier = Querier.GetInstance();
-
-        String sql = "INSERT INTO CustomerOrder (date, finished) VALUES (?, ?)";
-
-        try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
-
-            stmt.setString(1, order.GetDate().toString());
-            stmt.setBoolean(2, status == OrderStatus.COMPLETED);
-
-            querier.ExecuteNoCommit(stmt);
-
-            // Gets the automatically generated customer order ID
-            try (ResultSet keys = stmt.getGeneratedKeys()) {
-
-                if (!keys.next()) {
-                    throw new SQLException("Could not get customer order ID");
-                }
-
-                int generatedId = keys.getInt(1);
-
-                // sets the generated Id and updates the order status
-                if (status == OrderStatus.ONGOING) {
-                    order.SetOngoing(generatedId);
-                } else {
-                    order.SetDone(generatedId);
-                }
-
-                // Inserts the transactions using the order ID
-                InsertTransactions(order, "CustomerTransaction", "customer_order_id");
-
-                querier.Commit();
-            }
-        }
-        
-        return order;
-    }
-
-    // Gets all transactions belonging to a specific customer order
-    public ArrayList<Transaction> GetCustomerTransactions(int orderId) throws SQLException {
-        return GetTransactions(orderId, "CustomerTransaction", "customer_order_id");
+public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
+    public CustomerOrderQuerier() {
+        super();
+        this.tableName = "CustomerOrder";
+        this.orderNameId = "customer_order_id";
     }
 
     // gets a customer order from the database, including its transactions
@@ -133,20 +82,4 @@ public class CustomerOrderQuerier extends OrderQuerier {
 
         return orders;
     }
-
-    // deletes a specific transaction from a customer order
-    public void DeleteCustomerTransaction(int orderId, Transaction transaction) throws SQLException {
-        DeleteTransaction(orderId, transaction, "CustomerTransaction", "customer_order_id");
-    }
-
-
-    public void DeleteCustomerOrder(int orderId) throws SQLException {
-        DeleteOrder(orderId, "CustomerOrder", "customer_order_id");
-    }
-
-    public void UpdateCustomerOrder(CustomerOrder order) throws SQLException {
-        UpdateOrder(order, "CustomerOrder", "customer_order_id");
-    }
-
-
 }
