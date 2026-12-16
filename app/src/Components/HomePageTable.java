@@ -68,8 +68,6 @@ public class HomePageTable extends JTable {
             rowCount++;
         }
         
-        //Integer[] selects = new Integer[products.length];
-        
         final Product[] fProducts = products;
         final int fRowCount = rowCount;
         DefaultTableModel dataModel = new DefaultTableModel() {

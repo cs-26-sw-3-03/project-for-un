@@ -105,7 +105,12 @@ public class SelectedProductsPopup extends JPanel {
     }
     CreateProductButtons(productsPanel, productsLayout, productsArr, intIds);
     CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);
-    
+
+    //currently eyeballing the width and height of the scrollable, better solutions welcome :)
+    int width = ((productsArr.length/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
+    int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
+
+    productsPanel.setPreferredSize(new Dimension(width, height));        
   }
 
   private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
@@ -180,7 +185,7 @@ public class SelectedProductsPopup extends JPanel {
       productsLayout.putConstraint(SpringLayout.WEST, productsAmount, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
       productsLayout.putConstraint(SpringLayout.NORTH, productsAmount, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the textfield for the amount,
                                                                                                                                // paralel with the textfield for the id.
-        //Increase icon
+        //Increase Button
       JButton productsAmountIncrease = new JButton("↑"); 
 
       productsAmountIncrease.setFont(BUTTON_FONT);
@@ -196,7 +201,7 @@ public class SelectedProductsPopup extends JPanel {
       productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
       productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountIncrease, 2, SpringLayout.NORTH, productsAmount); 
                       
-        //Decrease icon
+        //Decrease Button
       JButton productsAmountDecrease = new JButton("↓"); 
 
       productsAmountDecrease.setFont(BUTTON_FONT);
@@ -217,20 +222,7 @@ public class SelectedProductsPopup extends JPanel {
       productsPanel.add(productsAmountDecrease);
 
     }
-
-      // does not work, array seems to not like to work when longer than 1 entry.
-      /*
-      Double x = productsAmountArr[HighlightManager.Size() - 1].getBounds(new Rectangle()).getX();
-      Double width = productsAmountArr[HighlightManager.Size() - 1].getBounds(new Rectangle()).getWidth();
-      Double totalWidth = x + width;
-      */
-      //currently eyeballing the width and height of the scrollable, better solutions welcome :)
-      int width = ((productsArr.length/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
-      int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
-
-      productsPanel.setPreferredSize(new Dimension(width, height));
-
-           
+          
   }
 
   private void IncreaseProductCount(IntTextField productsAmount, Integer intId){
