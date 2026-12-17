@@ -104,4 +104,8 @@ public class Querier {
     public void Commit() throws java.sql.SQLException {
       conn.commit();
     }
+
+    public void Rollback() throws SQLException {
+        conn.rollback();
+    }
 }

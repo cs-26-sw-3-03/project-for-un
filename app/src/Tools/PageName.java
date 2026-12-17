@@ -11,8 +11,8 @@ public class PageName {
         return "Produkt Detaljer";
       case Pages.NEW_PRODUCT:
         return "Nyt Produkt";
-      case Pages.SETTINGS:
-        return "Indstillinger";
+      case Pages.INFORMATION:
+        return "Information";
     }
     System.out.println("PAGE " + page + " DOESN'T EXIST - NO NAME");
     return "PAGE DOESNT EXIST";
