@@ -130,6 +130,10 @@ public abstract class OrderQuerier<O extends Order> {
 
     // deletes a specific transaction from an order
     public void DeleteTransaction(int orderId, Transaction transaction) throws SQLException {
+  
+        transaction.SetCount(-transaction.GetCount());
+        UpdateProductCount(transaction);
+
 
         Querier querier = Querier.GetInstance();
 
@@ -147,6 +151,10 @@ public abstract class OrderQuerier<O extends Order> {
 
     // deletes an order from db using its ID
     public void DeleteOrder(int orderId) throws SQLException {
+
+        for (Transaction t : GetOrder(orderId).GetTransactions()) {
+            DeleteTransaction(orderId, t);
+        }
 
         Querier querier = Querier.GetInstance();
 
@@ -180,6 +188,41 @@ public abstract class OrderQuerier<O extends Order> {
 
             querier.Execute(stmt);
         }
+
+        // Update stock count of products, labels and buttons
+        ArrayList<Transaction> orderTransactions = order.GetTransactions();
+        for (Transaction t : orderTransactions) {
+            try {
+              UpdateProductCount(t);
+              UpdateConsumableCount(t);
+            } catch (SQLException sqlE) {
+              // e.printStackTrace();
+              querier.Rollback();
+              throw sqlE;
+            }
+        }
+    }
+
+    protected void UpdateProductCount(Transaction t) throws SQLException {
+        Set<Attribute> attributeSet = new HashSet<Attribute>(Arrays.asList(Attribute.COUNT));
+        Product p = ProductQuerier.GetProduct(t.GetIntId(), attributeSet);
+
+        AttributeValueMap map = new AttributeValueMap();
+        map.Put(Attribute.COUNT, p.GetInt(Attribute.COUNT) + t.GetCount());
+        
+        ProductQuerier.SetAttributes(t.GetIntId(), map);
+    }
+
+    protected void UpdateConsumableCount(Transaction t) throws SQLException {
+        Product p = ProductQuerier.GetProduct(t.GetIntId());
+        int labelCost = p.GetInt(Attribute.LABEL_COST) * t.GetCount();
+        int buttonCost = p.GetInt(Attribute.BUTTON_COST) * t.GetCount();
+
+        String setSql = "UPDATE Supplier SET label_stock = label_stock + ? , button_stock = button_stock + ? WHERE supplier_id = 0;";
+        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+        stm.setInt(1, labelCost);
+        stm.setInt(2, buttonCost);
+        Querier.GetInstance().ExecuteNoCommit(stm);
     }
 
     // updates an orders transactions by replacing the existing ones (NOT DONE)
@@ -249,6 +292,19 @@ public abstract class OrderQuerier<O extends Order> {
                 querier.Commit();
             }
         }      
+
+        // Update stock count of products, labels and buttons
+        ArrayList<Transaction> orderTransactions = order.GetTransactions();
+        for (Transaction t : orderTransactions) {
+            try {
+                UpdateProductCount(t);
+                UpdateConsumableCount(t);
+            } catch (SQLException sqlE) {
+                // e.printStackTrace();
+                querier.Rollback();
+                throw sqlE;
+            }
+        }
 
         return order;
     }
