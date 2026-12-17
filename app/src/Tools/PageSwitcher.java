@@ -43,8 +43,8 @@ public class PageSwitcher {
       case NEW_PRODUCT:
         Main.contextPanel.add(new NewProductPage());
        break;
-      case SETTINGS:
-        Main.contextPanel.add(new SettingsPage());
+      case INFORMATION:
+        Main.contextPanel.add(new InformationPage());
        break;
 
       default:
