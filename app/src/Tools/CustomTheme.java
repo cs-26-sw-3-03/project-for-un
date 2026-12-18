@@ -49,7 +49,7 @@ public class CustomTheme {
 
   public static void ReadThemesFromThemefile() {
     String data = "";
-    Path path = Path.of("settings/Temaer.txt");
+    Path path = Path.of("resources/Temaer.txt");
     if (!Files.exists(path)) return;
 
     try {
