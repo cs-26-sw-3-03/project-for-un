@@ -27,7 +27,12 @@ public class Main {
 
   private static void showWindow() {
     //Window Setup
-    window = new JFrame("Window Name");
+    window = new JFrame("Ordex");
+    
+    // Application logo
+    ImageIcon logo = new ImageIcon("resources/logo.png");
+    window.setIconImage(logo.getImage());
+
     window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     window.setLocationRelativeTo(null);
 
