@@ -1,8 +1,43 @@
-import javax.swing.JPanel;
-import java.awt.Color;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.*;
 
-public class CustomerOrderPage extends JPanel {
-  public CustomerOrderPage() {
-    setBackground(CustomTheme.GetColor("primær_baggrund"));
-  }
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
+
+public class CustomerOrderPage extends OrderPage<CustomerOrder> {
+    CustomerOrderQuerier querier;
+    
+    private static CustomerOrderPage INSTANCE;
+    
+    public static CustomerOrderPage GetInstance() {
+        if(INSTANCE == null)
+            INSTANCE = new CustomerOrderPage();
+        return INSTANCE;
+    }
+    
+    private CustomerOrderPage() {
+        super();
+    }
+    
+    protected CustomerOrderQuerier GetQuerier() {
+        if(querier == null)
+            querier = new CustomerOrderQuerier();
+        return querier;
+    }
+    protected CustomerOrder GetNewDraftOrder() {
+        return new CustomerOrder();
+    }
+    protected CustomerOrderPageTopPanel GetNewTopPanel(CustomerOrder order) {
+        return new CustomerOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    }
+    
+    protected CustomerOrder CloneOrder(CustomerOrder order) {
+        return order == null ? null : order.clone();
+    }
 }

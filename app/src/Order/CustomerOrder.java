@@ -21,4 +21,17 @@ public class CustomerOrder extends Order {
     public CustomerOrder(int id, LocalDate date, boolean finished) {
         super(id, finished ? OrderStatus.COMPLETED : OrderStatus.ONGOING, date);
     }
+    
+    public CustomerOrder clone() {
+        CustomerOrder out;
+        if(super.status == OrderStatus.DRAFT)
+            out = new CustomerOrder(super.date);
+        else
+            out = new CustomerOrder(super.id, super.date, super.status == OrderStatus.COMPLETED);
+        
+        for (Transaction t : super.transactions)
+            out.AddTransaction(t == null ? null : t.clone());
+        
+        return out;
+    }
 }

@@ -52,6 +52,10 @@ public abstract class Order {
         return date;
     }
 
+    public LocalDate GetDeliveryDate() {
+        return null;
+    }
+
     // Sets the order id and changes its status to ONGOING
     protected void SetOngoing(int id) {
         if (this.status != OrderStatus.DRAFT || this.id != null) {

@@ -7,6 +7,19 @@ import java.math.BigDecimal;
 
 
 public class InformationPage extends JPanel {
+  private static InformationPage INSTANCE;
+
+  public static InformationPage MakeInstance() {
+    return INSTANCE = new InformationPage();
+  }
+  
+  public static void DeleteInstance() {
+    INSTANCE = null;
+  }
+  
+  public static InformationPage GetInstance() {
+    return INSTANCE;
+  }
 
   public InformationPage() {
     setLayout(new BorderLayout());
@@ -29,8 +42,7 @@ public class InformationPage extends JPanel {
     toggleModesDropdown.addActionListener(e -> {
       String selectedItem = (String)((JComboBox)e.getSource()).getSelectedItem();
       Settings.SaveSetting("SELECTED_PRODUCTS_TOGGLE_MODE", selectedItem);
-      Main.window.revalidate();
-      Main.window.repaint();
+      Main.ReloadWindow();
     });
 
     popupPanel.add(popupName);

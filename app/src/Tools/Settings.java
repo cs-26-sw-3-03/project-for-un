@@ -11,7 +11,7 @@ public class Settings {
 
   public static void GetSettingsFromSettingsfile() {
     String data = "";
-    Path path = Path.of("settings/indstillinger.txt");
+    Path path = Path.of("resources/indstillinger.txt");
     if (!Files.exists(path)) return;
     try {
       data = new String(Files.readString(path));
@@ -48,7 +48,7 @@ public class Settings {
     settings.put(settingToChange, value);
 
     String data = "";
-    Path path = Path.of("settings/indstillinger.txt");
+    Path path = Path.of("resources/indstillinger.txt");
     if (!Files.exists(path)) return;
     
     try {

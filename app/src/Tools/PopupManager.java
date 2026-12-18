@@ -16,20 +16,17 @@ public class PopupManager {
     switch(popup)
     {
       case popup.SelectedProduct:
-        // Add to mainPanel.contextpanel.popupPanel
-        Main.popupPanel.add(new SelectedProductsPopup());
+        Main.GetPopupPanel().add(new SelectedProductsPopup());
         break;
       default:
         System.out.println("Unknown Popup: " + popup.toString());
         return false;
     }
-    System.out.println("Added Popup: " + popup.toString());
 
-    Main.popupPanel.setVisible(true);
-    Main.popupPanel.requestFocusInWindow();
+    Main.GetPopupPanel().setVisible(true);
+    Main.GetPopupPanel().requestFocusInWindow();
 
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
 
     return true;
   }
@@ -42,18 +39,15 @@ public class PopupManager {
     }
 
     // Remove from mainPanel.contextpanel.popupPanel
-    // System.out.println(Main.popupPanel);
     
-    Main.popupPanel.removeAll();
+    Main.GetPopupPanel().removeAll();
 
     popupListActive[popup.ordinal()] = false;
-    System.out.println("Removed Popup: " + popup.toString());
 
-    Main.popupPanel.setVisible(false);
-    Main.contextPanel.requestFocusInWindow();
+    Main.GetPopupPanel().setVisible(false);
+    Main.GetContextPanel().requestFocusInWindow();
 
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
     return true;
   }
 
@@ -67,9 +61,9 @@ public class PopupManager {
 
   public static void RemoveAll() {
     Arrays.fill(popupListActive, false);
-    Main.popupPanel.removeAll();
+    Main.GetPopupPanel().removeAll();
 
-    Main.popupPanel.setVisible(false);
-    Main.contextPanel.requestFocusInWindow();
+    Main.GetPopupPanel().setVisible(false);
+    Main.GetContextPanel().requestFocusInWindow();
   }
 }

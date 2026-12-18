@@ -48,4 +48,8 @@ public class Transaction {
     public void SetPrice(BigDecimal price) {
         this.price = price;
     }
+    
+    public Transaction clone() {
+        return new Transaction(intId, stringId, productName, count, price);
+    }
 }

@@ -3,12 +3,21 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
 
-public abstract class ReturnQuerier {
+public abstract class ReturnQuerier<R extends ReturnOrder> {
+    protected final String TABLE_NAME;
+    protected final String TRANSACTION_TABLE_NAME;
+    protected final String ORDER_ID_NAME;
+
+    public ReturnQuerier(String tableName, String transactionTableName, String orderIdName) {
+        this.TABLE_NAME = tableName;
+        this.TRANSACTION_TABLE_NAME = transactionTableName;
+        this.ORDER_ID_NAME = orderIdName;
+    }
 
     // inserts a return into the db and assigns its return num
-    protected static void InsertReturn(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    private void InsertReturnOrderAttributes(R returnOrder) throws SQLException {
 
         if (returnOrder.GetDate() == null) {
             throw new IllegalStateException("a return must have a date");        
@@ -23,7 +32,7 @@ public abstract class ReturnQuerier {
 
         // inserts a return and calculates with help of COALESCE(MAX(), 0) + 1 the next number for the specific order
         // COALESCE replaces NULL with 0 if no previous returns exists, and then adds 1
-        String sql = "INSERT INTO " + tableName + " (" + orderNameId + ", return_num, date) " + "VALUES (?, (SELECT COALESCE(MAX(return_num), 0) + 1 FROM " + tableName + " WHERE " + orderNameId + " = ?), ?) " + "RETURNING return_num";
+        String sql = "INSERT INTO " + TABLE_NAME + " (" + ORDER_ID_NAME + ", return_num, date) " + "VALUES (?, (SELECT COALESCE(MAX(return_num), 0) + 1 FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ?), ?) " + "RETURNING return_num";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -46,12 +55,12 @@ public abstract class ReturnQuerier {
     } 
 
     // gets the total number of previously returned products from a specific order
-    protected static int GetPreviouslyReturnedCount(int orderId, int productId, BigDecimal price, String tableName, String orderNameId) throws SQLException {
+    private int GetPreviouslyReturnedCount(int orderId, int productId, BigDecimal price) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
 
-        String sql = "SELECT COALESCE(SUM(count), 0) FROM " + tableName + " WHERE product_id = ? AND price = ? AND " + orderNameId + " =?";
+        String sql = "SELECT COALESCE(SUM(count), 0) FROM " + TABLE_NAME + " WHERE product_id = ? AND price = ? AND " + ORDER_ID_NAME + " =?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -67,7 +76,7 @@ public abstract class ReturnQuerier {
     }
 
     // inserts the returned transactions into the db after confirming the return count
-    protected static void InsertReturnTransactions(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    private void InsertReturnTransactions(R returnOrder) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must be inserted before its transactions");
@@ -93,7 +102,7 @@ public abstract class ReturnQuerier {
                 throw new IllegalArgumentException("return count cannot be negative");
             }
 
-            int previouslyReturned = GetPreviouslyReturnedCount(returnOrder.GetOrderId(), returnTransaction.GetIntId(), returnTransaction.GetPrice(), tableName, orderNameId);
+            int previouslyReturned = GetPreviouslyReturnedCount(returnOrder.GetOrderId(), returnTransaction.GetIntId(), returnTransaction.GetPrice());
 
             int remainingCount = returnTransaction.GetCount() - previouslyReturned;
 
@@ -109,7 +118,7 @@ public abstract class ReturnQuerier {
             return;
         }
 
-        StringBuilder sql = new StringBuilder("INSERT INTO " + tableName + " (" + orderNameId + ", product_id, return_num, count, price) VALUES ");
+        StringBuilder sql = new StringBuilder("INSERT INTO " + TABLE_NAME + " (" + ORDER_ID_NAME + ", product_id, return_num, count, price) VALUES ");
         
         boolean firstTime = true;
 
@@ -140,15 +149,22 @@ public abstract class ReturnQuerier {
     }
 
     // inserts a return order and its transactions into db
-    protected static void InsertReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
+    public void MakeReturnOrder(R returnOrder) throws SQLException {
+        Querier querier = Querier.GetInstance();
 
-        InsertReturn(returnOrder, tableName, orderNameId);
-
-        InsertReturnTransactions(returnOrder, tableName, orderNameId);
+        try {
+            InsertReturnOrderAttributes(returnOrder);
+            InsertReturnTransactions(returnOrder);
+            querier.Commit();
+        }
+        catch (SQLException | RuntimeException e) {
+            querier.Rollback();
+            throw e;
+        }
     }
 
     // gets a return order and its transactions from the db
-    protected static boolean GetReturnOrder(ReturnOrder returnOrder, String tableName, String transactionTableName, String orderNameId) throws SQLException {
+    protected boolean GetReturnOrderHelper(R returnOrder) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -156,7 +172,7 @@ public abstract class ReturnQuerier {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT date FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
+        String sql = "SELECT date FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -175,13 +191,13 @@ public abstract class ReturnQuerier {
         }
 
         // gets all transactions belonging to the return order
-        GetReturnTransactions(returnOrder, tableName, transactionTableName, orderNameId);
+        GetReturnTransactions(returnOrder);
 
         return true;
     }
 
     // gets all transactions belonging to a return
-    protected static void GetReturnTransactions(ReturnOrder returnOrder, String tableName, String transactionTableName, String orderNameId) throws SQLException {
+    private void GetReturnTransactions(R returnOrder) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -191,12 +207,12 @@ public abstract class ReturnQuerier {
 
         String sql = "SELECT Product.int_id, Product.string_id, Product.name, " +
                      "t.count AS original_count, " +
-                     "r.count AS returned_count, r.price FROM " + tableName + " r " +
+                     "r.count AS returned_count, r.price FROM " + TABLE_NAME + " r " +
                      "JOIN Product ON r.product_id = Product.int_id " +
-                     "JOIN " + transactionTableName + " t ON t." + orderNameId + " = r." + orderNameId +
+                     "JOIN " + TRANSACTION_TABLE_NAME + " t ON t." + ORDER_ID_NAME + " = r." + ORDER_ID_NAME +
                      " AND t.product_id = r.product_id " + 
                      "AND t.price = r.price " + 
-                     "WHERE r." + orderNameId + " = ? AND r.return_num = ?"; 
+                     "WHERE r." + ORDER_ID_NAME + " = ? AND r.return_num = ?"; 
  
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -224,52 +240,64 @@ public abstract class ReturnQuerier {
     }
 
     // updates the date of a return order
-    protected static void UpdateReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
-
-        if (returnOrder.GetReturnNum() == null) {
-            throw new IllegalStateException("return must have a return num");
-        }
-
-        if (returnOrder.GetDate() == null) {
-            throw new IllegalStateException("a return must have a date");
-        }
-
+    public void UpdateReturnOrderAttributes(R returnOrder) throws SQLException {
         Querier querier = Querier.GetInstance();
+        
+        try {
+            if (returnOrder.GetReturnNum() == null)
+                throw new IllegalStateException("return must have a return num");
 
-        String sql = "UPDATE " + tableName + " SET date = ? WHERE " + orderNameId + " = ? AND return_num = ?";
+            if (returnOrder.GetDate() == null)
+                throw new IllegalStateException("a return must have a date");
 
-        try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
+            String sql = "UPDATE " + TABLE_NAME + " SET date = ? WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
-            stmt.setString(1, returnOrder.GetDate().toString());
-            stmt.setInt(2, returnOrder.GetOrderId());
-            stmt.setInt(3, returnOrder.GetReturnNum());
+            try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
-            querier.ExecuteNoCommit(stmt);
+                stmt.setString(1, returnOrder.GetDate().toString());
+                stmt.setInt(2, returnOrder.GetOrderId());
+                stmt.setInt(3, returnOrder.GetReturnNum());
+
+                querier.Execute(stmt);
+            }
+        }
+        catch (SQLException | RuntimeException e) {
+            querier.Rollback();
+            throw e;
         }
     }
 
     // updates the transactions of an existing return order by deleting the old transactions and inserting the updated ones
-    protected static void UpdateReturnOrderTransactions(ReturnOrder returnOrder, String tableName, String orderNameId) throws SQLException {
-
-        if (returnOrder.GetReturnNum() == null) {
-            throw new IllegalStateException("return must have a return num");
-        }
-
+    public void UpdateReturnOrderTransactions(R returnOrder) throws SQLException {
+        
         Querier querier = Querier.GetInstance();
-
-        String sql = "DELETE FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
-
-        try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
-            stmt.setInt(1, returnOrder.GetOrderId());
-            stmt.setInt(2, returnOrder.GetReturnNum());
-            querier.ExecuteNoCommit(stmt);
+        try {
+            if (returnOrder.GetReturnNum() == null) {
+                throw new IllegalStateException("return must have a return num");
             }
 
-        // inserts the updated transactions after deleting the existing ones
-        InsertReturnTransactions(returnOrder, tableName, orderNameId);
+
+            String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
+
+            try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
+                stmt.setInt(1, returnOrder.GetOrderId());
+                stmt.setInt(2, returnOrder.GetReturnNum());
+                querier.ExecuteNoCommit(stmt);
+                }
+
+            // inserts the updated transactions after deleting the existing ones
+            InsertReturnTransactions(returnOrder);
+            querier.Commit();
+        }
+        catch (SQLException | RuntimeException e) {
+            querier.Rollback();
+            throw e;
+        }
+
+        
     }
 
-    protected static void DeleteReturnOrder(ReturnOrder returnOrder, String tableName, String orderNameId ) throws SQLException {
+    public void DeleteReturnOrder(R returnOrder) throws SQLException {
 
         if (returnOrder.GetReturnNum() == null) {
             throw new IllegalStateException("return must have a return num");
@@ -277,15 +305,19 @@ public abstract class ReturnQuerier {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "DELETE FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
             stmt.setInt(1, returnOrder.GetOrderId());
             stmt.setInt(2, returnOrder.GetReturnNum());
 
-            querier.ExecuteNoCommit(stmt);
+            querier.Execute(stmt);
         }
     }
+    
+    
+    public abstract R GetReturnOrder(int orderId, int returnNum) throws SQLException;
+    public abstract List<R> GetReturnOrders(int orderId) throws SQLException;
 }
         

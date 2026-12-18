@@ -17,7 +17,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     private O openOrder;
     private JPanel topPanel;
     
-    public OrderPage() {
+    protected OrderPage() {
         setLayout(new BorderLayout());
         tablePane = new JScrollPane();
         add(tablePane, BorderLayout.CENTER);
