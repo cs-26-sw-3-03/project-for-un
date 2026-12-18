@@ -12,7 +12,7 @@ public class PageButtons extends JPanel {
     for (Pages page : Pages.values()) { 
       int ordinal = page.ordinal();
       // labelButtons[ordinal] = new JLabel(page.toString().replace('_',' '), SwingConstants.CENTER); // EN NAME
-      labelButtons[ordinal] = new JLabel(PageName.GetDkName(page), SwingConstants.CENTER);         // DK NAME
+      labelButtons[ordinal] = new JLabel(PageName.GetName(page), SwingConstants.CENTER);         // DK NAME
       if (ordinal > 0)
         labelButtons[ordinal].setBorder(BorderFactory.createMatteBorder(0,1,0,0,Color.GRAY));
       labelButtons[ordinal].setPreferredSize(new Dimension(100,50));

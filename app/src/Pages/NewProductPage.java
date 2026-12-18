@@ -34,7 +34,7 @@ public class NewProductPage extends JPanel {
         continue;
       JPanel subPanel = new JPanel(new GridBagLayout());
       GridBagConstraints gbc = new GridBagConstraints();
-      JLabel aName = new JLabel("  " + AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
+      JLabel aName = new JLabel("  " + AttributeDescriber.NameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -98,7 +98,8 @@ public class NewProductPage extends JPanel {
       tempPanel.add(subPanel);
     }
 
-    JLabel confirm = new JLabel("  Lav Produkt");
+    String[] newProductConfirmLabelText = LanguageModel.GetProductPagesName(LanguageModel.Translated.NEWPRODUCT_CONFIRM_LABELTEXT);
+    JLabel confirm = new JLabel(newProductConfirmLabelText[0]);
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     confirm.addMouseListener(new ButtonListener(confirm, (e) -> {
@@ -116,7 +117,8 @@ public class NewProductPage extends JPanel {
           if (objText.equals("") && AttributeDescriber.Required(attribute)) {
             confirm.setBackground(Color.RED);
             confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-            ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+            String[] createProductFailText = LanguageModel.GetProductPagesName(LanguageModel.Translated.NEWPRODUCT_CREATEPRODUCT_FAILTEXT);
+            ErrorManager.ShowError(createProductFailText[0]);
             return;
           }
         }

@@ -1,12 +1,8 @@
 import java.awt.*;
-import javax.swing.*;
-import java.awt.BorderLayout;
 import java.awt.event.*;
-import java.util.Arrays;
+import javax.swing.*;
 import javax.swing.table.*;
-import javax.swing.BoxLayout;
-import java.util.EnumSet;
-import java.util.List;
+import java.util.*;
 import java.math.BigDecimal;
 
 
@@ -24,6 +20,7 @@ public class HomePage extends JPanel {
   private JPanel detailPanel;
   
   
+  // Singleton Instance methods:
   public static HomePage MakeInstance() {
     return INSTANCE = new HomePage();
   }
@@ -65,45 +62,54 @@ public class HomePage extends JPanel {
     mainPanel.add(tableScrollPane, BorderLayout.CENTER);
     
     
-          //Header panel//
+          // Header panel (panel with filters) //
     ReloadFilterPanel();
     
     add(mainPanel, BorderLayout.CENTER);
     add(headerPanel, BorderLayout.NORTH);
   }
   
+  // Removes (potential) existing HomePageTable from tablePanel, then adds a new instance.
   public void OpenTablePanel() {
     if(HomePageTable.GetInstance() != null)
       tablePanel.remove(HomePageTable.GetInstance());
+
     tablePanel.add(HomePageTable.MakeOrGetInstance(), BorderLayout.CENTER);
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
     Main.ReloadWindow();
   }
   
+  // Removes (potential) existing HomePageTable from tablePanel, then adds it again (still same instance)
   public void ReloadTablePanel() {
     if(HomePageTable.GetInstance() != null)
       tablePanel.remove(HomePageTable.GetInstance());
+
     tablePanel.add(HomePageTable.MakeInstance(), BorderLayout.CENTER);
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
     Main.ReloadWindow();
   }
   
+  // Table shenanigens (ask alex)
   public void ReloadTableHeader() {
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
     Main.ReloadWindow();
   }
   
   
+  // Removes (potential) existing FilterPanelfrom headerPanel, then makes a new instance or gets an old one (if not deleted).
   public void OpenFilterPanel() {
     if(FilterPanel.GetInstance() != null)
       headerPanel.remove(FilterPanel.GetInstance());
+
     headerPanel.add(FilterPanel.MakeOrGetInstance(), BorderLayout.NORTH);
     Main.ReloadWindow();
   }
   
+  // Removes (potential) existing FilterPanel from headerPanel, then adds it again (New instance)
   public void ReloadFilterPanel() {
     if(FilterPanel.GetInstance() != null)
       headerPanel.remove(FilterPanel.GetInstance());
+
     headerPanel.add(FilterPanel.MakeInstance(), BorderLayout.NORTH);
     Main.ReloadWindow();
   }
@@ -116,6 +122,7 @@ public class HomePage extends JPanel {
     }
   }
   
+  // shenanigans - 
   public void ToggleFilterPanel() {
     if(FilterPanel.GetInstance() != null)
       RemoveFilterPanel();

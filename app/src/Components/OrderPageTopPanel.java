@@ -159,7 +159,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
                     case NAME_COLUMN:
                         return "Produktnavn";
                     case PRICE_COLUMN:
-                        return AttributeDescriber.DkNameOf(priceAttribute);
+                        return AttributeDescriber.NameOf(priceAttribute);
                     case COUNT_COLUMN:
                         return "Antal";
                     default:

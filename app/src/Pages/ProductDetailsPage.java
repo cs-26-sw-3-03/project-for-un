@@ -31,7 +31,8 @@ public class ProductDetailsPage extends JPanel {
     setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     if (int_id == 0) {
-      JLabel info = new JLabel("Tryk på '...' på 'Produkter'-siden eller 'Markerede Produkter'-listen for at se dets detaljer", SwingConstants.CENTER);
+      String[] noSelectedProductFailText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_NO_SELECTED_PRODUCTS_FAILTEXT);
+      JLabel info = new JLabel(noSelectedProductFailText[0], SwingConstants.CENTER);
       info.setFont(new Font("Times New Roman", Font.BOLD, 36));
       add(info);
       return;
@@ -62,7 +63,7 @@ public class ProductDetailsPage extends JPanel {
     for (Attribute attribute : Attribute.values()) {
       JPanel subPanel = new JPanel(new GridBagLayout());
       GridBagConstraints gbc = new GridBagConstraints();
-      JLabel aName = new JLabel("  " + AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
+      JLabel aName = new JLabel("  " + AttributeDescriber.NameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -136,33 +137,8 @@ public class ProductDetailsPage extends JPanel {
       attributeObjects.put(attribute, isText ? field : checkBox);
     }
 
-    JLabel delete = new JLabel("Fjern Produkt");
-    delete.setFont(new Font("Times New Roman", Font.PLAIN, 24));
-    delete.setForeground(Color.RED);
-
-    delete.addMouseListener(new ButtonListener(delete, (e) -> {
-      UIManager.put("OptionPane.yesButtonText", "Ja");
-      UIManager.put("OptionPane.noButtonText", "Nej");
-      if (JOptionPane.showConfirmDialog(null, 
-            "Er du sikker på, at du vil fjerne produktet?", 
-            "Bekræft", 
-            JOptionPane.YES_NO_OPTION
-      ) == JOptionPane.YES_OPTION) {
-        try {
-          ProductQuerier.DeleteProduct(int_id);
-        } catch (java.sql.SQLException sqlE) {
-          ErrorManager.ShowError(sqlE.getMessage());
-          delete.setBackground(Color.RED);
-          delete.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-          sqlE.printStackTrace(System.out);
-          return;
-        }
-        PageSwitcher.switchPage(Pages.HOME_PAGE, 0);
-      }
-    }));
-    tempPanel.add(delete);
-
-    JLabel confirm = new JLabel("  Gem Ændringer");
+    String[] confirmLabelText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_CONFIRM_LABELTEXT);
+    JLabel confirm = new JLabel(confirmLabelText[0]);
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     // Handle updating db with new details
@@ -182,7 +158,8 @@ public class ProductDetailsPage extends JPanel {
           if (objText.equals("") && AttributeDescriber.Required(attribute)) {
             confirm.setBackground(Color.RED);
             confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-            ErrorManager.ShowError("Alle påkrævede attributter er ikke udfyldt.");
+            String[] updateProductFailText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_UPDATEPRODUCT_FAILTEXT);
+            ErrorManager.ShowError(updateProductFailText[0]);
             return;
           }
         }
@@ -230,6 +207,34 @@ public class ProductDetailsPage extends JPanel {
         }
     }));
     tempPanel.add(confirm);
+
+    String[] deleteLabelText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_REMOVE_LABELTEXT);
+    JLabel delete = new JLabel(deleteLabelText[0]);
+    delete.setFont(new Font("Times New Roman", Font.PLAIN, 24));
+    delete.setForeground(Color.RED);
+
+    delete.addMouseListener(new ButtonListener(delete, (e) -> {
+      String[] deleteOptionPaneTexts = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_REMOVE_OPTIONPANE_TEXT);
+      UIManager.put("OptionPane.yesButtonText", deleteOptionPaneTexts[0]); // Yes option
+      UIManager.put("OptionPane.noButtonText", deleteOptionPaneTexts[1]); // No option
+      if (JOptionPane.showConfirmDialog(null, 
+            deleteOptionPaneTexts[2], // Text
+            deleteOptionPaneTexts[3], // Window name
+            JOptionPane.YES_NO_OPTION
+      ) == JOptionPane.YES_OPTION) {
+        try {
+          ProductQuerier.DeleteProduct(int_id);
+        } catch (java.sql.SQLException sqlE) {
+          ErrorManager.ShowError(sqlE.getMessage());
+          delete.setBackground(Color.RED);
+          delete.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+          sqlE.printStackTrace(System.out);
+          return;
+        }
+        PageSwitcher.switchPage(Pages.HOME_PAGE, 0);
+      }
+    }));
+    tempPanel.add(delete);
 
     add(tempPanel);
   }
