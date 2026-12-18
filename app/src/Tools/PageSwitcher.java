@@ -16,14 +16,6 @@ public class PageSwitcher {
     Main.GetPopupPanel().removeAll();
     PopupManager.RemoveAll();
 
-    // BorderLayout popupLayout = (BorderLayout)Main.popupPanel.getLayout();
-    // Main.popupPanel.remove(popupLayout.getLayoutComponent(BorderLayout.CENTER));
-    //
-    // Main.contextpanel.remove(Main.contextPanel.getLayout().getLayoutComponent(BorderLayout.CENTER));
-    // Main.popupPanel.remove(Main.contextPanel.getLayout().getLayoutComponent(BorderLayout.CENTER));
-    //
-    // System.out.println(Main.mainPanel.getLayout().getLayoutComponent(BorderLayout.SOUTH));
-
     // Add new page to screen
     JPanel showedPage = null;
     Main.SetCurrentPage(page);
