@@ -1,4 +1,5 @@
 public class PageName {
+  // Get danish pretty(for frontend visuals) name of pages
   public static String GetDkName(Pages page) {
     switch(page) {
       case Pages.HOME_PAGE:
