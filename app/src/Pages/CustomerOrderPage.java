@@ -1,44 +1,34 @@
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.*;
+
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.sql.SQLException;
-import java.util.List;
 
-public class CustomerOrderPage extends OrderPage {
-  public CustomerOrderPage() {
-    super(
-      new String[] {"Vare-id", "Produkt navn", "Købspris", "Antal"},
-      new String[] {"Status", "Ordre nr.", "Ordre dato", "Leverings dato"}
-    );
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
-    getOldOrderTable().addMouseListener(new MouseAdapter() {
-      @Override
-      public void mouseClicked(MouseEvent e) {
-        showOrderInfo();
-      }
-    });
-  }
-  
-  private static CustomerOrderPage Instance;
-  
-  public static CustomerOrderPage getInstance() {
-    if (Instance == null) {
-      Instance = new CustomerOrderPage();
+
+public class CustomerOrderPage extends OrderPage<CustomerOrder> {
+    CustomerOrderQuerier querier;
+    
+    protected CustomerOrderQuerier GetQuerier() {
+        if(querier == null)
+            querier = new CustomerOrderQuerier();
+        return querier;
     }
-    return Instance;
-  }
-  
-  @Override
-  protected List<? extends Order> fetchOrders() throws SQLException {
-    return CustomerOrderQuerier.GetCustomerOrders();
-  }
-  
-  @Override
-  protected Order fetchOrder(int id) throws SQLException {
-    return CustomerOrderQuerier.GetCustomerOrder(id);
-  }
+    protected CustomerOrder GetNewDraftOrder() {
+        return new CustomerOrder();
+    }
+    protected CustomerOrderPageTopPanel GetNewTopPanel(CustomerOrder order) {
+        return new CustomerOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    }
+    
+    protected CustomerOrder CloneOrder(CustomerOrder order) {
+        return order == null ? null : order.clone();
+    }
 
-  @Override
-  protected void deleteOrder(int id) throws SQLException {
-    CustomerOrderQuerier.DeleteCustomerOrder(id);
-  }
+    public CustomerOrderPage() {
+    }
 }

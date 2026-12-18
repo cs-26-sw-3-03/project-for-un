@@ -2,56 +2,19 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
+import java.time.format.DateTimeFormatter;
 
-public class SupplierOrderQuerier extends OrderQuerier {
-
-    // Creates a supplier order in the database, gets the generated order ID and inserts the order's transactions
-    public static SupplierOrder MakeSupplierOrder(SupplierOrder order) throws SQLException {
-
-        if (order.GetStatus() != OrderStatus.DRAFT || order.GetId() != null) {
-            throw new IllegalStateException("only draft orders can be create");
-        }
-
-        Querier querier = Querier.GetInstance();
-
-        String sql = "INSERT INTO SupplierOrder (date, finished) VALUES (?, ?)";
-
-        try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
-
-            stmt.setString(1, order.GetDate().toString());
-            stmt.setBoolean(2, false);
-
-            querier.ExecuteNoCommit(stmt);
-
-            // Here gets the auto generated supplier order ID
-            try (ResultSet keys = stmt.getGeneratedKeys()) {
-
-                if (!keys.next()) {
-                    throw new SQLException("Could not get supplier order ID");
-                }
-
-                int generatedId = keys.getInt(1);
-
-                order.SetOngoing(generatedId);
-
-                // Inserts the transactions using the generated order Id
-                InsertTransactions(order, "SupplierTransaction", "supplier_order_id");
-
-                querier.Commit();
-            }
-        }      
-
-        return order;
+public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
+    public SupplierOrderQuerier() {
+        super();
+        this.tableName = "SupplierOrder";
+        this.transactionTableName = "SupplierTransaction";
+        this.orderNameId = "supplier_order_id";
     }
 
-    // Gets all transactions belonging to a specific supplier order
-    public static ArrayList<Transaction> GetSupplierTransactions(int orderId) throws SQLException {
-        return GetTransactions(orderId, "SupplierTransaction", "supplier_order_id");
-    }
-
-    // Gets a supplier order from the database, including its transactions
-    public static SupplierOrder GetSupplierOrder(int orderId) throws SQLException {
+    // Gets an order from the database, including its transactions
+    public SupplierOrder GetOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -80,7 +43,7 @@ public class SupplierOrderQuerier extends OrderQuerier {
         }
 
         // Gets and adds all transactions belonging to the supplier order
-        ArrayList<Transaction> transactions = GetSupplierTransactions(orderId);
+        ArrayList<Transaction> transactions = GetTransactions(orderId);
 
         for (Transaction transaction : transactions) {
             order.AddTransaction(transaction);
@@ -89,8 +52,8 @@ public class SupplierOrderQuerier extends OrderQuerier {
         return order;
     }
 
-
-    public static ArrayList<SupplierOrder> GetSupplierOrders() throws SQLException {
+    // gets all customer orders from db WITHOUT their transactions
+    public ArrayList<SupplierOrder> GetOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -120,18 +83,5 @@ public class SupplierOrderQuerier extends OrderQuerier {
         }
 
         return orders;
-    }
-
-    // delete a specific transaction from a supplier order
-    public static void DeleteSupplierTransaction(int orderId, Transaction transaction) throws SQLException {
-        DeleteTransaction(orderId, transaction, "SupplierTransaction", "supplier_order_id");
-    }
-
-    public static void DeleteSupplierOrder(int orderId) throws SQLException {
-        DeleteOrder(orderId, "SupplierOrder", "supplier_order_id");
-    }
-
-    public static void UpdateSupplierOrder(SupplierOrder order) throws SQLException {
-        UpdateOrder(order, "SupplierOrder", "supplier_order_id");
     }
 }

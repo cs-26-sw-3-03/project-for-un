@@ -10,6 +10,8 @@ public class Main {
   public static Pages currentPage = Pages.HOME_PAGE;
   public static JPanel contextPanel;
   public static JPanel popupPanel;
+  
+  public static final Dimension DEFAULT_WINDOW_SIZE = new Dimension(1100, 700);
 
   public static void main(String[] args) {
 
@@ -30,7 +32,7 @@ public class Main {
     window.setLocationRelativeTo(null);
 
     // Activate Shortcut Listener
-    KeyboardShortcuts.Install();
+    KeyboardShortcuts.Initialize();
 
     // Main Panel
     mainPanel = new JPanel(new BorderLayout(0,0));
@@ -68,7 +70,6 @@ public class Main {
 
     //Draw to window
     window.add(mainPanel);
-    window.pack();
 
     window.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
@@ -87,8 +88,9 @@ public class Main {
     EventQueue.invokeLater(() -> {
       contextPanel.setBounds(0, 0, paneOfContent.getWidth(), paneOfContent.getHeight());
       popupPanel.setBounds(0, 0, paneOfContent.getWidth(), paneOfContent.getHeight()-1);
+      window.pack();
+      window.setSize(DEFAULT_WINDOW_SIZE);
+      window.setVisible(true);
     });
-
-    window.setVisible(true);
   }
 }

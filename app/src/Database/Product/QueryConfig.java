@@ -1,5 +1,7 @@
-import java.util.HashSet;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Collection;
 import java.util.Map;
 
@@ -9,7 +11,7 @@ import java.util.Map;
 //    Hide
 //    IsHidden
 //    ShownCount
-//    GetShowSet - returns Set<Attribute>
+//    GetshowList - returns Set<Attribute>
 //  sorted attributes:
 //    Sort
 //    UnSort
@@ -34,53 +36,83 @@ import java.util.Map;
 
 
 public class QueryConfig {
-    private HashSet<Attribute> showSet;
+    private ArrayList<Attribute> showList;
     private LinkedHashMap<Attribute, Boolean> sortMap;
     private AttributeFilterMap filterMap;
     private int offset;
     private int limit;
     
+    private static final int SHOW_LIST_SIZE = 7;
+    
     public QueryConfig(int offset, int limit) {
-        showSet = new HashSet<Attribute>();
+        showList = new ArrayList<Attribute>(SHOW_LIST_SIZE);
+        for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            showList.add(null);
         sortMap = new LinkedHashMap<Attribute, Boolean>();
         filterMap = new AttributeFilterMap();
         this.offset = offset;
         this.limit = limit;
     }
     
-    public void Show(Attribute attribute) {showSet.add(attribute);}
-    public void ShowCollection(Collection<Attribute> attributes) {
-      for(Attribute attribute : attributes)
-        showSet.add(attribute);
+    public void Show(Attribute attribute) {
+        for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            if(showList.get(i) == null) {
+                showList.set(i, attribute);
+                return;
+            }
     }
-    public void Hide(Attribute attribute) {showSet.remove(attribute);}
-    public boolean IsHidden(Attribute attribute) {return showSet.contains(attribute);}
-    public int ShownCount() {return showSet.size();}
-    public HashSet<Attribute> GetShowSet() {
-        HashSet<Attribute> out = new HashSet<Attribute>();
-        for(Attribute attribute : showSet)
+    public void ShowAt(int i, Attribute attribute) {showList.set(i, attribute);}
+    public void ShowCollection(Collection<Attribute> attributes) {
+      showList.clear();
+      for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            showList.add(null);
+      for(Attribute attribute : attributes)
+        Show(attribute);
+    }
+    public void Hide(Attribute attribute) {
+        for(int i = 0; i < SHOW_LIST_SIZE; i++)
+            if(showList.get(i).equals(attribute)) {
+                showList.set(i, null);
+                return;
+            }
+        showList.add(attribute);
+    }
+    public void HideAt(int i, Attribute attribute) {showList.set(i, null);}
+    public boolean IsHidden(Attribute attribute) {return showList.contains(attribute);}
+    public Attribute GetShow(int i) {return showList.get(i);}
+    public int ShownCount() {return showList.size();}
+    public List<Attribute> GetShowList() {
+        ArrayList<Attribute> out = new ArrayList<Attribute>(SHOW_LIST_SIZE);
+        int i = 0;
+        for(Attribute attribute : showList) {
             out.add(attribute);
+            i++;
+        }
         return out;
     }
     
     
     public void Sort(Attribute attribute, boolean ascending) {sortMap.put(attribute, ascending);}
     public void UnSort(Attribute attribute) {sortMap.remove(attribute);}
+    public void SetOnlySort(Attribute attribute, boolean ascending) {sortMap.clear(); Sort(attribute, ascending);}
+    public void SortMap(Map<Attribute, Boolean> map) {
+        for(Attribute attribute : map.keySet())
+            this.sortMap.put(attribute, map.get(attribute));
+    }
     public boolean HasSorting(Attribute attribute) {return sortMap.containsKey(attribute);}
     public Boolean IsAscending(Attribute attribute) {return sortMap.get(attribute);}
     public int SortCount() {return sortMap.size();}
     public LinkedHashMap<Attribute, Boolean> GetSortMap() {
         LinkedHashMap<Attribute, Boolean> out = new LinkedHashMap<Attribute, Boolean>();
-        for(Attribute attribute : Attribute.values()) {
-            if(sortMap.containsKey(attribute))
-                out.put(attribute, (Boolean) (boolean) sortMap.get(attribute));
-        }
+        for(Map.Entry<Attribute, Boolean> entry : sortMap.entrySet())
+            out.put(entry.getKey(), entry.getValue());
         return out;
     }
     
     
     public void SetFilter(Attribute attribute, Filter filter) {filterMap.Put(attribute, filter);}
     public void RemoveFilter(Attribute attribute) {filterMap.Remove(attribute);}
+    public void FilterMap(AttributeFilterMap map) {this.filterMap = map;}
     public boolean HasFilter(Attribute attribute) {return filterMap.Contains(attribute);}
     public Filter GetFilter(Attribute attribute) {return filterMap.Get(attribute);}
     public int FilterCount() {return filterMap.Size();}
@@ -97,7 +129,7 @@ public class QueryConfig {
     //Shallow clone
     public QueryConfig Clone() {
         QueryConfig out = new QueryConfig(GetOffset(), GetLimit());
-        for (Attribute attribute : showSet)
+        for (Attribute attribute : showList)
             out.Show(attribute);
         for (Map.Entry<Attribute, Boolean> mapEntry : sortMap.entrySet())
             out.Sort(mapEntry.getKey(), mapEntry.getValue());

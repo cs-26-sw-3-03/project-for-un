@@ -13,4 +13,10 @@ public abstract class SingleValueFilter<T> extends Filter {
     public T GetValue() {return this.value;}
     
     public void Deactivate() {value = null; active = false;}
+    
+    public String ToSaveString() {
+        if(!IsActive())
+            return GetFType() + FilterManager.ENTRY_META_VALUE_DELIM_S;
+        return GetFType().toString() + FilterManager.ENTRY_META_VALUE_DELIM_S + this.value.toString();
+    }
 }
