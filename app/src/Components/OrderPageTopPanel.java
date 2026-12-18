@@ -39,6 +39,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     public static final int PRICE_COLUMN = 3;
     public static final int COUNT_COLUMN = 4;
     
+    public static final int COLUMN_COUNT = 5;
+    
     public OrderPageTopPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage, Attribute priceAttribute) {
         super(new BorderLayout());
         if(order == null) {
@@ -78,7 +80,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
             }
             
             public int getColumnCount() {
-                return 5;
+                return COLUMN_COUNT;
             }
             
             public Object getValueAt(int row, int column) {
