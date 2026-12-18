@@ -4,17 +4,17 @@ public class PageName {
       case Pages.HOME_PAGE:
         return "Produkter";
       case Pages.SUPPLIER_ORDERS:
-        return "Leverandør Ordre";
+        return "Leverandørordrer";
       case Pages.CUSTOMER_ORDERS:
-        return "Kunde Ordre";
+        return "Kundeordrer";
       case Pages.PRODUCT_DETAILS:
-        return "Produkt Detaljer";
+        return "Produktdetaljer";
       case Pages.NEW_PRODUCT:
-        return "Nyt Produkt";
+        return "Nyt produkt";
       case Pages.INFORMATION:
         return "Information";
     }
     System.out.println("PAGE " + page + " DOESN'T EXIST - NO NAME");
-    return "PAGE DOESNT EXIST";
+    return "Sidenavn findes ikke";
   }
 }
