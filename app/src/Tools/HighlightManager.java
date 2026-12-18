@@ -88,6 +88,20 @@ public class HighlightManager {
     }
 	}
 
+	/* getAmounts
+	Returns the IntIds contained in the Hashmap as an array of IntIds.
+	*/
+	public static Integer[] GetAmounts(){
+		Integer[] arr = new Integer[productAmountMap.size()];
+
+		int i = 0;
+		for (Integer amount : productAmountMap.values()){
+			arr[i] = amount;
+			i++;
+		}
+		return arr;
+	}
+
 	/* ProductsDebug
 	Debug function, prints out all the intIds contained in the hashMap
 	*/

@@ -251,13 +251,17 @@ public class SelectedProductsPopup extends JPanel {
 
     });
 
+    Integer[] intIds = HighlightManager.GetIntIds();
+    Integer[] amounts = HighlightManager.GetAmounts();
+
     JButton costumerButton = new JButton("Tilføj til kunde ordre");
     costumerButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing customer order
-        //UpdateOngoingCustomerOrderFunction(hashMap);
+        
+
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
       }
