@@ -15,6 +15,6 @@ public class PageName {
         return "Information";
     }
     System.out.println("PAGE " + page + " DOESN'T EXIST - NO NAME");
-    return "Fandt ikke navn";
+    return "Sidenavn findes ikke";
   }
 }
