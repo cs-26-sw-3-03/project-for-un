@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 
 public class HomePage extends JPanel {
-  static HomePage INSTANCE;
+  private static HomePage INSTANCE;
   
   private JPanel headerPanel;
   private JPanel mainPanel;

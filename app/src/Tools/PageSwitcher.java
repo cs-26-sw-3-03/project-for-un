@@ -29,22 +29,23 @@ public class PageSwitcher {
     Main.currentPage = page;
     switch(page) {
       case HOME_PAGE:
-        Main.contextPanel.add(HomePage.MakeInstance());
+       Main.contextPanel.add(HomePage.MakeInstance());
        break;
       case SUPPLIER_ORDERS:
-        Main.contextPanel.add(new SupplierOrderPage());
+       Main.contextPanel.add(new SupplierOrderPage());
        break;
       case CUSTOMER_ORDERS:
-        Main.contextPanel.add(new CustomerOrderPage());
+       Main.contextPanel.add(new CustomerOrderPage());
        break;
       case PRODUCT_DETAILS:
-        Main.contextPanel.add(new ProductDetailsPage(detailsId));
+       ProductDetailsPage.SetIntId(detailsId);
+       Main.contextPanel.add(ProductDetailsPage.MakeInstance());
        break;
       case NEW_PRODUCT:
-        Main.contextPanel.add(new NewProductPage());
+       Main.contextPanel.add(NewProductPage.MakeInstance());
        break;
       case INFORMATION:
-        Main.contextPanel.add(new InformationPage());
+       Main.contextPanel.add(InformationPage.MakeInstance());
        break;
 
       default:

@@ -7,6 +7,19 @@ import java.math.BigDecimal;
 
 
 public class InformationPage extends JPanel {
+  private static InformationPage INSTANCE;
+
+  public static InformationPage MakeInstance() {
+    return INSTANCE = new InformationPage();
+  }
+  
+  public static void DeleteInstance() {
+    INSTANCE = null;
+  }
+  
+  public static InformationPage GetInstance() {
+    return INSTANCE;
+  }
 
   public InformationPage() {
     setLayout(new BorderLayout());
