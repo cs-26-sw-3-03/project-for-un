@@ -19,7 +19,7 @@ sourceSets {
 
     test {
         java {
-            setSrcDirs(listOf("tests"))
+            setSrcDirs(listOf("Tests"))
         }
     }
 }
