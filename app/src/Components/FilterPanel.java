@@ -7,8 +7,7 @@ public class FilterPanel extends JPanel {
 
     public void OpenFilterBox() {
         OpenFilterBoxInvisible();
-        Main.window.revalidate();
-        Main.window.repaint();
+        Main.ReloadWindow();
     }
     
     public void OpenFilterBoxInvisible() {
@@ -21,8 +20,7 @@ public class FilterPanel extends JPanel {
         if(FilterBox.GetInstance() != null)
             remove(FilterBox.GetInstance());
         add(FilterBox.MakeInstance(), BorderLayout.CENTER);
-        Main.window.revalidate();
-        Main.window.repaint();
+        Main.ReloadWindow();
     }
     
     public void CloseFilterBox() {
@@ -30,8 +28,7 @@ public class FilterPanel extends JPanel {
             return;
         remove(FilterBox.GetInstance());
         FilterBox.DeleteInstance();
-        Main.window.revalidate();
-        Main.window.repaint();
+        Main.ReloadWindow();
     }
     
     public void ToggleFilterBox() {

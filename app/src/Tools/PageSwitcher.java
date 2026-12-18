@@ -8,54 +8,54 @@ public class PageSwitcher {
     // System.out.println(page);
 
     // Remove old page from screen
-    Component context = ((BorderLayout)Main.contextPanel.getLayout()).getLayoutComponent(BorderLayout.CENTER);
-    if (context != null) Main.contextPanel.remove(context);
+    Component context = ((BorderLayout)Main.GetContextPanel().getLayout()).getLayoutComponent(BorderLayout.CENTER);
+    if (context != null) Main.GetContextPanel().remove(context);
 
     // Component popup = ((BorderLayout)Main.popupPanel.getLayout()).getLayoutComponent(BorderLayout.CENTER);
     // if (popup != null) Main.popupPanel.remove(popup);
-    Main.popupPanel.removeAll();
+    Main.GetPopupPanel().removeAll();
     PopupManager.RemoveAll();
 
     // BorderLayout popupLayout = (BorderLayout)Main.popupPanel.getLayout();
     // Main.popupPanel.remove(popupLayout.getLayoutComponent(BorderLayout.CENTER));
     //
-    // Main.contextPanel.remove(Main.contextPanel.getLayout().getLayoutComponent(BorderLayout.CENTER));
+    // Main.contextpanel.remove(Main.contextPanel.getLayout().getLayoutComponent(BorderLayout.CENTER));
     // Main.popupPanel.remove(Main.contextPanel.getLayout().getLayoutComponent(BorderLayout.CENTER));
     //
     // System.out.println(Main.mainPanel.getLayout().getLayoutComponent(BorderLayout.SOUTH));
 
     // Add new page to screen
     JPanel showedPage = null;
-    Main.currentPage = page;
+    Main.SetCurrentPage(page);
     switch(page) {
       case HOME_PAGE:
-        Main.contextPanel.add(HomePage.MakeInstance());
+        Main.GetContextPanel().add(HomePage.MakeInstance());
        break;
       case SUPPLIER_ORDERS:
-        Main.contextPanel.add(new SupplierOrderPage());
+        Main.GetContextPanel().add(new SupplierOrderPage());
        break;
       case CUSTOMER_ORDERS:
-        Main.contextPanel.add(new CustomerOrderPage());
+        Main.GetContextPanel().add(new CustomerOrderPage());
        break;
       case PRODUCT_DETAILS:
-        Main.contextPanel.add(new ProductDetailsPage(detailsId));
+        Main.GetContextPanel().add(new ProductDetailsPage(detailsId));
        break;
       case NEW_PRODUCT:
-        Main.contextPanel.add(new NewProductPage());
+        Main.GetContextPanel().add(new NewProductPage());
        break;
       case INFORMATION:
-        Main.contextPanel.add(new InformationPage());
+        Main.GetContextPanel().add(new InformationPage());
        break;
 
       default:
         System.out.println("ERROR: DEFAULTED PAGE");
         showedPage = HomePage.MakeInstance();
-        Main.currentPage = Pages.HOME_PAGE;
+        Main.SetCurrentPage(Pages.HOME_PAGE);
        break;
     }
 
-    Main.contextPanel.revalidate();
-    Main.contextPanel.repaint();
+    Main.GetContextPanel().revalidate();
+    Main.GetContextPanel().repaint();
   }
 
   public static void setDetailsId(int int_id) {
