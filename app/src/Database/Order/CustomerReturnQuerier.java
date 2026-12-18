@@ -26,7 +26,7 @@ public class CustomerReturnQuerier extends ReturnQuerier<CustomerReturnOrder> {
         ArrayList<CustomerReturnOrder> returns = new ArrayList<>();
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT return_num, date FROM CustomerOrderReturn WHERE customer_order_id = ?";
+        String sql = "SELECT return_num, date FROM " + super.TABLE_NAME + " WHERE " + super.ORDER_ID_NAME + " = ?";
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
             stmt.setInt(1, orderId);
 

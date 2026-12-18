@@ -15,7 +15,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT date, finished FROM SupplierOrder WHERE supplier_order_id = ?";
+        String sql = "SELECT date, finished FROM " + super.TABLE_NAME + " WHERE " + super.ORDER_ID_NAME + " = ?";
 
         SupplierOrder order;
 
@@ -56,7 +56,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
 
         ArrayList<SupplierOrder> orders = new ArrayList<>();
 
-        String sql = "SELECT supplier_order_id, date, finished FROM SupplierOrder";
+        String sql = "SELECT " + super.ORDER_ID_NAME + ", date, finished FROM " + super.TABLE_NAME;
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -65,7 +65,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
                 // converts each db entry into a SupplierOrder object
                 while (res.next()) {
 
-                    int orderId = res.getInt("supplier_order_id");
+                    int orderId = res.getInt(super.ORDER_ID_NAME);
 
                     String dateValue = res.getString("date");
                     LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
