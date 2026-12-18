@@ -1,11 +1,11 @@
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
+import org.junit.jupiter.api.AfterAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.AfterAll;
 
 class TestFilterSystems {
     @AfterAll
@@ -17,12 +17,14 @@ class TestFilterSystems {
         AttributeValueMap map = new AttributeValueMap();
         map.Put(Attribute.ID, "Product 1");
         map.Put(Attribute.NAME, "Product filter");
-        map.Put(Attribute.FABRIC_ID, "Fabric 1");
+        map.Put(Attribute.MATERIAL_ID, "Fabric 1");
         map.Put(Attribute.COUNT, 5);
         map.Put(Attribute.SIZE, "S");
         map.Put(Attribute.HIDDEN, false);
-        map.Put(Attribute.SELL_PRICE, new BigDecimal ("149.95"));
-        map.Put(Attribute.BUY_PRICE, new BigDecimal ("299.95"));
+        map.Put(Attribute.SELL_PRICE_DKK, new BigDecimal ("149.95"));
+        map.Put(Attribute.BUY_PRICE_EUR, new BigDecimal ("299.95"));
+        map.Put(Attribute.CATEGORY, "Test");
+        map.Put(Attribute.COMMENTS, "test comments");
         return map;
     }
 
@@ -47,25 +49,30 @@ class TestFilterSystems {
     @Test
     void testExistFilter() throws SQLException {
         Product created = ProductQuerier.MakeProduct(testFilterProduct());
+        try {
+            //Product exist
+            QueryConfig config = new QueryConfig(0, 10);
+            config.Show(Attribute.NAME);
+            config.SetFilter(Attribute.ID, new EqualsFilter("Product 1"));
+            config.SetFilter(Attribute.COMMENTS, new ExistsFilter(true));
+    
+            Product[] found = ProductQuerier.GetProducts(config);
+    
+            assertNotNull(found[0]);
+            
+            
+            assertEquals("Product filter", found[0].GetString(Attribute.NAME));
+            
+            //Product does not exist
+            config.SetFilter(Attribute.COMMENTS, new ExistsFilter(false));
+            
+            found = ProductQuerier.GetProducts(config);
+            
+            assertNull(found[0]);
+        } 
+        finally {
+            ProductQuerier.DeleteProduct(created.GetId());
+        }
 
-        //Product exist
-        QueryConfig config = new QueryConfig(0, 10);
-        config.Show(Attribute.NAME);
-        config.SetFilter(Attribute.ID, new EqualsFilter("Product 1"));
-        config.SetFilter(Attribute.NAME, new ExistsFilter(true));
-
-        Product[] found = ProductQuerier.GetProducts(config);
-
-        assertNotNull(found[0]);
-        assertEquals("Product filter", found[0].GetString(Attribute.NAME));
-
-        //Product does not exist
-        config.SetFilter(Attribute.NAME, new ExistsFilter(false));
-
-        found = ProductQuerier.GetProducts(config);
-
-        assertNull(found[0]);
-
-        ProductQuerier.DeleteProduct(created.GetId());
     }
 }
