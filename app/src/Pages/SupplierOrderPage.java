@@ -28,8 +28,4 @@ public class SupplierOrderPage extends OrderPage<SupplierOrder> {
     protected SupplierOrder CloneOrder(SupplierOrder order) {
         return order == null ? null : order.clone();
     }
-
-    public SupplierOrderPage() {
-        
-    }
 }
