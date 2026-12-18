@@ -132,8 +132,8 @@ public class SelectedProductsPopup extends JPanel {
 
           PopupManager.Hide(Popups.SelectedProduct);
 
-          if(Main.currentPage == Pages.HOME_PAGE) PageSwitcher.switchPage(Main.currentPage);  //reloads homepage to avoid highlighted products being 
-                                                                                              //different in Homepage compared to the popup.
+          if(Main.GetCurrentPage() == Pages.HOME_PAGE) PageSwitcher.switchPage(Main.GetCurrentPage());  //reloads homepage to avoid highlighted products being 
+                                                                                                        //different in Homepage compared to the popup.
           PopupManager.Show(Popups.SelectedProduct);
           }
       });
@@ -251,7 +251,7 @@ public class SelectedProductsPopup extends JPanel {
 
     });
 
-    Integer[] intIds = HighlightManager.GetIntIds();
+    String[] stringId = HighlightManager.GetStringIds();
     Integer[] amounts = HighlightManager.GetAmounts();
 
     JButton costumerButton = new JButton("Tilføj til kunde ordre");
@@ -261,7 +261,7 @@ public class SelectedProductsPopup extends JPanel {
 
         //Add highighlighted products and amounts to new/ongoing customer order
         
-
+        CustomerOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.SELL_PRICE_DKK);
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
       }
@@ -274,7 +274,8 @@ public class SelectedProductsPopup extends JPanel {
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing supplier order
-        //UpdateOngoingSupplierOrderFunction(productsAmountMap);
+
+        SupplierOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.BUY_PRICE_EUR);
 
         PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
       }

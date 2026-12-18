@@ -117,9 +117,9 @@ public class HomePageTable extends JTable {
             public void setValueAt(Object value, int row, int col) {
                 if(col == 0) { //Highlight
                   if(value == null){
-                    HighlightManager.RemoveProduct((Integer) getValueAt(row, TableDetails.detailColumn));
+                    HighlightManager.RemoveProduct((Integer) getValueAt(row, LEFT_COL_COUNT + attributeList.size()));
                   } else {
-                    HighlightManager.AddProduct((Integer) getValueAt(row, TableDetails.detailColumn),(Integer) value);
+                    HighlightManager.AddProduct((Integer) getValueAt(row, LEFT_COL_COUNT + attributeList.size()),(Integer) value);
                   }
                     return;
                 }
