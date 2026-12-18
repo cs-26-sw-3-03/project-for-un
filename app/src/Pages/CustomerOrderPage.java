@@ -28,7 +28,4 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
     protected CustomerOrder CloneOrder(CustomerOrder order) {
         return order == null ? null : order.clone();
     }
-
-    public CustomerOrderPage() {
-    }
 }
