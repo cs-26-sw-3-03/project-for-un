@@ -31,7 +31,8 @@ public class PageSwitcher {
       case HOME_PAGE:
        Main.contextPanel.add(HomePage.MakeInstance());
        break;
-      case SUPPLIER_ORDERS:
+      // supplier order and customer order are not singletons, since some generic components need to know where they are.
+      case SUPPLIER_ORDERS: 
        Main.contextPanel.add(new SupplierOrderPage());
        break;
       case CUSTOMER_ORDERS:
