@@ -172,7 +172,10 @@ public class HomePageTable extends JTable {
         headerRenderers[0] = highlightHeaderRenderer;
         highlightColumn.setMaxWidth(HIGHLIGHT_COL_WIDTH);
         
-        TableDetails tableDetails = new TableDetails();
+        TableButton tableDetails = new TableButton("...", "primær", (e, table, row, column) -> {
+            Integer id = (Integer) table.getValueAt(row, column);
+            PageSwitcher.switchPage(Pages.PRODUCT_DETAILS, id);
+        });
         detailsColumn.setCellRenderer(tableDetails);
         detailsColumn.setCellEditor(tableDetails);
         TableHeaderRenderer detailsHeaderRenderer = new TableHeaderRenderer(null);

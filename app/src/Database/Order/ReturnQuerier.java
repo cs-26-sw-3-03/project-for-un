@@ -6,20 +6,15 @@ import java.time.LocalDate;
 import java.util.*;
 
 public abstract class ReturnQuerier<R extends ReturnOrder> {
-    protected String tableName;
-    protected String orderNameId;
-    protected String transactionTableName;
+    protected final String TABLE_NAME;
+    protected final String TRANSACTION_TABLE_NAME;
+    protected final String ORDER_ID_NAME;
 
-    public void SetTableName(String name) {
-      tableName = name;
+    public ReturnQuerier(String tableName, String transactionTableName, String orderIdName) {
+        this.TABLE_NAME = tableName;
+        this.TRANSACTION_TABLE_NAME = transactionTableName;
+        this.ORDER_ID_NAME = orderIdName;
     }
-    public void SetOrderNameId(String val) {
-      orderNameId = val;
-    }
-    public void SetTransactionTableName(String name) {
-      transactionTableName = name;
-    }
-
 
     // inserts a return into the db and assigns its return num
     private void InsertReturnOrderAttributes(R returnOrder) throws SQLException {
@@ -37,7 +32,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
 
         // inserts a return and calculates with help of COALESCE(MAX(), 0) + 1 the next number for the specific order
         // COALESCE replaces NULL with 0 if no previous returns exists, and then adds 1
-        String sql = "INSERT INTO " + tableName + " (" + orderNameId + ", return_num, date) " + "VALUES (?, (SELECT COALESCE(MAX(return_num), 0) + 1 FROM " + tableName + " WHERE " + orderNameId + " = ?), ?) " + "RETURNING return_num";
+        String sql = "INSERT INTO " + TABLE_NAME + " (" + ORDER_ID_NAME + ", return_num, date) " + "VALUES (?, (SELECT COALESCE(MAX(return_num), 0) + 1 FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ?), ?) " + "RETURNING return_num";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -65,7 +60,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
         Querier querier = Querier.GetInstance();
 
 
-        String sql = "SELECT COALESCE(SUM(count), 0) FROM " + tableName + " WHERE product_id = ? AND price = ? AND " + orderNameId + " =?";
+        String sql = "SELECT COALESCE(SUM(count), 0) FROM " + TABLE_NAME + " WHERE product_id = ? AND price = ? AND " + ORDER_ID_NAME + " =?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -123,7 +118,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
             return;
         }
 
-        StringBuilder sql = new StringBuilder("INSERT INTO " + tableName + " (" + orderNameId + ", product_id, return_num, count, price) VALUES ");
+        StringBuilder sql = new StringBuilder("INSERT INTO " + TABLE_NAME + " (" + ORDER_ID_NAME + ", product_id, return_num, count, price) VALUES ");
         
         boolean firstTime = true;
 
@@ -177,7 +172,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT date FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
+        String sql = "SELECT date FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -212,12 +207,12 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
 
         String sql = "SELECT Product.int_id, Product.string_id, Product.name, " +
                      "t.count AS original_count, " +
-                     "r.count AS returned_count, r.price FROM " + tableName + " r " +
+                     "r.count AS returned_count, r.price FROM " + TABLE_NAME + " r " +
                      "JOIN Product ON r.product_id = Product.int_id " +
-                     "JOIN " + transactionTableName + " t ON t." + orderNameId + " = r." + orderNameId +
+                     "JOIN " + TRANSACTION_TABLE_NAME + " t ON t." + ORDER_ID_NAME + " = r." + ORDER_ID_NAME +
                      " AND t.product_id = r.product_id " + 
                      "AND t.price = r.price " + 
-                     "WHERE r." + orderNameId + " = ? AND r.return_num = ?"; 
+                     "WHERE r." + ORDER_ID_NAME + " = ? AND r.return_num = ?"; 
  
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -255,7 +250,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
             if (returnOrder.GetDate() == null)
                 throw new IllegalStateException("a return must have a date");
 
-            String sql = "UPDATE " + tableName + " SET date = ? WHERE " + orderNameId + " = ? AND return_num = ?";
+            String sql = "UPDATE " + TABLE_NAME + " SET date = ? WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
             try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -282,7 +277,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
             }
 
 
-            String sql = "DELETE FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
+            String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
             try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
                 stmt.setInt(1, returnOrder.GetOrderId());
@@ -310,7 +305,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "DELETE FROM " + tableName + " WHERE " + orderNameId + " = ? AND return_num = ?";
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 

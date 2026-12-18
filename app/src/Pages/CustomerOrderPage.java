@@ -13,6 +13,18 @@ import javax.swing.table.DefaultTableModel;
 public class CustomerOrderPage extends OrderPage<CustomerOrder> {
     CustomerOrderQuerier querier;
     
+    private static CustomerOrderPage INSTANCE;
+    
+    public static CustomerOrderPage GetInstance() {
+        if(INSTANCE == null)
+            INSTANCE = new CustomerOrderPage();
+        return INSTANCE;
+    }
+    
+    private CustomerOrderPage() {
+        super();
+    }
+    
     protected CustomerOrderQuerier GetQuerier() {
         if(querier == null)
             querier = new CustomerOrderQuerier();
@@ -24,11 +36,8 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
     protected CustomerOrderPageTopPanel GetNewTopPanel(CustomerOrder order) {
         return new CustomerOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
     }
-
-    public CustomerOrderPage() {
+    
+    protected CustomerOrder CloneOrder(CustomerOrder order) {
+        return order == null ? null : order.clone();
     }
-    
-    
-    public void Reset() {}
-    public void Cancel() {}
 }

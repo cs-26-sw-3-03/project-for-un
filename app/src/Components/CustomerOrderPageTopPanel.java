@@ -6,7 +6,10 @@ public class CustomerOrderPageTopPanel extends OrderPageTopPanel<CustomerOrder> 
     }
 
     public CustomerOrder SaveDraft() throws SQLException {
-                                              //Temp
-        return super.querier.MakeOrder(super.order, OrderStatus.COMPLETED);
+        //This order of doing stuff makes sure the potential exception happens before the reset of the draft order, so progress is not lost in that case.
+                                                                         //Temp
+        CustomerOrder out = super.querier.MakeOrder(super.order.clone(), OrderStatus.COMPLETED);
+        super.orderPage.ResetDraftOrder();
+        return out;
     }
 }

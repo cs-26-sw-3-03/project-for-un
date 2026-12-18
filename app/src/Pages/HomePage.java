@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 
 
 public class HomePage extends JPanel {
-  static HomePage INSTANCE;
+  private static HomePage INSTANCE;
   
   private JPanel headerPanel;
   private JPanel mainPanel;
@@ -77,8 +77,7 @@ public class HomePage extends JPanel {
       tablePanel.remove(HomePageTable.GetInstance());
     tablePanel.add(HomePageTable.MakeOrGetInstance(), BorderLayout.CENTER);
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
   }
   
   public void ReloadTablePanel() {
@@ -86,14 +85,12 @@ public class HomePage extends JPanel {
       tablePanel.remove(HomePageTable.GetInstance());
     tablePanel.add(HomePageTable.MakeInstance(), BorderLayout.CENTER);
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
   }
   
   public void ReloadTableHeader() {
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
   }
   
   
@@ -101,24 +98,21 @@ public class HomePage extends JPanel {
     if(FilterPanel.GetInstance() != null)
       headerPanel.remove(FilterPanel.GetInstance());
     headerPanel.add(FilterPanel.MakeOrGetInstance(), BorderLayout.NORTH);
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
   }
   
   public void ReloadFilterPanel() {
     if(FilterPanel.GetInstance() != null)
       headerPanel.remove(FilterPanel.GetInstance());
     headerPanel.add(FilterPanel.MakeInstance(), BorderLayout.NORTH);
-    Main.window.revalidate();
-    Main.window.repaint();
+    Main.ReloadWindow();
   }
   
   public void RemoveFilterPanel() {
     if(FilterPanel.GetInstance() != null) {
       headerPanel.remove(FilterPanel.GetInstance());
       FilterPanel.DeleteInstance();
-      Main.window.revalidate();
-      Main.window.repaint();
+      Main.ReloadWindow();
     }
   }
   

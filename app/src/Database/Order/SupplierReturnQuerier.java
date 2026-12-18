@@ -6,10 +6,7 @@ import java.util.ArrayList;
 
 public class SupplierReturnQuerier extends ReturnQuerier<SupplierReturnOrder> {
     public SupplierReturnQuerier() {
-        super();
-        this.SetTableName("SupplierOrderReturn");
-        this.SetOrderNameId("supplier_order_id");
-        this.SetTransactionTableName("SupplierTransaction");
+        super("SupplierOrderReturn", "SupplierTransaction", "supplier_order_id");
     }
 
     // gets a specific supplier return including its transactions
@@ -29,7 +26,7 @@ public class SupplierReturnQuerier extends ReturnQuerier<SupplierReturnOrder> {
         ArrayList<SupplierReturnOrder> returns = new ArrayList<>();
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT return_num, date FROM SupplierOrderReturn WHERE supplier_order_id = ?";
+        String sql = "SELECT return_num, date FROM " + super.TABLE_NAME + " WHERE " + super.ORDER_ID_NAME + " = ?";
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
             stmt.setInt(1, orderId);
             

@@ -38,7 +38,7 @@ public class KeyboardShortcuts {
 
       case KeyEvent.VK_1: case KeyEvent.VK_2: case KeyEvent.VK_3: case KeyEvent.VK_4: case KeyEvent.VK_5:
       case KeyEvent.VK_6: case KeyEvent.VK_7: case KeyEvent.VK_8: case KeyEvent.VK_9: case KeyEvent.VK_0:
-        if (modifiers != InputEvent.CTRL_DOWN_MASK || Main.currentPage != Pages.HOME_PAGE)
+        if (modifiers != InputEvent.CTRL_DOWN_MASK || Main.GetCurrentPage() != Pages.HOME_PAGE)
           return false;
 
         int filterIndex;
@@ -54,7 +54,7 @@ public class KeyboardShortcuts {
         return true;
         
       case KeyEvent.VK_S:
-        if (modifiers != InputEvent.CTRL_DOWN_MASK || Main.currentPage != Pages.HOME_PAGE || FilterBox.GetInstance() == null)
+        if (modifiers != InputEvent.CTRL_DOWN_MASK || Main.GetCurrentPage() != Pages.HOME_PAGE || FilterBox.GetInstance() == null)
           return false;
         
         FilterBox.GetInstance().Save();
