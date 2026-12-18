@@ -201,7 +201,7 @@ public class FilterManager {
             firstPreset = false;
         }
 
-        Path path = Path.of("settings/Presets.dontedit");
+        Path path = Path.of("resources/Presets.dontedit");
         if (!Files.exists(path)) 
           throw new java.io.IOException();
 
@@ -211,7 +211,7 @@ public class FilterManager {
 
   private ArrayList<QueryConfig> ReadFromPresetFile() throws java.io.IOException {
     String content;
-    Path path = Path.of("settings/Presets.dontedit");
+    Path path = Path.of("resources/Presets.dontedit");
     if (!Files.exists(path)) 
       throw new java.io.IOException();
 
