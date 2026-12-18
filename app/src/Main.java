@@ -4,14 +4,14 @@ import java.awt.event.*;
 import java.awt.event.WindowEvent;
 
 public class Main {
-  public static JFrame window;
-  public static JPanel mainPanel;
-  public static JLayeredPane paneOfContent;
-  public static Pages currentPage = Pages.HOME_PAGE;
-  public static JPanel contextPanel;
-  public static JPanel popupPanel;
+  private static JFrame window;
+  private static JPanel mainPanel;
+  private static JLayeredPane paneOfContent;
+  private static Pages currentPage = Pages.HOME_PAGE;
+  private static JPanel contextPanel;
+  private static JPanel popupPanel;
   
-  public static final Dimension DEFAULT_WINDOW_SIZE = new Dimension(1100, 700);
+  private static final Dimension DEFAULT_WINDOW_SIZE = new Dimension(1100, 700);
 
   public static void main(String[] args) {
 
@@ -97,5 +97,22 @@ public class Main {
       window.setSize(DEFAULT_WINDOW_SIZE);
       window.setVisible(true);
     });
+  }
+
+  public static Pages GetCurrentPage() {
+    return currentPage;
+  }
+  public static void SetCurrentPage(Pages page) {
+    currentPage = page;
+  }
+  public static JPanel GetContextPanel() {
+    return contextPanel;
+  }
+  public static JPanel GetPopupPanel() {
+    return popupPanel;
+  }
+  public static void ReloadWindow() {
+    window.revalidate();
+    window.repaint();
   }
 }
