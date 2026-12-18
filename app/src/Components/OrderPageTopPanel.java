@@ -194,7 +194,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         add(buttonRow, BorderLayout.SOUTH);
     }
     
-    //For the tet fields at the top
+    //For the text fields at the top
     private JPanel HeaderTextFieldPanel(String attributeText, JComponent valueField, Dimension valueFieldSize) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));

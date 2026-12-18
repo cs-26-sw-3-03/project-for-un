@@ -6,6 +6,7 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
     }
     
     public SupplierOrder SaveDraft() throws SQLException {
+        //This order of doing stuff makes sure the potential exception happens before the reset of the draft order, so progress is not lost in that case.
         SupplierOrder out = super.querier.MakeOrder(super.order.clone(), OrderStatus.ONGOING);
         super.orderPage.ResetDraftOrder();
         return out;
