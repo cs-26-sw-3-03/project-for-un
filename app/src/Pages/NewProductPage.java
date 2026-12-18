@@ -7,6 +7,19 @@ import java.math.BigDecimal;
 
 public class NewProductPage extends JPanel {
   private static HashMap<Attribute, JComponent> attributeObjects = new HashMap<>();
+  private static NewProductPage INSTANCE;
+
+  public static NewProductPage MakeInstance() {
+    return INSTANCE = new NewProductPage();
+  }
+
+  public static void DeleteInstance() {
+    INSTANCE = null;
+  }
+  
+  public static NewProductPage GetInstance() {
+    return INSTANCE;
+  }
 
   public NewProductPage() {
     setLayout(new BorderLayout());

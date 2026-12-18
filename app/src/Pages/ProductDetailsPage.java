@@ -7,8 +7,26 @@ import java.math.BigDecimal;
 
 public class ProductDetailsPage extends JPanel {
   private static HashMap<Attribute, JComponent> attributeObjects = new HashMap<>();
+  private static int int_id;
+  private static ProductDetailsPage INSTANCE;
 
-  public ProductDetailsPage(int int_id) {
+  public static ProductDetailsPage MakeInstance() {
+    return INSTANCE = new ProductDetailsPage();
+  }
+  
+  public static void DeleteInstance() {
+    INSTANCE = null;
+  }
+  
+  public static ProductDetailsPage GetInstance() {
+    return INSTANCE;
+  }
+
+  public static void SetIntId(int id) {
+    int_id = id;
+  }
+
+  public ProductDetailsPage() {
     setLayout(new BorderLayout());
     setBackground(CustomTheme.GetColor("primær_baggrund"));
 

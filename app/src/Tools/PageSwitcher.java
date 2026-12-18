@@ -21,22 +21,24 @@ public class PageSwitcher {
     Main.SetCurrentPage(page);
     switch(page) {
       case HOME_PAGE:
-        Main.GetContextPanel().add(HomePage.MakeInstance());
+       Main.contextPanel.add(HomePage.MakeInstance());
        break;
-      case SUPPLIER_ORDERS:
-        Main.GetContextPanel().add(new SupplierOrderPage());
+      // supplier order and customer order are not singletons, since some generic components need to know where they are.
+      case SUPPLIER_ORDERS: 
+       Main.contextPanel.add(new SupplierOrderPage());
        break;
       case CUSTOMER_ORDERS:
-        Main.GetContextPanel().add(new CustomerOrderPage());
+       Main.contextPanel.add(new CustomerOrderPage());
        break;
       case PRODUCT_DETAILS:
-        Main.GetContextPanel().add(new ProductDetailsPage(detailsId));
+       ProductDetailsPage.SetIntId(detailsId);
+       Main.contextPanel.add(ProductDetailsPage.MakeInstance());
        break;
       case NEW_PRODUCT:
-        Main.GetContextPanel().add(new NewProductPage());
+       Main.contextPanel.add(NewProductPage.MakeInstance());
        break;
       case INFORMATION:
-        Main.GetContextPanel().add(new InformationPage());
+       Main.contextPanel.add(InformationPage.MakeInstance());
        break;
 
       default:
