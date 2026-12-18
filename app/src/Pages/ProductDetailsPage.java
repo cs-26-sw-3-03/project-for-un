@@ -42,7 +42,6 @@ public class ProductDetailsPage extends JPanel {
     tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
 
     for (Attribute attribute : Attribute.values()) {
-      // JPanel subPanel = new JPanel(new GridLayout(1,2, 10, 10));
       JPanel subPanel = new JPanel(new GridBagLayout());
       GridBagConstraints gbc = new GridBagConstraints();
       JLabel aName = new JLabel("  " + AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
