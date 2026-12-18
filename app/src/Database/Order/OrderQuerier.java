@@ -147,7 +147,7 @@ public abstract class OrderQuerier<O extends Order> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND product_id = ? AND price = ?";
+        String sql = "DELETE FROM " + TRANSACTION_TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND product_id = ? AND price = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
