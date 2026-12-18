@@ -13,6 +13,18 @@ import javax.swing.table.DefaultTableModel;
 public class SupplierOrderPage extends OrderPage<SupplierOrder> {
     SupplierOrderQuerier querier;
     
+    private static SupplierOrderPage INSTANCE;
+    
+    public static SupplierOrderPage GetInstance() {
+        if(INSTANCE == null)
+            INSTANCE = new SupplierOrderPage();
+        return INSTANCE;
+    }
+    
+    private SupplierOrderPage() {
+        super();
+    }
+    
     protected SupplierOrderQuerier GetQuerier() {
         if(querier == null)
             querier = new SupplierOrderQuerier();

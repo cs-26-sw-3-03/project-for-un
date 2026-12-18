@@ -32,10 +32,10 @@ public class PageSwitcher {
         Main.contextPanel.add(HomePage.MakeInstance());
        break;
       case SUPPLIER_ORDERS:
-        Main.contextPanel.add(new SupplierOrderPage());
+        Main.contextPanel.add(SupplierOrderPage.GetInstance());
        break;
       case CUSTOMER_ORDERS:
-        Main.contextPanel.add(new CustomerOrderPage());
+        Main.contextPanel.add(CustomerOrderPage.GetInstance());
        break;
       case PRODUCT_DETAILS:
         Main.contextPanel.add(new ProductDetailsPage(detailsId));
