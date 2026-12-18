@@ -60,8 +60,9 @@ public class ProductDetailsPage extends JPanel {
     tempPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
 
     for (Attribute attribute : Attribute.values()) {
-      JPanel subPanel = new JPanel(new GridLayout(1,2, 10, 10));
-      JLabel aName = new JLabel(AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
+      JPanel subPanel = new JPanel(new GridBagLayout());
+      GridBagConstraints gbc = new GridBagConstraints();
+      JLabel aName = new JLabel("  " + AttributeDescriber.DkNameOf(attribute) + (AttributeDescriber.Required(attribute) ? " *" : ""));
       aName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
       aName.setBackground(CustomTheme.GetColor("accent_farve"));
       aName.setOpaque(true);
@@ -69,10 +70,6 @@ public class ProductDetailsPage extends JPanel {
 
       JTextField field = new JTextField();
       JCheckBox checkBox = new JCheckBox();
-      field.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
-      field.setOpaque(true);
-      checkBox.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
-      checkBox.setOpaque(true);
 
       Boolean isText = true;
 
@@ -83,6 +80,7 @@ public class ProductDetailsPage extends JPanel {
           content = attributeMap.get(attribute);
 
           if (attributeType == Type.STRING) {
+            field = new JTextField();
             field.setText(content == null ? "" : content.toString());
             break;
           }
@@ -102,20 +100,69 @@ public class ProductDetailsPage extends JPanel {
           throw new IllegalArgumentException("Attribute type doesnt match string/int/decimal/bool");
       }
       
-      field.setFont(new Font("Times New Roman", Font.PLAIN, 24));
-      //Will behave incorrectly if generated boolean attribute is added.
-      if(AttributeDescriber.Generated(attribute)) {
-        field.setEditable(false);
+      checkBox.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+      checkBox.setOpaque(true);
+
+      aName.setPreferredSize(new Dimension(0, 0));
+      field.setPreferredSize(new Dimension(0, 0));
+      checkBox.setPreferredSize(new Dimension(0, 0));
+
+      if (field != null) {
+        field.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+        field.setOpaque(true);
+        field.setFont(new Font("Times New Roman", Font.PLAIN, 24));
+        field.setPreferredSize(new Dimension(0, 0));
+
+        //Will behave incorrectly if generated boolean attribute is added.
+        if(AttributeDescriber.Generated(attribute))
+          field.setEditable(false);
       }
+
       
-      subPanel.add(aName);
-      subPanel.add(isText ? field : checkBox);
+      gbc.gridy = 0;
+      gbc.weighty = 1.0;
+      gbc.fill = GridBagConstraints.BOTH;
+
+
+      gbc.gridx = 0;
+      gbc.weightx = 0.3;
+      subPanel.add(aName, gbc);
+
+      gbc.gridx = 1;
+      gbc.weightx = 0.7;
+      subPanel.add(isText ? field : checkBox, gbc);
       tempPanel.add(subPanel);
 
       attributeObjects.put(attribute, isText ? field : checkBox);
     }
 
-    JLabel confirm = new JLabel("Gem Ændringer");
+    JLabel delete = new JLabel("Fjern Produkt");
+    delete.setFont(new Font("Times New Roman", Font.PLAIN, 24));
+    delete.setForeground(Color.RED);
+
+    delete.addMouseListener(new ButtonListener(delete, (e) -> {
+      UIManager.put("OptionPane.yesButtonText", "Ja");
+      UIManager.put("OptionPane.noButtonText", "Nej");
+      if (JOptionPane.showConfirmDialog(null, 
+            "Er du sikker på, at du vil fjerne produktet?", 
+            "Bekræft", 
+            JOptionPane.YES_NO_OPTION
+      ) == JOptionPane.YES_OPTION) {
+        try {
+          ProductQuerier.DeleteProduct(int_id);
+        } catch (java.sql.SQLException sqlE) {
+          ErrorManager.ShowError(sqlE.getMessage());
+          delete.setBackground(Color.RED);
+          delete.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
+          sqlE.printStackTrace(System.out);
+          return;
+        }
+        PageSwitcher.switchPage(Pages.HOME_PAGE, 0);
+      }
+    }));
+    tempPanel.add(delete);
+
+    JLabel confirm = new JLabel("  Gem Ændringer");
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
     // Handle updating db with new details
@@ -183,32 +230,6 @@ public class ProductDetailsPage extends JPanel {
         }
     }));
     tempPanel.add(confirm);
-
-    JLabel delete = new JLabel("Fjern Produkt");
-    delete.setFont(new Font("Times New Roman", Font.PLAIN, 24));
-    delete.setForeground(Color.RED);
-
-    delete.addMouseListener(new ButtonListener(delete, (e) -> {
-      UIManager.put("OptionPane.yesButtonText", "Ja");
-      UIManager.put("OptionPane.noButtonText", "Nej");
-      if (JOptionPane.showConfirmDialog(null, 
-            "Er du sikker på, at du vil fjerne produktet?", 
-            "Bekræft", 
-            JOptionPane.YES_NO_OPTION
-      ) == JOptionPane.YES_OPTION) {
-        try {
-          ProductQuerier.DeleteProduct(int_id);
-        } catch (java.sql.SQLException sqlE) {
-          ErrorManager.ShowError(sqlE.getMessage());
-          delete.setBackground(Color.RED);
-          delete.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-          sqlE.printStackTrace(System.out);
-          return;
-        }
-        PageSwitcher.switchPage(Pages.HOME_PAGE, 0);
-      }
-    }));
-    tempPanel.add(delete);
 
     add(tempPanel);
   }
