@@ -2,59 +2,36 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
 
-public class CustomerReturnQuerier extends ReturnQuerier {
-
-    // creates a customer return and inserts its transactions
-    public static CustomerReturnOrder MakeCustomerReturnOrder(CustomerReturnOrder returnOrder) throws SQLException {
-
-        Querier querier = Querier.GetInstance();
-
-        try {
-            InsertReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
-
-            querier.Commit();
-            
-            return returnOrder;
-        }
-        catch (SQLException | RuntimeException e) {
-            querier.Rollback();
-            throw e;
-        }
+public class CustomerReturnQuerier extends ReturnQuerier<CustomerReturnOrder> {
+    public CustomerReturnQuerier() {
+        super("SupplierOrderReturn", "SupplierTransaction", "supplier_order_id");
     }
 
     // gets a specific customer return including its transactions
-    public static CustomerReturnOrder GetCustomerReturnOrder(int orderId, int returnNum) throws SQLException {
-
+    public CustomerReturnOrder GetReturnOrder(int orderId, int returnNum) throws SQLException {
         CustomerReturnOrder returnOrder = new CustomerReturnOrder(orderId, returnNum, null);
 
-        boolean found = GetReturnOrder(returnOrder, "CustomerOrderReturn", "CustomerTransaction", "customer_order_id");
+        boolean found = GetReturnOrderHelper(returnOrder);
 
-        if (!found) {
+        if (!found)
             return null;
-        }
 
         return returnOrder;
     }
 
     // gets all returns belonging to a specific customer order
-    public static ArrayList<CustomerReturnOrder> GetCustomerReturnOrders(int orderId) throws SQLException {
-
+    public List<CustomerReturnOrder> GetReturnOrders(int orderId) throws SQLException {
         ArrayList<CustomerReturnOrder> returns = new ArrayList<>();
-
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT return_num, date FROM CustomerOrderReturn WHERE customer_order_id = ?";
-
+        String sql = "SELECT return_num, date FROM " + super.TABLE_NAME + " WHERE " + super.ORDER_ID_NAME + " = ?";
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
-
             stmt.setInt(1, orderId);
 
             try (ResultSet res = querier.ExecuteQuery(stmt)) {
-
                 while (res.next()) {
-
                     int returnNum = res.getInt("return_num");
                     LocalDate date = LocalDate.parse(res.getString("date"));
 
@@ -66,45 +43,5 @@ public class CustomerReturnQuerier extends ReturnQuerier {
         }
 
         return returns;
-    }
-
-    // updates the date of an existing customer return
-    public static void UpdateCustomerReturnOrder(CustomerReturnOrder returnOrder) throws SQLException {
-
-        Querier querier = Querier.GetInstance();
-
-        try {
-            UpdateReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
-
-            querier.Commit();
-        }
-        catch (SQLException | RuntimeException e) {
-            querier.Rollback();
-            throw e;
-        }
-    }
-
-    // updates the transactions of an existing customer return
-    public static void UpdateCustomerReturnTransactions(CustomerReturnOrder returnOrder) throws SQLException {
-
-        Querier querier = Querier.GetInstance();
-
-        try {
-            UpdateReturnOrderTransactions(returnOrder, "CustomerReturn", "customer_order_id");
-
-            querier.Commit();
-        }
-        catch (SQLException | RuntimeException e) {
-            querier.Rollback();
-            throw e;
-        }
-    }
-
-    // deletes an exisiting customer return and its transactions
-    public static void DeleteCustomerReturnOrder(CustomerReturnOrder returnOrder) throws SQLException {
-
-        DeleteReturnOrder(returnOrder, "CustomerOrderReturn", "customer_order_id");
-
-        Querier.GetInstance().Commit();
     }
 }

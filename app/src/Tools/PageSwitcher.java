@@ -23,12 +23,11 @@ public class PageSwitcher {
       case HOME_PAGE:
        Main.GetContextPanel().add(HomePage.MakeInstance());
        break;
-      // supplier order and customer order are not singletons, since some generic components need to know where they are.
-      case SUPPLIER_ORDERS: 
-       Main.GetContextPanel().add(new SupplierOrderPage());
+      case SUPPLIER_ORDERS:
+        Main.GetContextPanel().add(SupplierOrderPage.GetInstance());
        break;
       case CUSTOMER_ORDERS:
-       Main.GetContextPanel().add(new CustomerOrderPage());
+        Main.GetContextPanel().add(CustomerOrderPage.GetInstance());
        break;
       case PRODUCT_DETAILS:
        ProductDetailsPage.SetIntId(detailsId);
