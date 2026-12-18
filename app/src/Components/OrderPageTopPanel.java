@@ -405,6 +405,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
             JButton confirmButton = new JButton("Lav ordre");
 
             confirmButton.addActionListener(e -> {
+                StopEditing();
                 if (!CanMakeOrder())
                     return;
                 
@@ -425,6 +426,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         else if(editable) {
             JButton saveButton = new JButton("Gem");
             saveButton.addActionListener(e -> {
+                StopEditing();
                 if (!CanMakeOrder())
                     return;
                 if(order.GetStatus() == OrderStatus.ONGOING)
