@@ -7,6 +7,7 @@ import java.util.*;
 // Provides database operations for customer and supplier orders
 public abstract class OrderQuerier<O extends Order> {
     protected String tableName;
+    protected String transactionTableName;
     protected String orderNameId;
     
     
@@ -50,6 +51,8 @@ public abstract class OrderQuerier<O extends Order> {
         HashMap<TransactionKey, Integer> groupedTransactions = new HashMap<>();
 
         for (Transaction transaction : order.GetTransactions()) {
+            if(transaction == null)
+                continue;
 
             TransactionKey key = new TransactionKey(transaction.GetIntId(), transaction.GetPrice());
 
@@ -59,14 +62,13 @@ public abstract class OrderQuerier<O extends Order> {
 
         int transactionCount = groupedTransactions.size();
 
-        if (transactionCount == 0) {
+        if (transactionCount == 0)
             return;
-        }
 
         StringBuilder sql = new StringBuilder(
-            "INSERT INTO " + tableName + " (" + orderNameId + ", product_id, count, price) VALUES "
+            "INSERT INTO " + transactionTableName + " (" + orderNameId + ", product_id, count, price) VALUES "
         );
-
+        
         for (int i = 0; i < transactionCount; i++) {
             if (i > 0) {
                 sql.append(", ");
@@ -74,13 +76,12 @@ public abstract class OrderQuerier<O extends Order> {
 
             sql.append("(?, ?, ?, ?)");
         }
+        sql.append(";");
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql.toString())) {
-
             int parameterIndex = 1;
 
             for (Map.Entry<TransactionKey, Integer> entry : groupedTransactions.entrySet()) {
-
                 TransactionKey key = entry.getKey();
                 int totalCount = entry.getValue();
 
@@ -91,18 +92,21 @@ public abstract class OrderQuerier<O extends Order> {
             }
 
             querier.ExecuteNoCommit(stmt);
-         }
+        }
+        catch(SQLException e) {
+            querier.Rollback();
+            throw e;
+        }
     }
 
     // Get transaction details and product information for a specific order
     // Each returned row is then converted into a transaction object
     protected ArrayList<Transaction> GetTransactions(int orderId) throws SQLException {
-        
         Querier querier = Querier.GetInstance();
 
         ArrayList<Transaction> transactions = new ArrayList<>();
 
-        String sql = "SELECT t.product_id, t.count, t.price, p.string_id, p.name FROM " + tableName + " t JOIN Product p ON t.product_id = p.int_id WHERE t." + orderNameId + " = ?";
+        String sql = "SELECT t.product_id, t.count, t.price, p.string_id, p.name FROM " + transactionTableName + " t JOIN Product p ON t.product_id = p.int_id WHERE t." + orderNameId + " = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -143,6 +147,10 @@ public abstract class OrderQuerier<O extends Order> {
 
             querier.Execute(stmt);
         }
+        catch(SQLException e) {
+            querier.Rollback();
+            throw e;
+        }
     }
 
     // deletes an order from db using its ID
@@ -157,6 +165,10 @@ public abstract class OrderQuerier<O extends Order> {
             stmt.setInt(1, orderId);
 
             querier.Execute(stmt);
+        }
+        catch(SQLException e) {
+            querier.Rollback();
+            throw e;
         }
     }
 
@@ -180,11 +192,14 @@ public abstract class OrderQuerier<O extends Order> {
 
             querier.Execute(stmt);
         }
+        catch(SQLException e) {
+            querier.Rollback();
+            throw e;
+        }
     }
 
     // updates an orders transactions by replacing the existing ones (NOT DONE)
     public void UpdateOrderTransactions(O order) throws SQLException {
-
         if (order.GetId() == null) {
             throw new IllegalStateException("can not update transactions for an order without an ID");
         }
@@ -195,15 +210,17 @@ public abstract class OrderQuerier<O extends Order> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "DELETE FROM " + tableName + " WHERE " + orderNameId + " = ?";
-
+        String sql = "DELETE FROM " + transactionTableName + " WHERE " + orderNameId + " = ?";
+        
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
-
             stmt.setInt(1, order.GetId());
-
             querier.ExecuteNoCommit(stmt);
         }
-
+        catch(SQLException e) {
+            querier.Rollback();
+            throw e;
+        }
+        
         InsertTransactions(order);
 
         querier.Commit();
@@ -226,7 +243,13 @@ public abstract class OrderQuerier<O extends Order> {
             stmt.setString(1, order.GetDate().toString());
             stmt.setBoolean(2, status == OrderStatus.COMPLETED);
 
-            querier.ExecuteNoCommit(stmt);
+            try {
+                querier.ExecuteNoCommit(stmt);
+            }
+            catch(SQLException e) {
+                querier.Rollback();
+                throw e;
+            }
 
             // Here gets the auto generated order ID
             try (ResultSet keys = stmt.getGeneratedKeys()) {

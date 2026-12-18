@@ -9,6 +9,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
     public SupplierOrderQuerier() {
         super();
         this.tableName = "SupplierOrder";
+        this.transactionTableName = "SupplierTransaction";
         this.orderNameId = "supplier_order_id";
     }
 
@@ -33,7 +34,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
                 }
 
                 String dateValue = res.getString("date");
-                LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue, DateTimeFormatter.ofPattern("d/M/yyyy"));
+                LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
 
                 boolean finished = res.getBoolean("finished");
 
@@ -70,7 +71,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
                     int orderId = res.getInt("supplier_order_id");
 
                     String dateValue = res.getString("date");
-                    LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue, DateTimeFormatter.ofPattern("d/M/yyyy"));
+                    LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
 
                     boolean finished = res.getBoolean("finished");
 

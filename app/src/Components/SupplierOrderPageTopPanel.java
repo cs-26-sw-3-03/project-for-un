@@ -6,6 +6,8 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
     }
     
     public SupplierOrder SaveDraft() throws SQLException {
-        return super.querier.MakeOrder(super.order, OrderStatus.ONGOING);
+        SupplierOrder out = super.querier.MakeOrder(super.order.clone(), OrderStatus.ONGOING);
+        super.orderPage.ResetDraftOrder();
+        return out;
     }
 }

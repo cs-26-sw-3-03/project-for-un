@@ -3,6 +3,7 @@ import java.sql.ResultSet;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Collection;
+import java.sql.*;
 
 //This class is used to query for products (wow).
 //Function desctiptions:
@@ -172,14 +173,15 @@ public class ProductQuerier {
     
     
     public static Product GetProduct(String id, Set<Attribute> attributeSet) throws SQLException {
-        String sql = "SELECT " + ID_NAME;
+        String sql = "SELECT " + ID_NAME + ", ";
         sql = AddAttributeNamesToSQL(sql, attributeSet, AlwaysReturn(", "));
         
         //Remove the last comma
         sql = sql.substring(0, sql.length() - ", ".length());
-        sql += " FROM Product WHERE " + AttributeDescriber.DbNameOf(Attribute.ID) + " = " + id + ";";
-        
-        try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql);) {
+        sql += " FROM Product WHERE " + AttributeDescriber.DbNameOf(Attribute.ID) + " = ? ;";
+        PreparedStatement stmt = Querier.GetInstance().MakePreparedStatement(sql);
+        stmt.setString(1, id);
+        try (ResultSet res = Querier.GetInstance().ExecuteQuery(stmt);) {
             if(res.next())
                 return ProductFromResultSet(res, attributeSet);
             return null;

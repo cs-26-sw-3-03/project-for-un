@@ -24,11 +24,12 @@ public class SupplierOrderPage extends OrderPage<SupplierOrder> {
     protected SupplierOrderPageTopPanel GetNewTopPanel(SupplierOrder order) {
         return new SupplierOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
     }
+    
+    protected SupplierOrder CloneOrder(SupplierOrder order) {
+        return order == null ? null : order.clone();
+    }
 
     public SupplierOrderPage() {
+        
     }
-    
-    
-    public void Reset() {}
-    public void Cancel() {}
 }

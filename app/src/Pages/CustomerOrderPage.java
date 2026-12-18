@@ -24,11 +24,11 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
     protected CustomerOrderPageTopPanel GetNewTopPanel(CustomerOrder order) {
         return new CustomerOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
     }
+    
+    protected CustomerOrder CloneOrder(CustomerOrder order) {
+        return order == null ? null : order.clone();
+    }
 
     public CustomerOrderPage() {
     }
-    
-    
-    public void Reset() {}
-    public void Cancel() {}
 }
