@@ -1,6 +1,6 @@
 public class LanguageModel {
 
-  private static Language language = Language.ENGLISH;
+  private static Language language = Language.DANSK;
   
   // Language center with DkName and EnName of frontend visual text
   public enum Language {
@@ -43,6 +43,103 @@ public class LanguageModel {
     HOMEPAGE_CONSTANTCOLUMN_HEADERTEXT,
     HOMEPAGE_PRESETBOX_SAVEBUTTON,
     HOMEPAGE_PRESETBOX_DELETEBUTTON,
+    ORDERPAGES_ORDERS_COLUMN_NAMES,
+    ORDERPAGES_NO_ORDER_FAILTEXT,
+    ORDERPAGES_HEADER_TEXTFIELDS,
+    ORDERPAGES_DRAFT_COLUMN_NAMES,
+    ORDERPAGES_ORDER_DELETION_FAILTEXT,
+    ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAILTEXT,
+    ORDERPAGES_CANCEL_ORDER_CONFIRMTEXT,
+    ORDERPAGES_DRAFT_CONFIRM_BUTTONTEXT,
+    ORDERPAGES_DRAFT_CREATION_FAILTEXT,
+    ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTONTEXT,
+    ORDERPAGES_DRAFT_SAVE_FAILED,
+    ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTONTEXT,
+    ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTONTEXT,
+    ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTONTEXT,
+  }
+
+  public static String[] GetOrderPagesName(Translated name) {
+    switch(language) {
+      case Language.DANSK:
+        return GetOrderPagesDkName(name);
+      case Language.ENGLISH:
+        return GetOrderPagesEnName(name);
+      default:
+        return GetOrderPagesDkName(name);
+    }
+  }
+
+  // Usage:
+  // String[] someText = LanguageModel.GetOrderPagesName(LanguageModel.Translated.CONSTANT);
+  private static String[] GetOrderPagesDkName(Translated name) {
+    switch(name) {
+      case Translated.ORDERPAGES_ORDERS_COLUMN_NAMES:
+        return new String[] {"Status", "ID", "Ordredato", "Leveringsdato"};
+      case Translated.ORDERPAGES_NO_ORDER_FAILTEXT:
+        return new String[] {"Kunne ikke hente ordren", "Fejl"};
+      case Translated.ORDERPAGES_HEADER_TEXTFIELDS:
+        return new String[] {"Ordrenummer: ", "Ordredato: ", "Leveringsdato: "};
+      case Translated.ORDERPAGES_DRAFT_COLUMN_NAMES:
+        return new String[] {"Fjern", "Produkt-id", "Produktnavn", "Antal"};
+      case Translated.ORDERPAGES_ORDER_DELETION_FAILTEXT:
+        return new String[] {"Der opstod en fejl med at slette ordren:\r\n", "Fejl"};
+      case Translated.ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAILTEXT:
+        return new String[] {"Tilføj mindst én vare til ordren"};
+      case Translated.ORDERPAGES_CANCEL_ORDER_CONFIRMTEXT:
+        return new String[] {"Er du sikker på, at du vil annullere?\nOrdren vil vende tilbage til den tilstand den var i sidst den blev gemt.", "Annuler"};
+      case Translated.ORDERPAGES_DRAFT_CONFIRM_BUTTONTEXT:
+        return new String[] {"Lav Ordre"};
+      case Translated.ORDERPAGES_DRAFT_CREATION_FAILTEXT:
+        return new String[] {"Der opstod en fejl med at oprette ordren:\r\n", "Fejl"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTONTEXT:
+        return new String[] {"Gem"};
+      case Translated.ORDERPAGES_DRAFT_SAVE_FAILED:
+        return new String[] {"Der opstod en fejl med at gemme ordren:\r\n", "Fejl"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTONTEXT:
+        return new String[] {"Annuler"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTONTEXT:
+        return new String[] {"Rediger"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTONTEXT:
+        return new String[] {"Slet ordre"};
+      default:
+        return new String[] {"DIALOG EKSISTERER IKKE"};
+    }
+  }
+
+  private static String[] GetOrderPagesEnName(Translated name) {
+    switch(name) {
+      case Translated.ORDERPAGES_ORDERS_COLUMN_NAMES:
+        return new String[] {"Status", "ID", "Order Date", "Delivery Date"};
+      case Translated.ORDERPAGES_NO_ORDER_FAILTEXT:
+        return new String[] {"Couldn't fetch the order.", "Error window"};
+      case Translated.ORDERPAGES_HEADER_TEXTFIELDS:
+        return new String[] {"Order number: ", "Order date: ", "Delivery date: "};
+      case Translated.ORDERPAGES_DRAFT_COLUMN_NAMES:
+        return new String[] {"Remove", "Product-id", "Product name", "Count"};
+      case Translated.ORDERPAGES_ORDER_DELETION_FAILTEXT:
+        return new String[] {"An error occurred while deleting the order:\r\n", "Error window"};
+      case Translated.ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAILTEXT:
+        return new String[] {"Please add at least 1 product to the order"};
+      case Translated.ORDERPAGES_CANCEL_ORDER_CONFIRMTEXT:
+        return new String[] {"Are you sure you want to cancel?\nThe order will return back to what it was last save.", "Cancel"};
+      case Translated.ORDERPAGES_DRAFT_CONFIRM_BUTTONTEXT:
+        return new String[] {"Make Order"};
+      case Translated.ORDERPAGES_DRAFT_CREATION_FAILTEXT:
+        return new String[] {"An error occurred while creating the order:\r\n", "Error window"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTONTEXT:
+        return new String[] {"Save"};
+      case Translated.ORDERPAGES_DRAFT_SAVE_FAILED:
+        return new String[] {"An error occurred while saving the order:\r\n", "Error window"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTONTEXT:
+        return new String[] {"Cancel"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTONTEXT:
+        return new String[] {"Edit"};
+      case Translated.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTONTEXT:
+        return new String[] {"Delete Order"};
+      default:
+        return new String[] {"DIALOG DOESN'T EXIST"};
+    }
   }
 
   // Usage:

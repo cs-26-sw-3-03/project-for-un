@@ -44,7 +44,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     public OrderPageTopPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage, Attribute priceAttribute) {
         super(new BorderLayout());
         if(order == null) {
-            JOptionPane.showMessageDialog(this, "Kunne ikke hente ordren", "Fejl", JOptionPane.ERROR_MESSAGE);
+            String[] errorMessage = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_NO_ORDER_FAILTEXT);
+            JOptionPane.showMessageDialog(this, errorMessage[0], errorMessage[1], JOptionPane.ERROR_MESSAGE);
             orderPage.OpenDraftOrder();
             return;
         }
@@ -59,16 +60,17 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         
         JPanel header = new JPanel(new WrapLayout(FlowLayout.LEFT));
 
+        String[] headerNames = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_HEADER_TEXTFIELDS);
         orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
         orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel("Ordrenummer: ", orderNumber, new Dimension(50, 20)));
+        header.add(HeaderTextFieldPanel(headerNames[0], orderNumber, new Dimension(50, 20)));
 
         orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
         orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel("Ordredato: ", orderDate, new Dimension(100, 20)));
+        header.add(HeaderTextFieldPanel(headerNames[1], orderDate, new Dimension(100, 20)));
 
         deliveryDate = new JTextField();
-        header.add(HeaderTextFieldPanel("Leveringsdato: ", deliveryDate, new Dimension(100, 20)));
+        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, new Dimension(100, 20)));
         
         add(header, BorderLayout.NORTH);
         
@@ -151,17 +153,18 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
             }
             
             public String getColumnName(int column) {
+            String[] headerNames = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_COLUMN_NAMES);
                 switch(column) {
                     case BUTTON_COLUMN:
-                        return "Fjern";
+                        return headerNames[0];
                     case ID_COLUMN:
-                        return "Produkt-id";
+                        return headerNames[1];
                     case NAME_COLUMN:
-                        return "Produktnavn";
+                        return headerNames[2];
                     case PRICE_COLUMN:
                         return AttributeDescriber.NameOf(priceAttribute);
                     case COUNT_COLUMN:
-                        return "Antal";
+                        return headerNames[3];
                     default:
                         System.out.println("Asked for name of non-existant column");
                         return "";
@@ -229,7 +232,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         }
         catch (SQLException e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Der opstod en fejl med at slette ordren:\r\n" + e.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+            String[] errorMessage = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_ORDER_DELETION_FAILTEXT);
+            JOptionPane.showMessageDialog(this, errorMessage[0] + e.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
         }
     }
     
@@ -253,7 +257,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         }
         
         if (!hasValidProduct) {
-            JOptionPane.showMessageDialog(this, "Tilføj mindst én vare til ordren");
+            String[] needProductErrorMesssage = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAILTEXT);
+            JOptionPane.showMessageDialog(this, needProductErrorMesssage[0]);
             return false;
         }
         return true;
@@ -350,9 +355,9 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         if (table.isEditing())
             table.getCellEditor().stopCellEditing();
 
-        String message =  "Er du sikker på, at du vil annullere?\nOrdren vil vende tilbage til den tilstand den var i sidst den blev gemt.";
+        String[] cancelConfirmationMessage = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_CANCEL_ORDER_CONFIRMTEXT);
 
-        int choice = JOptionPane.showConfirmDialog(this, message, "Annuller",
+        int choice = JOptionPane.showConfirmDialog(this, cancelConfirmationMessage[0], cancelConfirmationMessage[1],
                 JOptionPane.YES_NO_OPTION, JOptionPane.ERROR_MESSAGE);
 
         if (choice != JOptionPane.YES_OPTION)
@@ -402,7 +407,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel rightButtons = new JPanel(new WrapLayout(FlowLayout.RIGHT));
         
         if(order.GetStatus() == OrderStatus.DRAFT) {
-            JButton confirmButton = new JButton("Lav ordre");
+            String[] confirmButtonText = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_CONFIRM_BUTTONTEXT);
+            JButton confirmButton = new JButton(confirmButtonText[0]);
 
             confirmButton.addActionListener(e -> {
                 StopEditing();
@@ -418,13 +424,15 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
                 }
                 catch(SQLException ex) {
                     ex.printStackTrace();
-                    JOptionPane.showMessageDialog(this, "Der opstod en fejl med at oprette ordren:\r\n" + ex.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+                    String[] errorMessage = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_CREATION_FAILTEXT);
+                    JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
                 }
             });
             rightButtons.add(confirmButton);
         }
         else if(editable) {
-            JButton saveButton = new JButton("Gem");
+            String[] saveButtonText = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTONTEXT);
+            JButton saveButton = new JButton(saveButtonText[0]);
             saveButton.addActionListener(e -> {
                 StopEditing();
                 if (!CanMakeOrder())
@@ -438,12 +446,14 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
                 }
                 catch(SQLException ex) {
                     ex.printStackTrace();
-                    JOptionPane.showMessageDialog(this, "Der opstod en fejl med at gemme ordren:\r\n" + ex.getMessage(), "Fejl", JOptionPane.ERROR_MESSAGE);
+                    String[] errorMessage = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_SAVE_FAILED);
+                    JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
                 }
             });
             rightButtons.add(saveButton);
             
-            JButton cancelButton = new JButton("Annuller");
+            String[] cancelButtonText = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTONTEXT);
+            JButton cancelButton = new JButton(cancelButtonText[0]);
             cancelButton.addActionListener(e -> {
                 orderPage.ReloadTopPanel();
             });
@@ -451,7 +461,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
             
         }
         else {
-            JButton editButton = new JButton("Rediger");
+            String[] editButtonText = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTONTEXT);
+            JButton editButton = new JButton(editButtonText[0]);
             editButton.addActionListener(e -> {
                 editable = true;
                 ReloadButtonRow();
@@ -468,7 +479,8 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         if(editable) {
-            JButton deleteButton = new JButton("Slet ordre");
+            String[] deleteButtonText = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTONTEXT);
+            JButton deleteButton = new JButton(deleteButtonText[0]);
             deleteButton.addActionListener(e -> DeleteOrder());
             leftButtons.add(deleteButton);
         }

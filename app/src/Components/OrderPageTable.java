@@ -58,15 +58,16 @@ public class OrderPageTable<O extends Order> extends JTable {
             }
             
             public String getColumnName(int column) {
+                String[] columnNames = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_ORDERS_COLUMN_NAMES);
                 switch(column) {
                     case STATUS_COLUMN:
-                        return "Status";
+                        return columnNames[0]; // status
                     case ID_COLUMN:
-                        return "ID";
+                        return columnNames[1]; // ID
                     case ORDER_DATE_COLUMN:
-                        return "Ordredato";
+                        return columnNames[2]; // Order Date
                     case DELIVERY_DATE_COLUMN:
-                        return "Leveringsdato";
+                        return columnNames[3]; // Delivery Date
                     default:
                         return "";
                 }
