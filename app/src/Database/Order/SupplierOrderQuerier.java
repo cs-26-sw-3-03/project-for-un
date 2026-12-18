@@ -7,10 +7,7 @@ import java.time.format.DateTimeFormatter;
 
 public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
     public SupplierOrderQuerier() {
-        super();
-        this.tableName = "SupplierOrder";
-        this.transactionTableName = "SupplierTransaction";
-        this.orderNameId = "supplier_order_id";
+        super("SupplierOrder", "SupplierTransaction", "supplier_order_id");
     }
 
     // Gets an order from the database, including its transactions

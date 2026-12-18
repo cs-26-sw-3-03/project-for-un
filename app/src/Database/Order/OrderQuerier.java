@@ -6,10 +6,16 @@ import java.util.*;
 
 // Provides database operations for customer and supplier orders
 public abstract class OrderQuerier<O extends Order> {
-    protected String tableName;
-    protected String transactionTableName;
-    protected String orderNameId;
+    protected final String tableName;
+    protected final String transactionTableName;
+    protected final String orderNameId;
     
+    
+    protected OrderQuerier(String tableName, String transactionTableName, String orderNameId) {
+        this.tableName = tableName;
+        this.transactionTableName = transactionTableName;
+        this.orderNameId = orderNameId;
+    }
     
     // This clsas groups transactions with the same product ID and price
     private static class TransactionKey {

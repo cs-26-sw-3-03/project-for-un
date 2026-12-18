@@ -6,10 +6,7 @@ import java.util.ArrayList;
 
 public class SupplierReturnQuerier extends ReturnQuerier<SupplierReturnOrder> {
     public SupplierReturnQuerier() {
-        super();
-        this.SetTableName("SupplierOrderReturn");
-        this.SetOrderNameId("supplier_order_id");
-        this.SetTransactionTableName("SupplierTransaction");
+        super("SupplierOrderReturn", "SupplierTransaction", "supplier_order_id");
     }
 
     // gets a specific supplier return including its transactions

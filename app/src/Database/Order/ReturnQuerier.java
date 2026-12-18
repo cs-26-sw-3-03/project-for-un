@@ -6,20 +6,15 @@ import java.time.LocalDate;
 import java.util.*;
 
 public abstract class ReturnQuerier<R extends ReturnOrder> {
-    protected String tableName;
-    protected String orderNameId;
-    protected String transactionTableName;
+    protected final String tableName;
+    protected final String transactionTableName;
+    protected final String orderNameId;
 
-    public void SetTableName(String name) {
-      tableName = name;
+    public ReturnQuerier(String tableName, String transactionTableName, String orderNameId) {
+        this.tableName = tableName;
+        this.transactionTableName = transactionTableName;
+        this.orderNameId = orderNameId;
     }
-    public void SetOrderNameId(String val) {
-      orderNameId = val;
-    }
-    public void SetTransactionTableName(String name) {
-      transactionTableName = name;
-    }
-
 
     // inserts a return into the db and assigns its return num
     private void InsertReturnOrderAttributes(R returnOrder) throws SQLException {
