@@ -16,13 +16,12 @@ sourceSets {
             setSrcDirs(listOf("src"))
         }
     }
-    /*
+
     test {
         java {
             setSrcDirs(listOf("tests"))
         }
     }
-    */
 }
 
 repositories {
@@ -60,6 +59,7 @@ tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
     testLogging { showStandardStreams = true }
+    outputs.upToDateWhen { false }
 }
 
 tasks.named("run") {
