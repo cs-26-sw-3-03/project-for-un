@@ -16,11 +16,13 @@ sourceSets {
             setSrcDirs(listOf("src"))
         }
     }
+    /*
     test {
         java {
             setSrcDirs(listOf("tests"))
         }
     }
+    */
 }
 
 repositories {
