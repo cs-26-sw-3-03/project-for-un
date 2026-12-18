@@ -31,7 +31,7 @@ public class ProductDetailsPage extends JPanel {
     setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     if (int_id == 0) {
-      JLabel info = new JLabel("Tryk på '...' på 'Produkter' siden eller 'Markerede Produkter' popup for at se dets detaljer", SwingConstants.CENTER);
+      JLabel info = new JLabel("Tryk på '...' på 'Produkter'-siden eller 'Markerede Produkter'-listen for at se dets detaljer", SwingConstants.CENTER);
       info.setFont(new Font("Times New Roman", Font.BOLD, 36));
       add(info);
       return;

@@ -34,9 +34,9 @@ public class InformationPage extends JPanel {
     popupPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     JLabel popupName = standardName();
-    popupName.setText("Produkter Popup Aktiverings Mode");
+    popupName.setText("'Markerede Produkter'-listeaktiveringstilstand");
 
-    JComboBox toggleModesDropdown = new JComboBox(new String[] {"Skift", "Hold"} );
+    JComboBox toggleModesDropdown = new JComboBox(new String[] {"Tryk", "Hold"} );
     toggleModesDropdown.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     toggleModesDropdown.setSelectedItem(Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE"));
     toggleModesDropdown.addActionListener(e -> {
@@ -76,8 +76,8 @@ public class InformationPage extends JPanel {
 
     JLabel buyEuStockName = standardName();
     JLabel buyDkStockName = standardName();
-    buyEuStockName.setText("Total lager Værdi (Købspris), EUR:");
-    buyDkStockName.setText("Total lager Værdi (Købspris), DKK:");
+    buyEuStockName.setText("Total lagerværdi (Købspris), EUR:");
+    buyDkStockName.setText("Total lagerværdi (Købspris), DKK:");
 
     JLabel buyEuStockLabel = standardLabel();
     JLabel buyDkStockLabel = standardLabel();
@@ -89,8 +89,8 @@ public class InformationPage extends JPanel {
 
     JLabel sellEuStockName = standardName();
     JLabel sellDkStockName = standardName();
-    sellEuStockName.setText("Total lager Værdi (Salgspris), EUR:");
-    sellDkStockName.setText("Total lager Værdi (Salgspris), DKK:");
+    sellEuStockName.setText("Total lagerværdi (Salgspris), EUR:");
+    sellDkStockName.setText("Total lagerværdi (Salgspris), DKK:");
 
     JLabel sellEuStockLabel = standardLabel();
     JLabel sellDkStockLabel = standardLabel();
