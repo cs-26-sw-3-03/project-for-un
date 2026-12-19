@@ -197,7 +197,7 @@ public class ProductQuerier {
     }
     
     
-    public static ArrayList<Product> GetProducts(QueryConfig config) throws SQLException {
+    public static List<Product> GetProducts(QueryConfig config) throws SQLException {
         String sql = "SELECT " + ID_NAME;
         sql = AddAttributeNamesToSQL(sql, AlwaysReturn(", "), config.GetShowList());
         sql += " FROM Product ";
@@ -214,9 +214,9 @@ public class ProductQuerier {
         //Remove the last comma
         sql += " int_id ASC;";
         
-        ArrayList<Product> out = new ArrayList<Product>();
+        List<Product> out = new ArrayList<Product>();
         try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql, config.GetActiveAttributeFilterMap());) {
-            for(int i = 0; res.next(); i++) {
+            while (res.next()) {
                 out.add(ProductFromResultSet(res, new HashSet<Attribute>(config.GetShowList())));
             }
         }

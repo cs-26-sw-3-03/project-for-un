@@ -1,4 +1,7 @@
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.BorderLayout;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
@@ -108,7 +111,7 @@ public class InformationPage extends JPanel {
         )));
     try {
       // Get all products from db with specified attributees.
-      ArrayList<Product> products = ProductQuerier.GetProducts(qc);
+      List<Product> products = ProductQuerier.GetProducts(qc);
       for (Product p : products) {
         int count   = p.GetInt(Attribute.COUNT);
         int buttons = p.GetInt(Attribute.BUTTON_COST);

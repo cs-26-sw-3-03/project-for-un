@@ -40,43 +40,26 @@ public class HomePageTable extends JTable {
     }
 
     private HomePageTable() {   
-        int rowCount = 0;
-        try {
-            rowCount = ProductQuerier.CountProducts();
-        } catch (java.sql.SQLException e) {
-            System.out.println(e);
-            String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRODUCTCOUNT_FAIL);
-            ErrorManager.ShowError(errorMessage[0]);
-        }
-
-
         // Getting products from db
         QueryConfig config = FilterManager.GetInstance().GetCurrentPreset();
         List<Attribute> attributeList = config.GetShowList();
         
-         ArrayList<Product> products = new ArrayList<Product>();
+         List<Product> products;
         try {
             products = ProductQuerier.GetProducts(config);
         } catch (java.sql.SQLException e) {
             System.out.println(e);
             String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_GETPRODUCTS_FAIL);
             ErrorManager.ShowError(errorMessage[0]);
-        }
-        
-        
-        rowCount = 0;
-        for (Product p : products) {
-            if (p == null) continue;
-            rowCount++;
+            products = new ArrayList<Product>();
         }
         
         Integer[] selects = new Integer[products.size()];
         
-        final ArrayList<Product> fProducts = products;
-        final int fRowCount = rowCount;
+        final List<Product> fProducts = products;
         DefaultTableModel dataModel = new DefaultTableModel() {
             public int getColumnCount() {return LEFT_COL_COUNT + attributeList.size() + RIGHT_COL_COUNT;}
-            public int getRowCount() {return fRowCount;}
+            public int getRowCount() {return fProducts.size();}
             
             public boolean isCellEditable(int row, int col) {
                 if(col == 0 || col == LEFT_COL_COUNT + attributeList.size())

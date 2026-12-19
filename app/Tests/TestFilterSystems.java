@@ -1,9 +1,10 @@
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class TestFilterSystems {
         config.Show(Attribute.SIZE);
         config.SetFilter(Attribute.ID, new EqualsFilter("Product 1"));
 
-        ArrayList<Product> result = ProductQuerier.GetProducts(config);
+        List<Product> result = ProductQuerier.GetProducts(config);
 
         assertNotNull(result.get(0));
         assertEquals("Product filter", result.get(0).GetString(Attribute.NAME));
@@ -57,9 +58,9 @@ class TestFilterSystems {
             config.SetFilter(Attribute.ID, new EqualsFilter("Product 1"));
             config.SetFilter(Attribute.COMMENTS, new ExistsFilter(true));
 
-            ArrayList<Product> found = ProductQuerier.GetProducts(config);
+            List<Product> found = ProductQuerier.GetProducts(config);
 
-            assertNotNull(found.get(0));
+            assertNotEquals(found.size(), 0);
 
 
             assertEquals("Product filter", found.get(0).GetString(Attribute.NAME));
