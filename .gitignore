@@ -24,8 +24,7 @@ gradlew
 app/settings/indstillinger.txt
 app/settings/Presets.dontedit
 
-libs/*.jar
-libs/*.jar:Zone.Identifier
+# libs/*.jar:Zone.Identifier
 
 app/testdb-shm
 app/testdb-wal
