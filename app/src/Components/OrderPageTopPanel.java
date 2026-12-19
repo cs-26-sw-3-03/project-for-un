@@ -216,13 +216,16 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         querier.UpdateOrderTransactions(order);
     }
     
+    protected void CancelDraftOrder() {
+        if(order.GetStatus() != OrderStatus.DRAFT)
+            throw new IllegalStateException("Tried canceling draft but order is not draft");
+        orderPage.ResetDraftOrder();
+        orderPage.OpenDraftOrder();
+    }
+    
     protected void DeleteOrder() {
-        if(order.status == OrderStatus.DRAFT) {
-            orderPage.ResetDraftOrder();
-            orderPage.OpenDraftOrder();
-            return;
-        }
-        
+        if(order.GetStatus() == OrderStatus.DRAFT)
+            throw new IllegalStateException("Tried deleting but order is draft");
         try {
             querier.DeleteOrder(order.GetId());
             orderPage.OpenDraftOrder();
@@ -468,9 +471,16 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         if(editable) {
-            JButton deleteButton = new JButton("Slet ordre");
-            deleteButton.addActionListener(e -> DeleteOrder());
-            leftButtons.add(deleteButton);
+            if(order.status == OrderStatus.DRAFT) {
+                JButton cancelButton = new JButton("Annuller ordre");
+                cancelButton.addActionListener(e -> CancelDraftOrder());
+                leftButtons.add(cancelButton);
+            }
+            else {
+                JButton deleteButton = new JButton("Slet ordre");
+                deleteButton.addActionListener(e -> DeleteOrder());
+                leftButtons.add(deleteButton);
+            }
         }
         
         buttonRow.add(leftButtons, BorderLayout.WEST);
