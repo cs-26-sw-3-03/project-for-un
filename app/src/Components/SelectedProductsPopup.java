@@ -30,16 +30,15 @@ public class SelectedProductsPopup extends JPanel {
     setLayout(new BorderLayout());
 
     SpringLayout productsLayout = new SpringLayout();
-    JPanel productsPanel = new JPanel(); 
+    JPanel productsPanel = new JPanel(productsLayout); 
 
-    productsPanel.setLayout(productsLayout);
     productsPanel.setBackground(BACKGROUND_COLOR);
         //currently eyeballing the width and height of the scrollable, better solutions welcome :)
-    int panelWidth = ((HighlightManager.Size()/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
+    int panelWidth = ((HighlightManager.SelectedCount()/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
     int panelHeight = ROW_AMOUNT * (FONT_SIZE + PRODUCTS_MARGIN) + FIRST_PRODUCT_Y_AXIS;
     productsPanel.setPreferredSize(new Dimension(panelWidth, panelHeight));
     
-    CreateProductLabels(productsPanel, productsLayout, HighlightManager.Size());
+    CreateProductLabels(productsPanel, productsLayout, HighlightManager.SelectedCount());
 
     JScrollPane scrollPane = new JScrollPane(productsPanel);
     scrollPane.getViewport().setBackground(BACKGROUND_COLOR);
@@ -71,7 +70,7 @@ public class SelectedProductsPopup extends JPanel {
 
     JTextField[] productsArr = new JTextField[amount];
     String[] productIds = HighlightManager.GetStringIds();
-    Integer[] intIds = HighlightManager.GetIntIds();
+    int[] intIds = HighlightManager.GetIntIds();
     
     int offset = 0;
 
@@ -112,7 +111,7 @@ public class SelectedProductsPopup extends JPanel {
     CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);      
   }
 
-  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
+  private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, int[] intIds){
   
     for(int number = 0; number < productsArr.length; number++){
       final int i = number;// used to make number effectively final. needed for line 12 and line 30 of this function
@@ -163,7 +162,7 @@ public class SelectedProductsPopup extends JPanel {
   Takes the Jpanel, Layout and products as inputs.
   Gives each product a IntTextField showing the current amount, and icons to decrease/increase it.
   */
-  private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
+  private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, int[] intIds){
 
     for(int i = 0; i < productsArr.length; i++){
       final int fi = i;
@@ -224,14 +223,14 @@ public class SelectedProductsPopup extends JPanel {
           
   }
 
-  private void IncreaseProductCount(IntTextField productsAmount, Integer intId){
+  private void IncreaseProductCount(IntTextField productsAmount, int intId){
     int count = Integer.parseInt(productsAmount.getText());
     count++;
     HighlightManager.AddProduct(intId, count);
     productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intId)));
   }
 
-  private void DecreaseProductCount(IntTextField productsAmount, Integer intId){
+  private void DecreaseProductCount(IntTextField productsAmount, int intId){
     int count = Integer.parseInt(productsAmount.getText());
     if (count > 0) count--;
     HighlightManager.AddProduct(intId, count);
@@ -250,31 +249,31 @@ public class SelectedProductsPopup extends JPanel {
 
     });
     //prepares the highlighted products for the order page.
-    String[] stringId = HighlightManager.GetStringIds();
-    Integer[] amounts = HighlightManager.GetAmounts();
+    String[] stringIds = HighlightManager.GetStringIds();
+    int[] amounts = HighlightManager.GetAmounts();
 
-    JButton costumerButton = new JButton("Tilføj til kunde ordre");
+    JButton costumerButton = new JButton("Tilføj til kundeordre");
     costumerButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing customer order
-        if (stringId.length >= 1)
-          CustomerOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.SELL_PRICE_DKK);
+        if (stringIds.length >= 1)
+          CustomerOrderPage.GetInstance().AddToDraftOrder(stringIds, amounts, Attribute.SELL_PRICE_DKK);
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
       }
 
     });
 
-    JButton supplierButton = new JButton("Tilføj til fabriks ordre");
+    JButton supplierButton = new JButton("Tilføj til leverandørordre");
     supplierButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing supplier order
-        if (stringId.length >= 1)
-          SupplierOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.BUY_PRICE_EUR);
+        if (stringIds.length >= 1)
+          SupplierOrderPage.GetInstance().AddToDraftOrder(stringIds, amounts, Attribute.BUY_PRICE_EUR);
 
         PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
       }

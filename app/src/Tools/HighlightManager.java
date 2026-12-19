@@ -32,14 +32,14 @@ public class HighlightManager {
 	/* GetAmount
 	Returns the amount of a product associated with the given intId.
 	*/
-	public static Integer GetAmount(Integer id){
+	public static int GetAmount(Integer id){
 		return productAmountMap.get(id);
 	}
 										
-	/* Size
+	/* SelectedCount
 	Returns the size of the hashmap.
 	*/
-	public static int Size(){
+	public static int SelectedCount(){
 		return productAmountMap.size();
 	}
 												
@@ -60,8 +60,8 @@ public class HighlightManager {
 	/* GetIntIds
 	Returns the IntIds contained in the Hashmap as an array of IntIds.
 	*/
-	public static Integer[] GetIntIds(){
-		Integer[] arr = new Integer[productAmountMap.size()];
+	public static int[] GetIntIds(){
+		int[] arr = new int[productAmountMap.size()];
 
 		int i = 0;
 		for (Integer product : productAmountMap.keySet()){
@@ -79,20 +79,20 @@ public class HighlightManager {
 		set.add(Attribute.ID);
 
 		try {
-				return ProductQuerier.GetProduct(product, set).GetString(Attribute.ID);
+			return ProductQuerier.GetProduct(product, set).GetString(Attribute.ID);
     } catch (java.sql.SQLException e) {
-        System.out.println(e);
-        ErrorManager.ShowError("Databasen fejlede med at give productets stringId.");
+      System.out.println(e);
+      ErrorManager.ShowError("Databasen fejlede med at give productets stringId.");
 
-				return null;
+			return null;
     }
 	}
 
 	/* getAmounts
 	Returns the IntIds contained in the Hashmap as an array of IntIds.
 	*/
-	public static Integer[] GetAmounts(){
-		Integer[] arr = new Integer[productAmountMap.size()];
+	public static int[] GetAmounts(){
+		int[] arr = new int[productAmountMap.size()];
 
 		int i = 0;
 		for (Integer amount : productAmountMap.values()){
