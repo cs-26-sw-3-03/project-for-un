@@ -8,20 +8,20 @@ import java.util.*;
 
 public class SelectedProductsPopup extends JPanel {
   
-  final static int FIRST_PRODUCT_X_AXIS = 50;
-  final static int FIRST_PRODUCT_Y_AXIS = 60;
-  final static int PRODUCT_TEXTFIELD_COLUMNS = 10;
+  final static int FIRST_PRODUCT_X_AXIS = 40;
+  final static int FIRST_PRODUCT_Y_AXIS = 50;
+  final static int PRODUCT_TEXTFIELD_COLUMNS = 25;
   final static int PRODUCT_AMOUNT_TEXTFIELD_COLUMNS = 2;
   final static int PRODUCT_TO_AMOUNT_DISTANCE = 5;
-  final static int FONT_SIZE = 30;
+  final static int FONT_SIZE = 16;
   final static int ROW_AMOUNT = 6;
   final static int PRODUCTS_MARGIN = FONT_SIZE * 2 + 10;
   final static int PRODUCT_WIDTH = PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE; //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
 
   final static Font PRODUCT_FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
-  final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, FONT_SIZE/2);
+  final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, (int) (FONT_SIZE * 0.8));
 
-  final static Dimension PRODUCT_BUTTON_DIMENSION = new Dimension(FONT_SIZE, FONT_SIZE/2 + 5); //unbelievably sketchy, but who cares :)
+  final static Dimension PRODUCT_BUTTON_DIMENSION = new Dimension((int) (FONT_SIZE * 2.5), (int) (FONT_SIZE * 1.4)); //unbelievably sketchy, but who cares :)
   final static Color BACKGROUND_COLOR = new Color(0,0,0,120); // seethrough background that has a grey-ish tint, thereby 
                                                               // making what is behind the backgound slightly greyed out
   public SelectedProductsPopup() {  
@@ -164,55 +164,55 @@ public class SelectedProductsPopup extends JPanel {
   */
   private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
 
-    for(int number = 0; number < productsArr.length; number++){
-      final int i = number; //same number as number, used to make number effectively final
+    for(int i = 0; i < productsArr.length; i++){
+      final int fi = i;
 
         //Amount textfield
       IntTextField productsAmount = new IntTextField("0"); 
 
       productsAmount.setColumns(PRODUCT_AMOUNT_TEXTFIELD_COLUMNS);
-      productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intIds[i])));
+      productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intIds[fi])));
       productsAmount.setFont(PRODUCT_FONT);
 
       productsAmount.addKeyListener(new KeyAdapter() {
         public void keyReleased(KeyEvent e) {
-          HighlightManager.AddProduct(intIds[i], Integer.parseInt(productsAmount.getText()));
+          HighlightManager.AddProduct(intIds[fi], Integer.parseInt(productsAmount.getText()));
         }
       });
 
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmount, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsAmount, 0, SpringLayout.NORTH, productsArr[number]); // the 0 is used to keep the textfield for the amount,
-                                                                                                                               // paralel with the textfield for the id.
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmount, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[i]);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsAmount, 0, SpringLayout.NORTH, productsArr[i]); // the 0 is used to keep the textfield for the amount,
+                                                                                                                               // parallel with the textfield for the id.
         //Increase Button
       JButton productsAmountIncrease = new JButton("↑"); 
 
       productsAmountIncrease.setFont(BUTTON_FONT);
-      productsAmountIncrease.setPreferredSize(new Dimension(FONT_SIZE + PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, FONT_SIZE/2 + 5));
+      productsAmountIncrease.setPreferredSize(new Dimension(FONT_SIZE * PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, (int) (FONT_SIZE * 1.2)));
       productsAmountIncrease.setMargin(new Insets(0,0,0,0));
                                                 
       productsAmountIncrease.addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
-          IncreaseProductCount(productsAmount, intIds[i]);
+          IncreaseProductCount(productsAmount, intIds[fi]);
         }
       });
       
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[i]);
       productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountIncrease, 2, SpringLayout.NORTH, productsAmount); 
                       
         //Decrease Button
       JButton productsAmountDecrease = new JButton("↓"); 
 
       productsAmountDecrease.setFont(BUTTON_FONT);
-      productsAmountDecrease.setPreferredSize(new Dimension(FONT_SIZE + PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, FONT_SIZE/2 + 5));
+      productsAmountDecrease.setPreferredSize(new Dimension(FONT_SIZE * PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, (int) (FONT_SIZE * 1.2)));
       productsAmountDecrease.setMargin(new Insets(0,0,0,0));
 
       productsAmountDecrease.addMouseListener(new MouseAdapter() {
         public void mouseClicked(MouseEvent e) {
-          DecreaseProductCount(productsAmount, intIds[i]);
+          DecreaseProductCount(productsAmount, intIds[fi]);
         }
       });
             
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[number]);
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[i]);
       productsLayout.putConstraint(SpringLayout.NORTH, productsAmountDecrease, 0, SpringLayout.SOUTH, productsAmount); 
       
       productsPanel.add(productsAmount);
