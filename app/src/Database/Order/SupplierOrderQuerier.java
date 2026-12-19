@@ -81,4 +81,17 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
 
         return orders;
     }
+    
+    //Expects an attribute in "database mode"
+    protected void UpdateConsumableCount(Transaction t) throws SQLException {
+        Product p = ProductQuerier.GetProduct(t.GetIntId());
+        int labelCost = p.GetInt(Attribute.LABEL_COST) * t.GetCount();
+        int buttonCost = p.GetInt(Attribute.BUTTON_COST) * t.GetCount();
+
+        String setSql = "UPDATE Supplier SET label_stock = label_stock - ? , button_stock = button_stock - ? WHERE supplier_id = 0;";
+        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+        stm.setInt(1, labelCost);
+        stm.setInt(2, buttonCost);
+        Querier.GetInstance().ExecuteNoCommit(stm);
+    }
 }

@@ -81,4 +81,9 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
 
         return orders;
     }
+    
+    //Customer orders do not affect consumable count
+    protected void UpdateConsumableCount(Transaction t) throws SQLException {
+        return;
+    }
 }

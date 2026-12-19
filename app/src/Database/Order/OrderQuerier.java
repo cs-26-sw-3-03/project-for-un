@@ -143,7 +143,7 @@ public abstract class OrderQuerier<O extends Order> {
   
         transaction.SetCount(-transaction.GetCount());
         UpdateProductCount(transaction);
-
+        UpdateConsumableCount(transaction);
 
         Querier querier = Querier.GetInstance();
 
@@ -204,7 +204,7 @@ public abstract class OrderQuerier<O extends Order> {
             stmt.setBoolean(2, order.GetStatus() == OrderStatus.COMPLETED);
             stmt.setInt(3, order.GetId());
 
-            querier.Execute(stmt);
+            querier.ExecuteNoCommit(stmt);
         }
         catch(SQLException e) {
             querier.Rollback();
@@ -217,6 +217,7 @@ public abstract class OrderQuerier<O extends Order> {
             try {
               UpdateProductCount(t);
               UpdateConsumableCount(t);
+              querier.Commit();
             } catch (SQLException sqlE) {
               querier.Rollback();
               throw sqlE;
@@ -234,17 +235,7 @@ public abstract class OrderQuerier<O extends Order> {
         ProductQuerier.SetAttributes(t.GetIntId(), map);
     }
 
-    protected void UpdateConsumableCount(Transaction t) throws SQLException {
-        Product p = ProductQuerier.GetProduct(t.GetIntId());
-        int labelCost = p.GetInt(Attribute.LABEL_COST) * t.GetCount();
-        int buttonCost = p.GetInt(Attribute.BUTTON_COST) * t.GetCount();
-
-        String setSql = "UPDATE Supplier SET label_stock = label_stock + ? , button_stock = button_stock + ? WHERE supplier_id = 0;";
-        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
-        stm.setInt(1, labelCost);
-        stm.setInt(2, buttonCost);
-        Querier.GetInstance().ExecuteNoCommit(stm);
-    }
+    protected abstract void UpdateConsumableCount(Transaction t) throws SQLException;
 
     // updates an orders transactions by replacing the existing ones (NOT DONE)
     public void UpdateOrderTransactions(O order) throws SQLException {
@@ -316,8 +307,6 @@ public abstract class OrderQuerier<O extends Order> {
 
                 // Inserts the transactions using the generated order Id
                 InsertTransactions(order);
-
-                querier.Commit();
             }
         }      
 
@@ -326,6 +315,7 @@ public abstract class OrderQuerier<O extends Order> {
             try {
                 UpdateProductCount(t);
                 UpdateConsumableCount(t);
+                querier.Commit();
             } catch (SQLException sqlE) {
                 // e.printStackTrace();
                 querier.Rollback();
