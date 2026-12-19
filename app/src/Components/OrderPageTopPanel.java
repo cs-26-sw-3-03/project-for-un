@@ -217,11 +217,15 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     }
     
     protected void CancelDraftOrder() {
+        if(order.GetStatus() != OrderStatus.DRAFT)
+            throw new IllegalStateException("Tried canceling draft but order is not draft");
         orderPage.ResetDraftOrder();
         orderPage.OpenDraftOrder();
     }
     
     protected void DeleteOrder() {
+        if(order.GetStatus() == OrderStatus.DRAFT)
+            throw new IllegalStateException("Tried deleting but order is draft");
         try {
             querier.DeleteOrder(order.GetId());
             orderPage.OpenDraftOrder();
