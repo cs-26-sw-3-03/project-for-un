@@ -19,6 +19,8 @@ public class Main {
     Settings.GetSettingsFromSettingsfile();
     CustomTheme.ReadThemesFromThemefile();
 
+    // MockData.makeMockData();
+
     // Load window
     SwingUtilities.invokeLater(new Runnable() {
       public void run() { showWindow(); }
