@@ -1,14 +1,15 @@
-import javax.swing.*;
-import java.util.*;
 import java.awt.*;
 import java.awt.event.*;
+import javax.swing.*;
 import javax.swing.border.*;
+import java.util.*;
 import java.math.BigDecimal;
 
 
 public class InformationPage extends JPanel {
   private static InformationPage INSTANCE;
 
+  // Singelton Instance methods:
   public static InformationPage MakeInstance() {
     return INSTANCE = new InformationPage();
   }
@@ -21,51 +22,34 @@ public class InformationPage extends JPanel {
     return INSTANCE;
   }
 
-  public InformationPage() {
+  private InformationPage() {
     setLayout(new BorderLayout());
     setBackground(CustomTheme.GetColor("primær_baggrund"));
     
+    // Main panel where information is, hardcoded margin of 60 pixels around the panel.
     JPanel mainPanel = new JPanel(new GridLayout(4,2,6,6));
     mainPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
-    mainPanel.setBorder(new javax.swing.border.EmptyBorder(60,60,60,60));
+    mainPanel.setBorder(new EmptyBorder(60,60,60,60));
     
-
-    JPanel popupPanel = new JPanel(new GridLayout(2, 1, 10, 10));
-    popupPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
-
-    JLabel popupName = standardName();
-    popupName.setText("'Markerede Produkter'-listeaktiveringstilstand");
-
-    JComboBox toggleModesDropdown = new JComboBox(new String[] {"Tryk", "Hold"} );
-    toggleModesDropdown.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
-    toggleModesDropdown.setSelectedItem(Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE"));
-    toggleModesDropdown.addActionListener(e -> {
-      String selectedItem = (String)((JComboBox)e.getSource()).getSelectedItem();
-      Settings.SaveSetting("SELECTED_PRODUCTS_TOGGLE_MODE", selectedItem);
-      Main.ReloadWindow();
-    });
-
-    popupPanel.add(popupName);
-    popupPanel.add(toggleModesDropdown);
-
-    mainPanel.add(popupPanel);
 
     // Panel with button count
     JPanel buttonsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
     buttonsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
+    String[] buttonsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_LABEL);
     JLabel buttonsName = standardName();
-    buttonsName.setText("Total mængde af knapper:");
+    buttonsName.setText(buttonsCountLabelText[0]);
 
     JLabel buttonsLabel = standardLabel();
 
 
-    // Panel with button count
+    // Panel with labels count
     JPanel labelsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
     labelsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
+    String[] labelsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_LABEL);
     JLabel labelsName = standardName();
-    labelsName.setText("Total mængde af etiketter:");
+    labelsName.setText(labelsCountLabelText[0]);
 
     JLabel labelsLabel = standardLabel();
 
@@ -74,10 +58,12 @@ public class InformationPage extends JPanel {
     JPanel buyStockPanel = new JPanel(new GridLayout(2, 2, 10, 10));
     buyStockPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
+    String[] buyEuLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_LABEL);
+    String[] buyDkLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_LABEL);
     JLabel buyEuStockName = standardName();
     JLabel buyDkStockName = standardName();
-    buyEuStockName.setText("Total lagerværdi (Købspris), EUR:");
-    buyDkStockName.setText("Total lagerværdi (Købspris), DKK:");
+    buyEuStockName.setText(buyEuLabelText[0]);
+    buyDkStockName.setText(buyDkLabelText[0]);
 
     JLabel buyEuStockLabel = standardLabel();
     JLabel buyDkStockLabel = standardLabel();
@@ -87,16 +73,21 @@ public class InformationPage extends JPanel {
     JPanel sellStockPanel = new JPanel(new GridLayout(2, 2, 10, 10));
     sellStockPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
+    String[] sellDkLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_LABEL);
+    String[] sellEuLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_LABEL);
     JLabel sellEuStockName = standardName();
     JLabel sellDkStockName = standardName();
-    sellEuStockName.setText("Total lagerværdi (Salgspris), EUR:");
-    sellDkStockName.setText("Total lagerværdi (Salgspris), DKK:");
+    sellEuStockName.setText(sellEuLabelText[0]);
+    sellDkStockName.setText(sellDkLabelText[0]);
 
     JLabel sellEuStockLabel = standardLabel();
     JLabel sellDkStockLabel = standardLabel();
 
 
-    // Get Buttons
+    // Get and calculate inventory values from db:
+    // Button count, label count, buy+sell prices in dkk+eur
+
+    // Starts with product count from db.
     int productCount = 0;
     try {
       productCount = ProductQuerier.CountProducts();
@@ -111,6 +102,7 @@ public class InformationPage extends JPanel {
     BigDecimal inventorySellPriceDk = new BigDecimal(0);
     BigDecimal inventorySellPriceEu = new BigDecimal(0);
 
+    // QueryConfig for which attributes wanted from db
     QueryConfig qc = new QueryConfig(0, productCount);
     qc.ShowCollection(
         new ArrayList<Attribute>(Arrays.asList(
@@ -123,6 +115,7 @@ public class InformationPage extends JPanel {
             Attribute.SELL_PRICE_EUR
         )));
     try {
+      // Get all products from db with specified attributees.
       Product[] products = ProductQuerier.GetProducts(qc);
       for (Product p : products) {
         int count   = p.GetInt(Attribute.COUNT);
@@ -133,16 +126,16 @@ public class InformationPage extends JPanel {
         BigDecimal buyEu   = p.GetDecimal(Attribute.BUY_PRICE_EUR);
         BigDecimal buyDk   = p.GetDecimal(Attribute.BUY_PRICE_DKK);
 
+        // Calculates counts+costs with count of said product multiplied with its' values.
         buttonsCount          += count * buttons;
         labelsCount           += count * labels;
         inventoryBuyPriceDk   = inventoryBuyPriceDk .add(buyDk.multiply(BigDecimal.valueOf(count)));
         inventoryBuyPriceEu   = inventoryBuyPriceEu .add(buyEu.multiply(BigDecimal.valueOf(count)));
         inventorySellPriceDk  = inventorySellPriceDk.add(sellDk.multiply(BigDecimal.valueOf(count)));
         inventorySellPriceEu  = inventorySellPriceEu.add(sellEu.multiply(BigDecimal.valueOf(count)));
-        System.out.println(inventoryBuyPriceDk.toString() + ", " + inventoryBuyPriceEu.toString());
-        System.out.println(inventorySellPriceDk.toString() + ", " + inventorySellPriceEu.toString());
       }
     } catch (java.sql.SQLException sqlE) {
+      // Error handling - defaults all values to 0 and marks panels with red background.
       ErrorManager.ShowError(sqlE.getMessage());
       buttonsCount = 0;
       labelsCount = 0;
@@ -156,23 +149,30 @@ public class InformationPage extends JPanel {
       sellStockPanel.setBackground(Color.RED);
       sqlE.printStackTrace(System.out);
     }
+    // Puts values into the labels
+    String[] buttonsLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_FAIL);
+    String[] labelsLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_FAIL);
+    String[] buyEuLabelFailText   = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_FAIL);
+    String[] buyDkLabelFailText   = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_FAIL);
+    String[] sellDkLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_FAIL);
+    String[] sellEuLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_FAIL);
     buttonsLabel.setText(buttonsCount == 0 
-        ? "Ingen produkter kræver knapper eller fejl i optælling af databasen" : String.valueOf(buttonsCount));
+        ? buttonsLabelFailText[0] : String.valueOf(buttonsCount));
 
     labelsLabel.setText(labelsCount == 0 
-        ? "Ingen produkter kræver etiketter eller fejl i optælling af databasen" : String.valueOf(labelsCount));
+        ? labelsLabelFailText[0] : String.valueOf(labelsCount));
 
     buyEuStockLabel.setText(inventoryBuyPriceEu.compareTo(new BigDecimal(0)) == 0
-        ? "Ingen produkter med købspris eller fejl i optælling af databasen" : inventoryBuyPriceEu.toPlainString());
+        ? buyEuLabelFailText[0] : inventoryBuyPriceEu.toPlainString());
 
     buyDkStockLabel.setText(inventoryBuyPriceDk.compareTo(new BigDecimal(0)) == 0
-        ? "Ingen produkter med købspris eller fejl i optælling af databasen" : inventoryBuyPriceDk.toPlainString());
+        ? buyDkLabelFailText[0] : inventoryBuyPriceDk.toPlainString());
 
     sellEuStockLabel.setText(inventorySellPriceEu.compareTo(new BigDecimal(0)) == 0
-        ? "Ingen produkter med salgspris eller fejl i optælling af databasen" : inventorySellPriceEu.toPlainString());
+        ? sellEuLabelFailText[0] : inventorySellPriceEu.toPlainString());
 
     sellDkStockLabel.setText(inventorySellPriceDk.compareTo(new BigDecimal(0)) == 0
-        ? "Ingen produkter med salgspris eller fejl i optælling af databasen" : inventorySellPriceDk.toPlainString());
+        ? sellDkLabelFailText[0] : inventorySellPriceDk.toPlainString());
 
     buttonsPanel.add(buttonsName);
     buttonsPanel.add(buttonsLabel);
@@ -190,10 +190,62 @@ public class InformationPage extends JPanel {
     sellStockPanel.add(sellEuStockLabel);
     sellStockPanel.add(sellDkStockLabel);
 
-    mainPanel.add(buttonsPanel);
-    mainPanel.add(labelsPanel);
     mainPanel.add(buyStockPanel);
     mainPanel.add(sellStockPanel);
+    mainPanel.add(buttonsPanel);
+    mainPanel.add(labelsPanel);
+
+    // Setting for marked products list popup opening mode
+    JPanel toggleModesPanel = new JPanel(new GridLayout(2, 1, 10, 10));
+    toggleModesPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
+
+    String[] selectedProductsPopupName = TranslateModule.GetTranslatedString(TranslateModule.Text.SETTING_SELECTED_PRODUCT_SETTING_LABELNAME);
+    JLabel toggleModesName = standardName();
+    toggleModesName.setText(selectedProductsPopupName[0]);
+
+    // JComboBox (dropdown box) with initial selected value from setting (Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE"))
+    // With actionlistener for overwriting with other option.
+    String[] toggleOptionsName = TranslateModule.GetTranslatedString(TranslateModule.Text.SETTING_SELECTED_PRODUCT_OPENING_TYPES);
+    JComboBox toggleModesDropdown = new JComboBox(toggleOptionsName);
+    toggleModesDropdown.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    toggleModesDropdown.setSelectedItem(Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE"));
+    toggleModesDropdown.addActionListener(e -> {
+      String selectedItem = (String)((JComboBox)e.getSource()).getSelectedItem();
+      Settings.SaveSetting("SELECTED_PRODUCTS_TOGGLE_MODE", selectedItem);
+      Main.ReloadWindow();
+    });
+
+    toggleModesPanel.add(toggleModesName);
+    toggleModesPanel.add(toggleModesDropdown);
+
+    mainPanel.add(toggleModesPanel);
+
+    // Setting for language options
+    JPanel languagePanel = new JPanel(new GridLayout(2, 1, 10, 10));
+    languagePanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
+
+    String[] langugagePanelText = TranslateModule.GetTranslatedString(TranslateModule.Text.SETTING_LANGUAGE_LABELNAME);
+    JLabel languageName = standardName();
+    languageName.setText(langugagePanelText[0]);
+
+    // JComboBox dropdown with language options (saved in settings file)
+    String[] languageOptions = TranslateModule.GetTranslatedString(TranslateModule.Text.SETTING_LANGUAGE_OPTIONS);
+    JComboBox languageOptionsDropdown = new JComboBox(languageOptions);
+    languageOptionsDropdown.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    languageOptionsDropdown.setSelectedItem(Settings.GetSetting("LANGUAGE"));
+    languageOptionsDropdown.addActionListener(e -> {
+      String selectedItem = (String)((JComboBox)e.getSource()).getSelectedItem();
+      Settings.SaveSetting("LANGUAGE", selectedItem);
+      TranslateModule.SetLanguage(TranslateModule.Language.valueOf(selectedItem));
+      PageButtons.RefreshText();
+      PageSwitcher.switchPage(Pages.INFORMATION);
+      Main.ReloadWindow();
+    });
+
+    languagePanel.add(languageName);
+    languagePanel.add(languageOptionsDropdown);
+
+    mainPanel.add(languagePanel);
 
     add(mainPanel);
   }

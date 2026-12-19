@@ -45,7 +45,8 @@ public class HomePageTable extends JTable {
             rowCount = ProductQuerier.CountProducts();
         } catch (java.sql.SQLException e) {
             System.out.println(e);
-            ErrorManager.ShowError("Databasen fejlede med at tælle produkter.");
+            String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRODUCTCOUNT_FAIL);
+            ErrorManager.ShowError(errorMessage[0]);
         }
 
 
@@ -58,7 +59,8 @@ public class HomePageTable extends JTable {
             products = ProductQuerier.GetProducts(config);
         } catch (java.sql.SQLException e) {
             System.out.println(e);
-            ErrorManager.ShowError("Databasen fejlede med at finde produkterne.\nTjek evt. dine filtre.");
+            String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_GETPRODUCTS_FAIL);
+            ErrorManager.ShowError(errorMessage[0]);
         }
         
         
@@ -86,12 +88,13 @@ public class HomePageTable extends JTable {
             }
             
             public String getColumnName(int col) {
+                String[] constantColumnNames = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_CONSTANTCOLUMN_HEADER);
                 if(col == 0)
-                    return "Marker";
+                    return constantColumnNames[0];
                 if(col == LEFT_COL_COUNT + attributeList.size() )
-                    return "Detaljer";
+                    return constantColumnNames[1];
                 Attribute a = attributeList.get(col - LEFT_COL_COUNT);
-                return a == null ? "" : AttributeDescriber.DkNameOf(a);
+                return a == null ? "" : AttributeDescriber.NameOf(a);
             }
             
             public Class getColumnClass(int col) {
