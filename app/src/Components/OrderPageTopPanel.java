@@ -219,13 +219,23 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         querier.UpdateOrderTransactions(order);
     }
     
+    protected void CancelDraftOrder() {
+        if(order.GetStatus() != OrderStatus.DRAFT)
+            throw new IllegalStateException("Tried canceling draft but order is not draft");
+        orderPage.ResetDraftOrder();
+        orderPage.OpenDraftOrder();
+    }
+    
     protected void DeleteOrder() {
-        if(order.status == OrderStatus.DRAFT) {
-            orderPage.ResetDraftOrder();
-            orderPage.OpenDraftOrder();
+        String message = "Er du sikker på, at du vil slette denne ordre?";
+
+        int choice = JOptionPane.showConfirmDialog(this, message, "Slet ordre", JOptionPane.YES_NO_OPTION);
+
+        if (choice != JOptionPane.YES_OPTION) 
             return;
-        }
-        
+
+        if(order.GetStatus() == OrderStatus.DRAFT)
+            throw new IllegalStateException("Tried deleting but order is draft");
         try {
             querier.DeleteOrder(order.GetId());
             orderPage.OpenDraftOrder();
@@ -452,7 +462,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
             });
             rightButtons.add(saveButton);
             
-            String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON);
+            String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CANCEL_BUTTON);
             JButton cancelButton = new JButton(cancelButtonText[0]);
             cancelButton.addActionListener(e -> {
                 orderPage.ReloadTopPanel();
@@ -479,10 +489,18 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         if(editable) {
-            String[] deleteButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTON);
-            JButton deleteButton = new JButton(deleteButtonText[0]);
-            deleteButton.addActionListener(e -> DeleteOrder());
-            leftButtons.add(deleteButton);
+            if(order.status == OrderStatus.DRAFT) {
+                String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON);
+                JButton cancelButton = new JButton(cancelButtonText[0]);
+                cancelButton.addActionListener(e -> CancelDraftOrder());
+                leftButtons.add(cancelButton);
+            }
+            else {
+                String[] deleteButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_EDITABLE_DELETE_BUTTON);
+                JButton deleteButton = new JButton(deleteButtonText[0]);
+                deleteButton.addActionListener(e -> DeleteOrder());
+                leftButtons.add(deleteButton);
+            }
         }
         
         buttonRow.add(leftButtons, BorderLayout.WEST);

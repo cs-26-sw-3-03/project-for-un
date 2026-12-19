@@ -29,6 +29,7 @@ public class TranslateModule {
     SETTING_SELECTED_PRODUCT_SETTING_LABELNAME,
     SETTING_LANGUAGE_LABELNAME,
     SETTING_LANGUAGE_OPTIONS,
+
     INFORMATION_BUTTONSCOUNT_LABEL,
     INFORMATION_LABELSCOUNT_LABEL,
     INFORMATION_BUY_EU_LABEL,
@@ -41,18 +42,22 @@ public class TranslateModule {
     INFORMATION_BUY_DK_FAIL,
     INFORMATION_SELL_DK_FAIL,
     INFORMATION_SELL_EU_FAIL,
+
     NEWPRODUCT_CONFIRM_LABEL,
     NEWPRODUCT_CREATEPRODUCT_FAIL,
+
     PRODUCTDETAILS_NO_SELECTED_PRODUCTS_FAIL,
     PRODUCTDETAILS_CONFIRM_LABEL,
     PRODUCTDETAILS_UPDATEPRODUCT_FAIL,
     PRODUCTDETAILS_REMOVE_LABEL,
     PRODUCTDETAILS_REMOVE_OPTIONPANE_OPTIONS,
+
     HOMEPAGE_PRODUCTCOUNT_FAIL,
     HOMEPAGE_GETPRODUCTS_FAIL,
     HOMEPAGE_CONSTANTCOLUMN_HEADER,
     HOMEPAGE_PRESETBOX_SAVEBUTTON,
     HOMEPAGE_PRESETBOX_DELETEBUTTON,
+
     ORDERPAGES_ORDERS_COLUMN_NAMES,
     ORDERPAGES_NO_ORDER_FAIL,
     ORDERPAGES_HEADER_FIELDS,
@@ -64,9 +69,10 @@ public class TranslateModule {
     ORDERPAGES_DRAFT_CREATION_FAIL,
     ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTON,
     ORDERPAGES_DRAFT_SAVE_FAILED,
-    ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON,
+    ORDERPAGES_DRAFT_CANCEL_BUTTON,
     ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON,
-    ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTON,
+    ORDERPAGES_EDITABLE_DELETE_BUTTON,
+    ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON,
   }
 
   public static String[] GetTranslatedString(Text name) {
@@ -106,11 +112,13 @@ public class TranslateModule {
         return new String[] {"Gem"};
       case Text.ORDERPAGES_DRAFT_SAVE_FAILED:
         return new String[] {"Der opstod en fejl med at gemme ordren:\r\n", "Fejl"};
-      case Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON:
+      case Text.ORDERPAGES_DRAFT_CANCEL_BUTTON:
         return new String[] {"Annuler"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON:
         return new String[] {"Rediger"};
-      case Text.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTON:
+      case Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON:
+        return new String[] {"Annuler ordre"};
+      case Text.ORDERPAGES_EDITABLE_DELETE_BUTTON:
         return new String[] {"Slet ordre"};
 
 
@@ -205,11 +213,13 @@ public class TranslateModule {
         return new String[] {"Save"};
       case Text.ORDERPAGES_DRAFT_SAVE_FAILED:
         return new String[] {"An error occurred while saving the order:\r\n", "Error window"};
-      case Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON:
+      case Text.ORDERPAGES_DRAFT_CANCEL_BUTTON:
         return new String[] {"Cancel"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON:
         return new String[] {"Edit"};
-      case Text.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTON:
+      case Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON:
+        return new String[] {"Annuler ordre"};
+      case Text.ORDERPAGES_EDITABLE_DELETE_BUTTON:
         return new String[] {"Delete Order"};
 
 
