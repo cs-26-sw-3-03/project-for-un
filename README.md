@@ -18,9 +18,9 @@ Mac: ¯\\_(ツ)_/¯ <br />
 
 ### Keyboard shortcuts
 This program contains multible keyboard shortcuts, these are listed here:
-1. *Spacebar+ctrl* opens/closes the selected products popup
-2. *1+crtl--9+crtl* switches between filter presests on the homepage
-3. *S+crtl* saves the current filter preset on the homepage
+1. *ctrl+Spacebar* opens/closes the selected products popup
+2. *crtl+1--crtl+9* switches between filter presests on the homepage
+3. *crtl+S* saves the current filter preset on the homepage
 
 ## Credits
 This project is developed by the student group CS-26-SW-3-03 from Aalborg University, Department of Computer Science. <br />
