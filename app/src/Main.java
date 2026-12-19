@@ -20,6 +20,8 @@ public class Main {
     CustomTheme.ReadThemesFromThemefile();
     TranslateModule.Load();
 
+    // MockData.makeMockData();
+
     // Load window
     SwingUtilities.invokeLater(new Runnable() {
       public void run() { showWindow(); }
