@@ -69,7 +69,7 @@ class TestFilterSystems {
 
             found = ProductQuerier.GetProducts(config);
 
-            assertNull(found.get(0));
+            assertEquals(found.size(), 0);
         } 
         finally {
             ProductQuerier.DeleteProduct(created.GetId());
