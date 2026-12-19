@@ -1,5 +1,5 @@
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
 
 public abstract class Order {
     protected Integer id;
@@ -40,9 +40,11 @@ public abstract class Order {
         return id;
     }
     
-    public ArrayList<Transaction> GetTransactions() {
+    public List<Transaction> GetTransactions() {
         return transactions;
     }
+    
+    public abstract List<Transaction> GetTransactionsToDB();
 
     public OrderStatus GetStatus() {
         return status;
@@ -101,6 +103,8 @@ public abstract class Order {
     public void AddTransaction(Transaction transaction) {
         transactions.add(transaction);
     }
+    
+    public abstract void AddTransactionFromDB(Transaction transaction);
 
     public void RemoveTransaction(Transaction transaction) {
         transactions.remove(transaction);

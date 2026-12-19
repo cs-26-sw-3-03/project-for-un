@@ -2,8 +2,8 @@ import java.awt.Image;
 import java.math.BigDecimal;
 import java.util.Collection;
 
-//Product has an id and some attributes. The id cannot be changed.
-//All attributes are not neccesarily present, as this only represents a view of what is in the database.
+// Product has an id and an attributeValueMap, a custom HashMap<Attribute, Object>. The id cannot be changed.
+// All attributes are not neccesarily filled, as this only represents a view of what is in the database.
 
 
 public class Product {
@@ -14,13 +14,13 @@ public class Product {
         this.id = id;
         this.attributeValues = new AttributeValueMap();
         
-        //Put all possible attributes in attributeValues. If they are not in map, their value becomes null
+        // Put all possible attributes in attributeValues. If they are not in map, their value becomes null
         for(Attribute attribute : Attribute.values()) {
             attributeValues.Put(attribute, map.GetObject(attribute));
         }
     }
     
-    //Make the product with all null attributes
+    // Make a product with all attributes as undefined
     public Product(int id) {
         this(id, new AttributeValueMap());
     }
