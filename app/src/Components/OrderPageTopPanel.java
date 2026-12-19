@@ -224,6 +224,13 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     }
     
     protected void DeleteOrder() {
+        String message = "Er du sikker på, at du vil slette denne ordre?";
+
+        int choice = JOptionPane.showConfirmDialog(this, message, "Slet ordre", JOptionPane.YES_NO_OPTION);
+
+        if (choice != JOptionPane.YES_OPTION) 
+            return;
+
         if(order.GetStatus() == OrderStatus.DRAFT)
             throw new IllegalStateException("Tried deleting but order is draft");
         try {
