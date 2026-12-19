@@ -13,13 +13,14 @@ public class SelectedProductsPopup extends JPanel {
   final static int PRODUCT_TEXTFIELD_COLUMNS = 25;
   final static int PRODUCT_AMOUNT_TEXTFIELD_COLUMNS = 2;
   final static int PRODUCT_TO_AMOUNT_DISTANCE = 5;
-  final static int FONT_SIZE = 16;
-  final static int ROW_AMOUNT = 6;
+  final static int FONT_SIZE = 20;
+  final static int ROW_AMOUNT = 11;
   final static int PRODUCTS_MARGIN = FONT_SIZE * 2 + 10;
-  final static int PRODUCT_WIDTH = PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE; //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
+  final static int PRODUCT_WIDTH = (int) (PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE * 1.3); //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
 
   final static Font PRODUCT_FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, (int) (FONT_SIZE * 0.8));
+  final static Font SMALL_BUTTON_FONT = new Font("Calibri", Font.BOLD, (int) (FONT_SIZE * 0.6));
 
   final static Dimension PRODUCT_BUTTON_DIMENSION = new Dimension((int) (FONT_SIZE * 2.5), (int) (FONT_SIZE * 1.4)); //unbelievably sketchy, but who cares :)
   final static Color BACKGROUND_COLOR = new Color(0,0,0,120); // seethrough background that has a grey-ish tint, thereby 
@@ -52,11 +53,11 @@ public class SelectedProductsPopup extends JPanel {
 
   }
 
-  private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, Integer amount){
+  private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, int amount){
 
     if(amount < 1) { // i.e. no products selected
       JLabel warningText = new JLabel();
-      warningText.setText("Add products using the 'highlight button' buttons on the left side of the home page");
+      warningText.setText("Tilføj produker ved at bruge makerknappen i venstre side af 'Produker'-siden");
       warningText.setFont(new Font("times new roman", Font.BOLD, FONT_SIZE));
       warningText.setForeground(Color.WHITE);
 
@@ -186,8 +187,8 @@ public class SelectedProductsPopup extends JPanel {
         //Increase Button
       JButton productsAmountIncrease = new JButton("↑"); 
 
-      productsAmountIncrease.setFont(BUTTON_FONT);
-      productsAmountIncrease.setPreferredSize(new Dimension(FONT_SIZE * PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, (int) (FONT_SIZE * 1.2)));
+      productsAmountIncrease.setFont(SMALL_BUTTON_FONT);
+      productsAmountIncrease.setPreferredSize(new Dimension(FONT_SIZE, (int) (FONT_SIZE * 0.85)));
       productsAmountIncrease.setMargin(new Insets(0,0,0,0));
                                                 
       productsAmountIncrease.addMouseListener(new MouseAdapter() {
@@ -196,14 +197,14 @@ public class SelectedProductsPopup extends JPanel {
         }
       });
       
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[i]);
-      productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountIncrease, 2, SpringLayout.NORTH, productsAmount); 
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountIncrease, 0, SpringLayout.EAST, productsAmount);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountIncrease, 0, SpringLayout.NORTH, productsAmount); 
                       
         //Decrease Button
       JButton productsAmountDecrease = new JButton("↓"); 
 
-      productsAmountDecrease.setFont(BUTTON_FONT);
-      productsAmountDecrease.setPreferredSize(new Dimension(FONT_SIZE * PRODUCT_AMOUNT_TEXTFIELD_COLUMNS, (int) (FONT_SIZE * 1.2)));
+      productsAmountDecrease.setFont(SMALL_BUTTON_FONT);
+      productsAmountDecrease.setPreferredSize(new Dimension(FONT_SIZE, (int) (FONT_SIZE * 0.85)));
       productsAmountDecrease.setMargin(new Insets(0,0,0,0));
 
       productsAmountDecrease.addMouseListener(new MouseAdapter() {
@@ -212,8 +213,8 @@ public class SelectedProductsPopup extends JPanel {
         }
       });
             
-      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, PRODUCT_TO_AMOUNT_DISTANCE, SpringLayout.EAST, productsArr[i]);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsAmountDecrease, 0, SpringLayout.SOUTH, productsAmount); 
+      productsLayout.putConstraint(SpringLayout.WEST, productsAmountDecrease, 0, SpringLayout.EAST, productsAmount);
+      productsLayout.putConstraint(SpringLayout.SOUTH, productsAmountDecrease, 0, SpringLayout.SOUTH, productsAmount); 
       
       productsPanel.add(productsAmount);
       productsPanel.add(productsAmountIncrease);
