@@ -14,9 +14,6 @@ public class FilterManager {
     
     private static FilterManager INSTANCE = null;
     
-    public static final int OFFSET = 0;
-    public static final int LIMIT = 100;
-
     private FilterManager() {
         try {
             presets = ReadFromPresetFile();
@@ -75,7 +72,7 @@ public class FilterManager {
     }
     
     public void AddPreset() {
-        QueryConfig newPreset = new QueryConfig(OFFSET, LIMIT);
+        QueryConfig newPreset = new QueryConfig();
         
         final Attribute[] attributes = Attribute.values();
         final FType[] fTypes = FType.values();
@@ -242,7 +239,7 @@ public class FilterManager {
       if (preset.equals("")) continue;
 
       try {
-        QueryConfig out = new QueryConfig(OFFSET, LIMIT);
+        QueryConfig out = new QueryConfig();
         String[] presetCollections = preset.split(PRESET_MAP_DELIM_S);
 
         // presets are divided into 3 things: ShowList, SortMap and FilterMap, with delimeter PRESET_MAP_DELIM

@@ -1,8 +1,6 @@
 import java.sql.SQLException;
 import java.sql.ResultSet;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Collection;
+import java.util.*;
 import java.sql.*;
 
 //This class is used to query for products (wow).
@@ -199,7 +197,7 @@ public class ProductQuerier {
     }
     
     
-    public static Product[] GetProducts(QueryConfig config) throws SQLException {
+    public static ArrayList<Product> GetProducts(QueryConfig config) throws SQLException {
         String sql = "SELECT " + ID_NAME;
         sql = AddAttributeNamesToSQL(sql, AlwaysReturn(", "), config.GetShowList());
         sql += " FROM Product ";
@@ -214,14 +212,12 @@ public class ProductQuerier {
         sql += "ORDER BY ";
         sql = AddAttributeNamesToSQL(sql, config.GetSortMap().keySet(), ((a) -> {return config.IsAscending(a) ? " ASC, " : " DESC, ";}));   
         //Remove the last comma
-        sql += " int_id ASC ";
+        sql += " int_id ASC;";
         
-        sql += " LIMIT " + config.GetLimit() + " OFFSET " + config.GetOffset() + ";";
-            
-        Product[] out = new Product[config.GetLimit()];
+        ArrayList<Product> out = new ArrayList<Product>();
         try (ResultSet res = Querier.GetInstance().ExecuteQuery(sql, config.GetActiveAttributeFilterMap());) {
             for(int i = 0; res.next(); i++) {
-                out[i] = ProductFromResultSet(res, new HashSet<Attribute>(config.GetShowList()));
+                out.add(ProductFromResultSet(res, new HashSet<Attribute>(config.GetShowList())));
             }
         }
         

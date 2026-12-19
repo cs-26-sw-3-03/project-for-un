@@ -1,7 +1,7 @@
 import javax.swing.*;
 import java.awt.event.*;
 import javax.swing.table.*;
-import java.util.List;
+import java.util.*;
 import java.math.BigDecimal;
 
 
@@ -54,7 +54,7 @@ public class HomePageTable extends JTable {
         QueryConfig config = FilterManager.GetInstance().GetCurrentPreset();
         List<Attribute> attributeList = config.GetShowList();
         
-        Product[] products = {};
+         ArrayList<Product> products = new ArrayList<Product>();
         try {
             products = ProductQuerier.GetProducts(config);
         } catch (java.sql.SQLException e) {
@@ -70,9 +70,9 @@ public class HomePageTable extends JTable {
             rowCount++;
         }
         
-        Integer[] selects = new Integer[products.length];
+        Integer[] selects = new Integer[products.size()];
         
-        final Product[] fProducts = products;
+        final ArrayList<Product> fProducts = products;
         final int fRowCount = rowCount;
         DefaultTableModel dataModel = new DefaultTableModel() {
             public int getColumnCount() {return LEFT_COL_COUNT + attributeList.size() + RIGHT_COL_COUNT;}
@@ -115,8 +115,8 @@ public class HomePageTable extends JTable {
                 if(col == 0)
                     return selects[row];
                 if(col > attributeList.size())
-                    return fProducts[row].GetId();
-                return fProducts[row].GetObject(attributeList.get(col - LEFT_COL_COUNT));
+                    return fProducts.get(row).GetId();
+                return fProducts.get(row).GetObject(attributeList.get(col - LEFT_COL_COUNT));
             }
             
             public void setValueAt(Object value, int row, int col) {
@@ -128,7 +128,7 @@ public class HomePageTable extends JTable {
                     return;
                 
                 Attribute a = attributeList.get(col - LEFT_COL_COUNT);
-                Product p = fProducts[row];
+                Product p = fProducts.get(row);
                 switch(AttributeDescriber.TypeOf(a)) {
                     case Type.INT:
                         try {
