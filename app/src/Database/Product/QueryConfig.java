@@ -27,31 +27,21 @@ import java.util.Map;
 //    FilterCount
 //    GetAttributeFilterMap - returns AttributeFilterMap
 //    GetActiveAttributeFilterMap - returns AttributeFilterMap but only with active filters
-//  offset - the number of rows to skip before returning:
-//    SetOffset
-//    GetOffset
-//  limit - the max number of rows to return:
-//    SetLimit
-//    GetLimit
 
 
 public class QueryConfig {
     private ArrayList<Attribute> showList;
     private LinkedHashMap<Attribute, Boolean> sortMap;
     private AttributeFilterMap filterMap;
-    private int offset;
-    private int limit;
     
     private static final int SHOW_LIST_SIZE = 7;
     
-    public QueryConfig(int offset, int limit) {
+    public QueryConfig() {
         showList = new ArrayList<Attribute>(SHOW_LIST_SIZE);
         for(int i = 0; i < SHOW_LIST_SIZE; i++)
             showList.add(null);
         sortMap = new LinkedHashMap<Attribute, Boolean>();
         filterMap = new AttributeFilterMap();
-        this.offset = offset;
-        this.limit = limit;
     }
     
     public void Show(Attribute attribute) {
@@ -120,15 +110,9 @@ public class QueryConfig {
     public AttributeFilterMap GetAttributeFilterMap() {return filterMap.Clone();}
     public AttributeFilterMap GetActiveAttributeFilterMap() {return filterMap.CloneActives();}
     
-    public void SetOffset(int offset) {this.offset = offset;}
-    public int GetOffset() {return offset;}
-    
-    public void SetLimit(int limit) {this.limit = limit;}
-    public int GetLimit() {return limit;}
-    
     //Shallow clone
     public QueryConfig Clone() {
-        QueryConfig out = new QueryConfig(GetOffset(), GetLimit());
+        QueryConfig out = new QueryConfig();
         for (Attribute attribute : showList)
             out.Show(attribute);
         for (Map.Entry<Attribute, Boolean> mapEntry : sortMap.entrySet())
