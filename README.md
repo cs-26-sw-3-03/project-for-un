@@ -11,8 +11,10 @@ The database is saved locally, and the program interacts only with any network w
 To launch the program, make sure that you have downloaded Java and Gradle on your PC. <br />
 After downloading the files, find the directory where the files lie, ex: *user\downloads\project-for-un\.* <br />
 Unzip the code if it is zipped, to a destination of your choice. <br />
-From the unzipped project-for-un folder, execute the *run* command on the file *gradlew.bat*, which should automatically compile and run the code. <br />
-Ex: *.\project-for-un\ gradlew.bat run*
+From the unzipped folder, navigate to the git root folder project-for-un, and execute the *run* command on the file *gradlew.bat*, which should automatically compile and run the code. <br />
+Windows: *gradlew.bat run* <br />
+Linux: *./gradlew run* <br />
+Mac: ¯\\_(ツ)_/¯ <br />
 
 ### Keyboard shortcuts
 This program contains multible keyboard shortcuts, these are listed here:
