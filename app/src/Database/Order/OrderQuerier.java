@@ -56,7 +56,7 @@ public abstract class OrderQuerier<O extends Order> {
         // Here maps each unique product and price combination to its totaly quantity
         HashMap<TransactionKey, Integer> groupedTransactions = new HashMap<>();
 
-        for (Transaction transaction : order.GetTransactions()) {
+        for (Transaction transaction : order.GetTransactionsToDB()) {
             if(transaction == null)
                 continue;
 
@@ -106,7 +106,7 @@ public abstract class OrderQuerier<O extends Order> {
     }
 
     // Get transaction details and product information for a specific order
-    // Each returned row is then converted into a transaction object
+    // Each returned row is then converted into a transaction object that is in "database mode"
     protected ArrayList<Transaction> GetTransactions(int orderId) throws SQLException {
         Querier querier = Querier.GetInstance();
 
@@ -138,7 +138,7 @@ public abstract class OrderQuerier<O extends Order> {
         return transactions;
     }
 
-    // deletes a specific transaction from an order
+    // deletes a specific transaction from an order. The transaction must be in "database mode"
     public void DeleteTransaction(int orderId, Transaction transaction) throws SQLException {
   
         transaction.SetCount(-transaction.GetCount());
@@ -166,7 +166,7 @@ public abstract class OrderQuerier<O extends Order> {
     // deletes an order from db using its ID
     public void DeleteOrder(int orderId) throws SQLException {
 
-        for (Transaction t : GetOrder(orderId).GetTransactions()) {
+        for (Transaction t : GetOrder(orderId).GetTransactionsToDB()) {
             DeleteTransaction(orderId, t);
         }
 
@@ -212,13 +212,12 @@ public abstract class OrderQuerier<O extends Order> {
         }
 
         // Update stock count of products, labels and buttons
-        ArrayList<Transaction> orderTransactions = order.GetTransactions();
+        List<Transaction> orderTransactions = order.GetTransactionsToDB();
         for (Transaction t : orderTransactions) {
             try {
               UpdateProductCount(t);
               UpdateConsumableCount(t);
             } catch (SQLException sqlE) {
-              // e.printStackTrace();
               querier.Rollback();
               throw sqlE;
             }
@@ -323,8 +322,7 @@ public abstract class OrderQuerier<O extends Order> {
         }      
 
         // Update stock count of products, labels and buttons
-        ArrayList<Transaction> orderTransactions = order.GetTransactions();
-        for (Transaction t : orderTransactions) {
+        for (Transaction t : order.GetTransactionsToDB()) {
             try {
                 UpdateProductCount(t);
                 UpdateConsumableCount(t);
@@ -340,5 +338,5 @@ public abstract class OrderQuerier<O extends Order> {
     
     public abstract O GetOrder(int orderId) throws SQLException;
     
-    public abstract ArrayList<O> GetOrders() throws SQLException;
+    public abstract List<O> GetOrders() throws SQLException;
 }

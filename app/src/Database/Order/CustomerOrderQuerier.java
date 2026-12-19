@@ -2,7 +2,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
 import java.time.format.DateTimeFormatter;
 
 public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
@@ -40,17 +40,17 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
         } 
 
         // Gets and adds all transactions belonging to the customer order
-        ArrayList<Transaction> transactions = GetTransactions(orderId);
+        List<Transaction> transactions = GetTransactions(orderId);
 
         for (Transaction transaction : transactions) {
-            order.AddTransaction(transaction);
+            order.AddTransactionFromDB(transaction);
         }
 
         return order;
     }
 
     // gets all customer orders from db WITHOUT their transactions
-    public ArrayList<CustomerOrder> GetOrders() throws SQLException {
+    public List<CustomerOrder> GetOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 

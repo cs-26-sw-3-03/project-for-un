@@ -40,17 +40,17 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
         }
 
         // Gets and adds all transactions belonging to the supplier order
-        ArrayList<Transaction> transactions = GetTransactions(orderId);
+        List<Transaction> transactions = GetTransactions(orderId);
 
         for (Transaction transaction : transactions) {
-            order.AddTransaction(transaction);
+            order.AddTransactionFromDB(transaction);
         }
 
         return order;
     }
 
     // gets all customer orders from db WITHOUT their transactions
-    public ArrayList<SupplierOrder> GetOrders() throws SQLException {
+    public List<SupplierOrder> GetOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
