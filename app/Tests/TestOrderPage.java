@@ -6,6 +6,7 @@ class TestOrderPage {
     void canCreatePage() {
         Settings.GetSettingsFromSettingsfile();
         CustomTheme.ReadThemesFromThemefile();
+        TranslateModule.Load();
         assertNotNull(CustomerOrderPage.GetInstance());
     }
 }

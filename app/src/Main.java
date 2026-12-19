@@ -18,6 +18,7 @@ public class Main {
     // Initialize configs
     Settings.GetSettingsFromSettingsfile();
     CustomTheme.ReadThemesFromThemefile();
+    TranslateModule.Load();
 
     // Load window
     SwingUtilities.invokeLater(new Runnable() {

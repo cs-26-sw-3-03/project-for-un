@@ -143,7 +143,7 @@ public class ProductDetailsPage extends JPanel {
     delete.setForeground(Color.RED);
 
     delete.addMouseListener(new ButtonListener(delete, (e) -> {
-      String[] deleteOptionPaneTexts = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_);
+      String[] deleteOptionPaneTexts = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_OPTIONS);
       UIManager.put("OptionPane.yesButtonText", deleteOptionPaneTexts[0]); // Yes option
       UIManager.put("OptionPane.noButtonText", deleteOptionPaneTexts[1]); // No option
       if (JOptionPane.showConfirmDialog(null, 

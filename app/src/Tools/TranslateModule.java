@@ -1,11 +1,19 @@
 public class TranslateModule {
 
-  private static Language language = Language.ENGLISH;
+  private static Language language;
   
   // Language center with DkName and EnName of frontend visual text
   public enum Language {
     DANSK,
     ENGLISH
+  }
+  
+  public static void Load() {
+    try {
+      language = Language.valueOf(Settings.GetSetting("LANGUAGE"));
+    } catch (java.lang.IllegalArgumentException e) {
+      language = Language.ENGLISH;
+    }
   }
 
   public static Language GetLanguage() {
@@ -39,7 +47,7 @@ public class TranslateModule {
     PRODUCTDETAILS_CONFIRM_LABEL,
     PRODUCTDETAILS_UPDATEPRODUCT_FAIL,
     PRODUCTDETAILS_REMOVE_LABEL,
-    PRODUCTDETAILS_REMOVE_OPTIONPANE_,
+    PRODUCTDETAILS_REMOVE_OPTIONPANE_OPTIONS,
     HOMEPAGE_PRODUCTCOUNT_FAIL,
     HOMEPAGE_GETPRODUCTS_FAIL,
     HOMEPAGE_CONSTANTCOLUMN_HEADER,
@@ -104,6 +112,8 @@ public class TranslateModule {
         return new String[] {"Rediger"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTON:
         return new String[] {"Slet ordre"};
+
+
       case Text.HOMEPAGE_PRODUCTCOUNT_FAIL:
         return new String[] {"Databasen fejlede med at tælle produkter."};
       case Text.HOMEPAGE_GETPRODUCTS_FAIL:
@@ -114,18 +124,24 @@ public class TranslateModule {
         return new String[] {"Gem"};
       case Text.HOMEPAGE_PRESETBOX_DELETEBUTTON:
         return new String[] {"Slet"};
+
+
       case Text.NEWPRODUCT_CONFIRM_LABEL:
         return new String[] {"Lav Produkt"};
       case Text.NEWPRODUCT_CREATEPRODUCT_FAIL: case Text.PRODUCTDETAILS_UPDATEPRODUCT_FAIL:
         return new String[] {"Alle påkrævede attributter er ikke udfyldt."};
+
+
       case Text.PRODUCTDETAILS_NO_SELECTED_PRODUCTS_FAIL:
         return new String[] {"Tryk på '...' på 'Produkter'-siden eller listen af 'Markerede Produkter' for at se dets detaljer"};
       case Text.PRODUCTDETAILS_CONFIRM_LABEL:
         return new String[] {"Gem Ændringer"};
       case Text.PRODUCTDETAILS_REMOVE_LABEL:
         return new String[] {"Fjern Produkt"};
-      case Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_:
+      case Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_OPTIONS:
         return new String[] {"Ja", "Nej", "Er du sikker på, at du vil fjerne produktet?", "Bekræft"};
+
+
       case Text.SETTING_SELECTED_PRODUCT_OPENING_TYPES:
         return new String[] {"Skift", "Hold"};
       case Text.SETTING_SELECTED_PRODUCT_SETTING_LABELNAME:
@@ -134,6 +150,8 @@ public class TranslateModule {
         return new String[] {"Vælg sprog"};
       case Text.SETTING_LANGUAGE_OPTIONS:
         return new String[] {"DANSK", "ENGLISH"};
+
+
       case Text.INFORMATION_BUTTONSCOUNT_LABEL:
         return new String[] {"Total mængde af knapper"};
       case Text.INFORMATION_LABELSCOUNT_LABEL:
@@ -193,6 +211,8 @@ public class TranslateModule {
         return new String[] {"Edit"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_DELETE_BUTTON:
         return new String[] {"Delete Order"};
+
+
       case Text.HOMEPAGE_PRODUCTCOUNT_FAIL:
         return new String[] {"The database failed counting the products."};
       case Text.HOMEPAGE_GETPRODUCTS_FAIL:
@@ -203,18 +223,24 @@ public class TranslateModule {
         return new String[] {"Save"};
       case Text.HOMEPAGE_PRESETBOX_DELETEBUTTON:
         return new String[] {"Delete"};
+
+
       case Text.NEWPRODUCT_CONFIRM_LABEL:
         return new String[] {"Make Product"};
       case Text.NEWPRODUCT_CREATEPRODUCT_FAIL: case Text.PRODUCTDETAILS_UPDATEPRODUCT_FAIL:
         return new String[] {"All required attributes are not filled."};
+
+
       case Text.PRODUCTDETAILS_NO_SELECTED_PRODUCTS_FAIL:
         return new String[] {"Press '...' on the 'Products' page or the 'Marked Products' popup to see its' details."};
       case Text.PRODUCTDETAILS_CONFIRM_LABEL:
         return new String[] {"Save Changes"};
       case Text.PRODUCTDETAILS_REMOVE_LABEL:
         return new String[] {"Delete Product"};
-      case Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_:
+      case Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_OPTIONS:
         return new String[] {"Yes", "No", "Are you sure, you want to delete the product?", "Confirm window"};
+
+
       case Text.SETTING_SELECTED_PRODUCT_OPENING_TYPES:
         return new String[] {"Toggle", "Hold"};
       case Text.SETTING_SELECTED_PRODUCT_SETTING_LABELNAME:
@@ -223,6 +249,8 @@ public class TranslateModule {
         return new String[] {"Choose Language"};
       case Text.SETTING_LANGUAGE_OPTIONS:
         return new String[] {"DANSK", "ENGLISH"};
+
+
       case Text.INFORMATION_BUTTONSCOUNT_LABEL:
         return new String[] {"Total amount of buttons"};
       case Text.INFORMATION_LABELSCOUNT_LABEL:
@@ -235,7 +263,6 @@ public class TranslateModule {
         return new String[] {"Inventory Value (As Sold), DKK"};
       case Text.INFORMATION_SELL_EU_LABEL:
         return new String[] {"Inventory Value (As Sold), EUR"};
-
       case Text.INFORMATION_BUTTONSCOUNT_FAIL:
         return new String[] {"No products require buttons, or error in counting in database."};
       case Text.INFORMATION_LABELSCOUNT_FAIL:
