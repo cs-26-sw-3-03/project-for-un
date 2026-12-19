@@ -94,18 +94,20 @@ public abstract class OrderPage<O extends Order> extends JPanel {
 
     public void AddToDraftOrder(String[] id, Integer[] count, Attribute priceAttribute){
         O draft = getDraftOrder();
+
         for(int i = 0; i < id.length; i++){
             if (id[i] == null)
                 continue;
             
             Product p = FetchProduct(id[i], priceAttribute);
-            System.out.println(p);                
+                
             Transaction t = new Transaction(p.GetId(), id[i].toString(), p.GetString(Attribute.NAME), count[i].intValue(), p.GetDecimal(priceAttribute));
             
             draft.AddTransaction(t);
         }
         ReloadTopPanel();
     }
+
     protected Product FetchProduct(String id, Attribute priceAttribute) {
         if (id == null)
             return null;
@@ -115,7 +117,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
             wantedAttributes.add(Attribute.NAME);
             wantedAttributes.add(priceAttribute);
         
-            Product product = ProductQuerier.GetProduct(id.toString().trim(), wantedAttributes);
+            Product product = ProductQuerier.GetProduct(id.trim(), wantedAttributes);
             
             return product;
         } catch (SQLException e) {

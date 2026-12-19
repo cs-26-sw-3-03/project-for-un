@@ -14,13 +14,13 @@ public class SelectedProductsPopup extends JPanel {
   final static int PRODUCT_AMOUNT_TEXTFIELD_COLUMNS = 2;
   final static int PRODUCT_TO_AMOUNT_DISTANCE = 5;
   final static int FONT_SIZE = 30;
-  final static int ROW_AMOUNT = 5;
-  final static ImageIcon INCREASE = new ImageIcon("Images/Increase.png");
-  final static ImageIcon DECREASE = new ImageIcon("Images/Decrease.png");
+  final static int ROW_AMOUNT = 6;
+  final static int PRODUCTS_MARGIN = FONT_SIZE * 2 + 10;
+  final static int PRODUCT_WIDTH = PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE; //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
+
   final static Font PRODUCT_FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, FONT_SIZE/2);
-  final static int PRODUCTS_MARGIN = INCREASE.getIconHeight() + DECREASE.getIconHeight() + 10;
-  final static int PRODUCT_WIDTH = PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE; //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
+
   final static Dimension PRODUCT_BUTTON_DIMENSION = new Dimension(FONT_SIZE, FONT_SIZE/2 + 5); //unbelievably sketchy, but who cares :)
   final static Color BACKGROUND_COLOR = new Color(0,0,0,120); // seethrough background that has a grey-ish tint, thereby 
                                                               // making what is behind the backgound slightly greyed out
@@ -33,7 +33,11 @@ public class SelectedProductsPopup extends JPanel {
 
     productsPanel.setLayout(productsLayout);
     productsPanel.setBackground(BACKGROUND_COLOR);
-
+        //currently eyeballing the width and height of the scrollable, better solutions welcome :)
+    int panelWidth = ((HighlightManager.Size()/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
+    int panelHeight = ROW_AMOUNT * (FONT_SIZE + PRODUCTS_MARGIN) + FIRST_PRODUCT_Y_AXIS;
+    productsPanel.setPreferredSize(new Dimension(panelWidth, panelHeight));
+    
     CreateProductLabels(productsPanel, productsLayout, HighlightManager.Size());
 
     JScrollPane scrollPane = new JScrollPane(productsPanel);
@@ -104,13 +108,7 @@ public class SelectedProductsPopup extends JPanel {
       offset += PRODUCT_WIDTH; //next column
     }
     CreateProductButtons(productsPanel, productsLayout, productsArr, intIds);
-    CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);
-
-    //currently eyeballing the width and height of the scrollable, better solutions welcome :)
-    int width = ((productsArr.length/ROW_AMOUNT) + 1) * PRODUCT_WIDTH + FIRST_PRODUCT_X_AXIS;
-    int height = 730; //currently magic numbers, all dynamic functions tried returns bad numbers. so this is a "lappe løsning".
-
-    productsPanel.setPreferredSize(new Dimension(width, height));        
+    CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);      
   }
 
   private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, Integer[] intIds){
@@ -250,7 +248,7 @@ public class SelectedProductsPopup extends JPanel {
       }
 
     });
-
+    //prepares the highlighted products for the order page.
     String[] stringId = HighlightManager.GetStringIds();
     Integer[] amounts = HighlightManager.GetAmounts();
 
@@ -260,8 +258,8 @@ public class SelectedProductsPopup extends JPanel {
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing customer order
-        
-        CustomerOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.SELL_PRICE_DKK);
+        if (stringId.length >= 1)
+          CustomerOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.SELL_PRICE_DKK);
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
       }
@@ -274,8 +272,8 @@ public class SelectedProductsPopup extends JPanel {
       public void mouseClicked(MouseEvent e) {
 
         //Add highighlighted products and amounts to new/ongoing supplier order
-
-        SupplierOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.BUY_PRICE_EUR);
+        if (stringId.length >= 1)
+          SupplierOrderPage.GetInstance().AddToDraftOrder(stringId, amounts, Attribute.BUY_PRICE_EUR);
 
         PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
       }
