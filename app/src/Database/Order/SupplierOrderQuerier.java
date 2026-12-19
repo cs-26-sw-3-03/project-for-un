@@ -9,8 +9,29 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
     public SupplierOrderQuerier() {
         super("SupplierOrder", "SupplierTransaction", "supplier_order_id");
     }
+    
+    protected String GetInsertSql() {
+        return "INSERT INTO " + TABLE_NAME + " (date, delivery_date, finished) VALUES (?, ?, ?);";
+    }
+    
+    protected void InsertToInsertStatement(SupplierOrder order, OrderStatus status, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
+        stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
+        stmt.setBoolean(3, status == OrderStatus.COMPLETED);
+    }
+    
+    protected String GetUpdateSql() {
+        return "UPDATE " + TABLE_NAME + " SET date = ?, delivery_date = ?, finished = ? WHERE " + ORDER_ID_NAME + " = ?;";
+    }
+    
+    protected void InsertToUpdateStatement(SupplierOrder order, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
+        stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
+        stmt.setBoolean(3, order.GetStatus() == OrderStatus.COMPLETED);
+        stmt.setInt(4, order.GetId());
+    }
 
-    // Gets an order from the database, including its transactions
+    // Gets an supplier order from the database, including its transactions
     public SupplierOrder GetOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();

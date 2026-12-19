@@ -196,7 +196,7 @@ public abstract class OrderQuerier<O extends Order> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "UPDATE " + TABLE_NAME + " SET date = ?, finished = ? WHERE " + ORDER_ID_NAME + " = ?";
+        String sql = GetUpdateSql();
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -215,14 +215,14 @@ public abstract class OrderQuerier<O extends Order> {
         List<Transaction> orderTransactions = order.GetTransactionsToDB();
         for (Transaction t : orderTransactions) {
             try {
-              UpdateProductCount(t);
-              UpdateConsumableCount(t);
-              querier.Commit();
+                UpdateProductCount(t);
+                UpdateConsumableCount(t);
             } catch (SQLException sqlE) {
-              querier.Rollback();
-              throw sqlE;
+                querier.Rollback();
+                throw sqlE;
             }
         }
+        querier.Commit();
     }
 
     protected void UpdateProductCount(Transaction t) throws SQLException {
@@ -275,12 +275,9 @@ public abstract class OrderQuerier<O extends Order> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "INSERT INTO " + TABLE_NAME + " (date, finished) VALUES (?, ?)";
-
+        String sql = GetInsertSql();
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
-
-            stmt.setString(1, order.GetDate().toString());
-            stmt.setBoolean(2, status == OrderStatus.COMPLETED);
+            InsertToInsertStatement(order, status, stmt);
 
             try {
                 querier.ExecuteNoCommit(stmt);
@@ -315,17 +312,25 @@ public abstract class OrderQuerier<O extends Order> {
             try {
                 UpdateProductCount(t);
                 UpdateConsumableCount(t);
-                querier.Commit();
             } catch (SQLException sqlE) {
                 // e.printStackTrace();
                 querier.Rollback();
                 throw sqlE;
             }
         }
+        querier.Commit();
 
         return order;
     }
     
+    protected abstract String GetInsertSql();
+
+    protected abstract void InsertToInsertStatement(O order, OrderStatus status, PreparedStatement stmt) throws SQLException;
+    
+    protected abstract String GetUpdateSql();
+    
+    protected abstract void InsertToUpdateStatement(O order, PreparedStatement stmt) throws SQLException;
+
     public abstract O GetOrder(int orderId) throws SQLException;
     
     public abstract List<O> GetOrders() throws SQLException;

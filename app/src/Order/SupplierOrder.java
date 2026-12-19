@@ -2,19 +2,42 @@ import java.time.LocalDate;
 import java.util.*;
 
 public class SupplierOrder extends Order {
+    private LocalDate deliveryDate;
+
 
     public SupplierOrder() {
         super();
-    }
-
-    public SupplierOrder(int id, LocalDate date, boolean finished) {
-        super(id, finished ? OrderStatus.COMPLETED : OrderStatus.ONGOING, date);
+        this.deliveryDate = null;
     }
 
     public SupplierOrder(LocalDate date) {
         super(date);
+        this.deliveryDate = null;
+    }
+
+    public SupplierOrder(LocalDate date, LocalDate deliveryDate) {
+        super(date);
+        this.deliveryDate = deliveryDate;
+    }
+
+    public SupplierOrder(int id, LocalDate date, boolean finished) {
+        super(id, finished ? OrderStatus.COMPLETED : OrderStatus.ONGOING, date);
+        this.deliveryDate = null;
+    }
+
+    public SupplierOrder(int id, LocalDate date, LocalDate deliveryDate, boolean finished) {
+        super(id, finished ? OrderStatus.COMPLETED : OrderStatus.ONGOING, date);
+        this.deliveryDate = deliveryDate;
     }
     
+    public LocalDate GetDeliveryDate() {
+        return this.deliveryDate;
+    }
+    
+    public void SetDeliveryDate(LocalDate deliveryDate) {
+        this.deliveryDate = deliveryDate;
+    }
+
     public SupplierOrder clone() {
         SupplierOrder out;
         if(super.status == OrderStatus.DRAFT)

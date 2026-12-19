@@ -10,6 +10,26 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
         super("CustomerOrder", "CustomerTransaction", "customer_order_id");
     }
 
+    protected String GetInsertSql() {
+        return "INSERT INTO " + TABLE_NAME + " (date, finished) VALUES (?, ?);";
+    }
+    
+    protected void InsertToInsertStatement(CustomerOrder order, OrderStatus status, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate().toString());
+        stmt.setBoolean(2, status == OrderStatus.COMPLETED);
+    }
+    
+    
+    protected String GetUpdateSql() {
+        return "UPDATE " + TABLE_NAME + " SET date = ?, finished = ? WHERE " + ORDER_ID_NAME + " = ?;";
+    }
+    
+    protected void InsertToUpdateStatement(CustomerOrder order, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
+        stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
+        stmt.setInt(3, order.GetId());
+    }
+
     // gets a customer order from the database, including its transactions
     public CustomerOrder GetOrder(int orderId) throws SQLException {
 
