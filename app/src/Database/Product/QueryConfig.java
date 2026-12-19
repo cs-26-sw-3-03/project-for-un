@@ -42,7 +42,7 @@ public class QueryConfig {
     private int offset;
     private int limit;
     
-    private static final int SHOW_LIST_SIZE = 7;
+    public static final int SHOW_LIST_SIZE = 7;
     
     public QueryConfig(int offset, int limit) {
         showList = new ArrayList<Attribute>(SHOW_LIST_SIZE);

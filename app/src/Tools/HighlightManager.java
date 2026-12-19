@@ -1,47 +1,115 @@
 import java.util.*;
 
 public class HighlightManager {
+	
+	/* productAmountMap
+	productAmountMap	=	<intId, amount>
+	*/
+	private static HashMap<Integer, Integer> productAmountMap = new HashMap<Integer, Integer>();
 
-	private static HashMap<Integer, Object> highlightsHash = new HashMap<Integer, Object>();
-
-	public static void HighlightAddProduct(Integer row, Object id){
-		if (!CheckHighlightProduct(id)) {
-			highlightsHash.remove(row); //failsafe
-			highlightsHash.put(row, id);
-		}
+	/* AddProduct
+	Adds or overides a product in the hashmap, and gives it the chosen amount.
+	*/
+	public static void AddProduct(Integer id, Integer amount){
+			productAmountMap.put(id, amount);
 	}
 
-	public static void HighlightRemoveProduct(Integer row){
-		highlightsHash.remove(row); //since hashmap does nothing if no key with this value is found
-	}								//there is no reason to care for failsafes in this cas.
-
-	public static Boolean CheckHighlightProduct(Object id){
-    return highlightsHash.containsValue(id);
+	/* RemoveProduct
+	Removes a product from hashMap with the given row
+	*/
+	public static void RemoveProduct(Integer id){
+		productAmountMap.remove(id);
 	}
 
-	public static Object[] GetHighlightProducts(){
-		Object[] arr = new Object[highlightsHash.size()];
+	/* Exists
+	Checks if the given intId is contained in the hashmap.
+	Returns true, if true, false if false.
+	*/
+	public static boolean Exists(Integer id){
+    return productAmountMap.containsKey(id);
+	}
+					
+	/* GetAmount
+	Returns the amount of a product associated with the given intId.
+	*/
+	public static int GetAmount(Integer id){
+		return productAmountMap.get(id);
+	}
+										
+	/* SelectedCount
+	Returns the size of the hashmap.
+	*/
+	public static int SelectedCount(){
+		return productAmountMap.size();
+	}
+												
+	/* GetStringIds
+	Takes the intIds contained in the hashMap and returns them as an array of stringIds.
+	*/
+	public static String[] GetStringIds(){
+		String[] arr = new String[productAmountMap.size()];
 
-		int num = 0;
-
-		for (Object i : highlightsHash.values()){
-			arr[0] = i;
-			num++;
+		int i = 0;
+		for (Integer product : productAmountMap.keySet()){
+			arr[i] = ToStringId(product);
+			i++;
 		}
-
 		return arr;
 	}
 
-	public static Object HighlightGetProduct(Integer row){
-		return highlightsHash.get(row);
+	/* GetIntIds
+	Returns the IntIds contained in the Hashmap as an array of IntIds.
+	*/
+	public static int[] GetIntIds(){
+		int[] arr = new int[productAmountMap.size()];
+
+		int i = 0;
+		for (Integer product : productAmountMap.keySet()){
+			arr[i] = product;
+			i++;
+		}
+		return arr;
+	}
+	
+	/* ToStringId
+		Returns the intId associated with the given intId
+	*/
+	public static String ToStringId(Integer product){
+		HashSet<Attribute> set = new HashSet<Attribute>();
+		set.add(Attribute.ID);
+
+		try {
+			return ProductQuerier.GetProduct(product, set).GetString(Attribute.ID);
+    } catch (java.sql.SQLException e) {
+      System.out.println(e);
+      ErrorManager.ShowError("Databasen fejlede med at give productets stringId.");
+
+			return null;
+    }
 	}
 
-	public static void HighlightProductsDebug(){
+	/* getAmounts
+	Returns the IntIds contained in the Hashmap as an array of IntIds.
+	*/
+	public static int[] GetAmounts(){
+		int[] arr = new int[productAmountMap.size()];
+
+		int i = 0;
+		for (Integer amount : productAmountMap.values()){
+			arr[i] = amount;
+			i++;
+		}
+		return arr;
+	}
+
+	/* ProductsDebug
+	Debug function, prints out all the intIds contained in the hashMap
+	*/
+	public static void ProductsDebug(){
 		System.out.println(" ");
-		for (Object i : highlightsHash.values()){
+		for (Integer i : productAmountMap.keySet()){
 			System.out.println(i);
 		}
 		System.out.println("/");
 	}
-
 }
