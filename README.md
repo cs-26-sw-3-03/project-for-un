@@ -11,16 +11,22 @@ The database is saved locally, and the program interacts only with any network w
 To launch the program, make sure that you have downloaded Java and Gradle on your PC. <br />
 After downloading the files, find the directory where the files lie, ex: *user\downloads\project-for-un\.* <br />
 Unzip the code if it is zipped, to a destination of your choice. <br />
-From the unzipped folder, navigate to the git root folder project-for-un, and execute the *run* command on the file *gradlew.bat*, which should automatically compile and run the code. <br />
-Windows: *gradlew.bat run* <br />
-Linux: *./gradlew run* <br />
+From the unzipped folder, navigate to the git root folder `project-for-un/`.<br />
+
+Initialize gradle with:<br />
+windows: *`gradlew.bat`* <br />
+Linux: *`./gradlew`* <br />
+
+Then run the program with: <br />
+Windows: *`gradlew.bat run`* <br />
+Linux: *`./gradlew run`* <br />
 Mac: ¯\\_(ツ)_/¯ <br />
 
 ### Keyboard shortcuts
 This program contains multible keyboard shortcuts, these are listed here:
-1. *ctrl+Spacebar* opens/closes the selected products popup
-2. *crtl+1--crtl+9* switches between filter presests on the homepage
-3. *crtl+S* saves the current filter preset on the homepage
+1. *CTRL + SPACEBAR* opens/closes the selected products popup
+2. *CTRL + 1-9* switches between filter presests on the homepage
+3. *CTRL + s* saves the current filter preset on the homepage
 
 ## Credits
 This project is developed by the student group CS-26-SW-3-03 from Aalborg University, Department of Computer Science. <br />
