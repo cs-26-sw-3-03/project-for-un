@@ -96,13 +96,13 @@ public class FilterBox extends JPanel {
         JPanel southPanel = new JPanel(new BorderLayout());
         JPanel filterButtonsPanel = new JPanel(new BorderLayout());
 
-        String[] saveButtonText = LanguageModel.GetHomePageName(LanguageModel.Translated.HOMEPAGE_PRESETBOX_SAVEBUTTON);
+        String[] saveButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRESETBOX_SAVEBUTTON);
         JButton saveButton = new JButton(saveButtonText[0]);
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
             Save();
         }));
         
-        String[] deleteButtonText = LanguageModel.GetHomePageName(LanguageModel.Translated.HOMEPAGE_PRESETBOX_DELETEBUTTON);
+        String[] deleteButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRESETBOX_DELETEBUTTON);
         JButton deleteButton = new JButton(deleteButtonText[0]);
         deleteButton.addMouseListener(new ButtonListener(deleteButton, (e) -> {
             FilterManager.GetInstance().RemoveCurrentPreset();

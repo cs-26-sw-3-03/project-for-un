@@ -69,7 +69,7 @@ public class HomePage extends JPanel {
     add(headerPanel, BorderLayout.NORTH);
   }
   
-  // Removes (potential) existing HomePageTable from tablePanel, then adds a new instance.
+  // Removes existing and adds it again unless its null, then it makes a new.
   public void OpenTablePanel() {
     if(HomePageTable.GetInstance() != null)
       tablePanel.remove(HomePageTable.GetInstance());
@@ -79,7 +79,7 @@ public class HomePage extends JPanel {
     Main.ReloadWindow();
   }
   
-  // Removes (potential) existing HomePageTable from tablePanel, then adds it again (still same instance)
+  // Removes existing and adds a new.
   public void ReloadTablePanel() {
     if(HomePageTable.GetInstance() != null)
       tablePanel.remove(HomePageTable.GetInstance());
@@ -89,7 +89,7 @@ public class HomePage extends JPanel {
     Main.ReloadWindow();
   }
   
-  // Table shenanigens (ask alex)
+  // Sets the header view of the scroll pane (the thing not moving when scrolling up and down) to the table header of the table.
   public void ReloadTableHeader() {
     tableScrollPane.setColumnHeaderView(HomePageTable.GetInstance().getTableHeader());
     Main.ReloadWindow();

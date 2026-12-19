@@ -121,10 +121,11 @@ public class AttributeValueMap implements IAttributeMap{
     
     // Returns true if all required attributes is contained into the map
     public boolean HasAllRequiredAttributes() {
-        for (Attribute attribute : AttributeDescriber.GetRequiredList())
-            if (!Contains(attribute))
-                return false;
-        return true;
+      for(Attribute attribute : Attribute.values()) {
+          if(AttributeDescriber.Required(attribute) && !Contains(attribute))
+              return false;
+      }
+      return true;
     }
     
     // sql PreparedStatement formatting stuff - adds attribute to index in sql PreparedStatement

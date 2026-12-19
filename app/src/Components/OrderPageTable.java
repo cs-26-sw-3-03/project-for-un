@@ -58,7 +58,7 @@ public class OrderPageTable<O extends Order> extends JTable {
             }
             
             public String getColumnName(int column) {
-                String[] columnNames = LanguageModel.GetOrderPagesName(LanguageModel.Translated.ORDERPAGES_ORDERS_COLUMN_NAMES);
+                String[] columnNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_ORDERS_COLUMN_NAMES);
                 switch(column) {
                     case STATUS_COLUMN:
                         return columnNames[0]; // status

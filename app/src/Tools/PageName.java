@@ -1,10 +1,10 @@
 public class PageName {
 
   public static String GetName(Pages page) {
-      switch(LanguageModel.GetLanguage()) {
-        case LanguageModel.Language.DANSK:
+      switch(TranslateModule.GetLanguage()) {
+        case TranslateModule.Language.DANSK:
           return GetDkName(page);
-        case LanguageModel.Language.ENGLISH:
+        case TranslateModule.Language.ENGLISH:
           return GetEnName(page);
         default:
           return GetDkName(page);

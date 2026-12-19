@@ -98,7 +98,7 @@ public class NewProductPage extends JPanel {
       tempPanel.add(subPanel);
     }
 
-    String[] newProductConfirmLabelText = LanguageModel.GetProductPagesName(LanguageModel.Translated.NEWPRODUCT_CONFIRM_LABELTEXT);
+    String[] newProductConfirmLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.NEWPRODUCT_CONFIRM_LABEL);
     JLabel confirm = new JLabel(newProductConfirmLabelText[0]);
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
@@ -117,7 +117,7 @@ public class NewProductPage extends JPanel {
           if (objText.equals("") && AttributeDescriber.Required(attribute)) {
             confirm.setBackground(Color.RED);
             confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-            String[] createProductFailText = LanguageModel.GetProductPagesName(LanguageModel.Translated.NEWPRODUCT_CREATEPRODUCT_FAILTEXT);
+            String[] createProductFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.NEWPRODUCT_CREATEPRODUCT_FAIL);
             ErrorManager.ShowError(createProductFailText[0]);
             return;
           }

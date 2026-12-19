@@ -70,7 +70,7 @@ public class Main {
     mainPanel.add(paneOfContent, BorderLayout.CENTER);
 
     // Buttons for switching page
-    PageButtons pageButtons = new PageButtons();
+    PageButtons pageButtons = PageButtons.MakeInstance();
     mainPanel.add(pageButtons, BorderLayout.SOUTH);
 
     //Draw to window

@@ -31,7 +31,7 @@ public class ProductDetailsPage extends JPanel {
     setBackground(CustomTheme.GetColor("primær_baggrund"));
 
     if (int_id == 0) {
-      String[] noSelectedProductFailText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_NO_SELECTED_PRODUCTS_FAILTEXT);
+      String[] noSelectedProductFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_NO_SELECTED_PRODUCTS_FAIL);
       JLabel info = new JLabel(noSelectedProductFailText[0], SwingConstants.CENTER);
       info.setFont(new Font("Times New Roman", Font.BOLD, 36));
       add(info);
@@ -137,13 +137,13 @@ public class ProductDetailsPage extends JPanel {
       attributeObjects.put(attribute, isText ? field : checkBox);
     }
 
-    String[] deleteLabelText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_REMOVE_LABELTEXT);
+    String[] deleteLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_REMOVE_LABEL);
     JLabel delete = new JLabel(deleteLabelText[0]);
     delete.setFont(new Font("Times New Roman", Font.PLAIN, 24));
     delete.setForeground(Color.RED);
 
     delete.addMouseListener(new ButtonListener(delete, (e) -> {
-      String[] deleteOptionPaneTexts = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_REMOVE_OPTIONPANE_TEXT);
+      String[] deleteOptionPaneTexts = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_REMOVE_OPTIONPANE_);
       UIManager.put("OptionPane.yesButtonText", deleteOptionPaneTexts[0]); // Yes option
       UIManager.put("OptionPane.noButtonText", deleteOptionPaneTexts[1]); // No option
       if (JOptionPane.showConfirmDialog(null, 
@@ -165,7 +165,7 @@ public class ProductDetailsPage extends JPanel {
     }));
     tempPanel.add(delete);
 
-    String[] confirmLabelText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_CONFIRM_LABELTEXT);
+    String[] confirmLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_CONFIRM_LABEL);
     JLabel confirm = new JLabel(confirmLabelText[0]);
     confirm.setFont(new Font("Times New Roman", Font.PLAIN, 24));
 
@@ -186,7 +186,7 @@ public class ProductDetailsPage extends JPanel {
           if (objText.equals("") && AttributeDescriber.Required(attribute)) {
             confirm.setBackground(Color.RED);
             confirm.setBorder(BorderFactory.createMatteBorder(4,4,4,4,Color.RED));
-            String[] updateProductFailText = LanguageModel.GetProductPagesName(LanguageModel.Translated.PRODUCTDETAILS_UPDATEPRODUCT_FAILTEXT);
+            String[] updateProductFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.PRODUCTDETAILS_UPDATEPRODUCT_FAIL);
             ErrorManager.ShowError(updateProductFailText[0]);
             return;
           }

@@ -45,7 +45,7 @@ public class HomePageTable extends JTable {
             rowCount = ProductQuerier.CountProducts();
         } catch (java.sql.SQLException e) {
             System.out.println(e);
-            String[] errorMessage = LanguageModel.GetHomePageName(LanguageModel.Translated.HOMEPAGE_PRODUCTCOUNT_FAILTEXT);
+            String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRODUCTCOUNT_FAIL);
             ErrorManager.ShowError(errorMessage[0]);
         }
 
@@ -59,7 +59,7 @@ public class HomePageTable extends JTable {
             products = ProductQuerier.GetProducts(config);
         } catch (java.sql.SQLException e) {
             System.out.println(e);
-            String[] errorMessage = LanguageModel.GetHomePageName(LanguageModel.Translated.HOMEPAGE_GETPRODUCTS_FAILTEXT);
+            String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_GETPRODUCTS_FAIL);
             ErrorManager.ShowError(errorMessage[0]);
         }
         
@@ -88,7 +88,7 @@ public class HomePageTable extends JTable {
             }
             
             public String getColumnName(int col) {
-                String[] constantColumnNames = LanguageModel.GetHomePageName(LanguageModel.Translated.HOMEPAGE_CONSTANTCOLUMN_HEADERTEXT);
+                String[] constantColumnNames = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_CONSTANTCOLUMN_HEADER);
                 if(col == 0)
                     return constantColumnNames[0];
                 if(col == LEFT_COL_COUNT + attributeList.size() )

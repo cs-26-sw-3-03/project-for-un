@@ -20,7 +20,7 @@ public class Product {
         }
     }
     
-    // Make a product with all attributes = null
+    // Make a product with all attributes as undefined
     public Product(int id) {
         this(id, new AttributeValueMap());
     }
