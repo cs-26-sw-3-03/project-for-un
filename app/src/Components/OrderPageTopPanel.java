@@ -216,13 +216,12 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         querier.UpdateOrderTransactions(order);
     }
     
+    protected void CancelDraftOrder() {
+        orderPage.ResetDraftOrder();
+        orderPage.OpenDraftOrder();
+    }
+    
     protected void DeleteOrder() {
-        if(order.status == OrderStatus.DRAFT) {
-            orderPage.ResetDraftOrder();
-            orderPage.OpenDraftOrder();
-            return;
-        }
-        
         try {
             querier.DeleteOrder(order.GetId());
             orderPage.OpenDraftOrder();
@@ -468,9 +467,16 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         if(editable) {
-            JButton deleteButton = new JButton("Slet ordre");
-            deleteButton.addActionListener(e -> DeleteOrder());
-            leftButtons.add(deleteButton);
+            if(order.status == OrderStatus.DRAFT) {
+                JButton cancelButton = new JButton("Annuller ordre");
+                cancelButton.addActionListener(e -> CancelDraftOrder());
+                leftButtons.add(cancelButton);
+            }
+            else {
+                JButton deleteButton = new JButton("Slet ordre");
+                deleteButton.addActionListener(e -> DeleteOrder());
+                leftButtons.add(deleteButton);
+            }
         }
         
         buttonRow.add(leftButtons, BorderLayout.WEST);
