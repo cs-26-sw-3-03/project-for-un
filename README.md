@@ -1,1 +1,23 @@
-# project
+# A spreadsheet stock management application for Unik & Naturlig
+Created by students from Aalborg University (AAU) <br />
+Student group CS-26-SW-3-03 <br />
+
+### Launching the program
+To launch the program, make sure that you have downloaded Java and Gradle on your PC. <br />
+After downloading the files, find the directory where the files lie, ex: *user\downloads\project-for-un\.* <br />
+Unzip the code if it is zipped, to a destination of your choice. <br />
+From the unzipped project-for-un folder, execute the *run* command on the file *gradlew.bat*, which should automatically compile and run the code. <br />
+Ex: *.\project-for-un\ gradlew.bat run*
+
+### Keyboard shortcuts
+This program contains multible keyboard shortcuts, these are listed here:
+1. *Spacebar+ctrl* opens/closes the selected products popup
+2. *1+crtl--9+crtl* switches between filter presests on the homepage
+3. *S+crtl* saves the current filter preset on the homepage
+
+## Credits
+This project is developed by the student group CS-26-SW-3-03 from Aalborg University, Department of Computer Science. <br />
+During development the group was supported by supervisor Yumeng Song. <br />
+
+### LICENSE
+See LICENSE.txt for information regarding licenses.
