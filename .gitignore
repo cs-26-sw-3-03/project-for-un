@@ -25,7 +25,7 @@ app/settings/indstillinger.txt
 app/settings/Presets.dontedit
 
 !libs/sqlite-jdbc-3.54.1.0.jar
-libs/*
+libs/*.jar
 libs/*.jar:Zone.Identifier
 
 app/testdb-shm
