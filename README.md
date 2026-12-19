@@ -2,6 +2,11 @@
 Created by students from Aalborg University (AAU) <br />
 Student group CS-26-SW-3-03 <br />
 
+### Overview
+This program was created as a stock management application for the company Unik & Naturlig as part of the student group CS-26-SW-3-03's 3'rd semester project. <br />
+The program works as a database for the products and orders that the company produces, and has an inbuilt frontend for ease of navigation to, creation of, and deletion of orders and products. <br />
+The database is saved locally, and the program interacts only with any network when creating emails for orders, and only from the program, as it never recieves any information or requests the other way.
+
 ### Launching the program
 To launch the program, make sure that you have downloaded Java and Gradle on your PC. <br />
 After downloading the files, find the directory where the files lie, ex: *user\downloads\project-for-un\.* <br />
