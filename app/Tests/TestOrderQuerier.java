@@ -44,12 +44,13 @@ public class TestOrderQuerier {
 
         CustomerOrder fetched = querier.GetOrder(created.GetId());
 
+        // verify that the retrieved order matches the expected values
         assertNotNull(fetched);
         assertEquals(created.GetId(), fetched.GetId());
         assertEquals(OrderStatus.ONGOING, fetched.GetStatus());
         assertEquals(date, fetched.GetDate());
 
-
+        // verify that the order contains the expected transaction
         assertEquals(1, fetched.GetTransactions().size());
 
         Transaction fetchedTransaction = fetched.GetTransactions().get(0);
@@ -85,11 +86,13 @@ public class TestOrderQuerier {
         CustomerOrder created = querier.MakeOrder(order, OrderStatus.ONGOING);
         int orderId = created.GetId();
 
+        // verify that the order exists before deletion
         assertNotNull(querier.GetOrder(orderId));
         assertEquals(1, querier.GetTransactions(orderId).size());
 
         querier.DeleteOrder(orderId);
 
+        // verify that the order and its transactions have been deleted
         assertNull(querier.GetOrder(orderId));
         assertTrue(querier.GetTransactions(orderId).isEmpty());
     }
@@ -124,11 +127,13 @@ public class TestOrderQuerier {
         CustomerOrder created = querier.MakeOrder(order, OrderStatus.ONGOING);
         CustomerOrder fetched = querier.GetOrder(created.GetId());
 
+        // verify that the order exists and contains only one grouped transaction
         assertNotNull(fetched);
         assertEquals(1, fetched.GetTransactions().size());
 
         Transaction groupedTransaction = fetched.GetTransactions().get(0);
 
+        // verify that the grouped transaction contains the expected values
         assertEquals(product.GetId(), groupedTransaction.GetIntId());
         assertEquals(5, groupedTransaction.GetCount());
         assertEquals(new BigDecimal("49.95"), groupedTransaction.GetPrice());
