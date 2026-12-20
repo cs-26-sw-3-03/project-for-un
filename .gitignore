@@ -13,6 +13,7 @@
 !gradle/wrapper/gradle-wrapper.jar
 
 .vscode/
+.vs/
 .idea/
 
 build/

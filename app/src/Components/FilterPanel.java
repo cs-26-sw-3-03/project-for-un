@@ -4,6 +4,7 @@ import java.awt.event.*;
 
 public class FilterPanel extends JPanel {
     private static FilterPanel INSTANCE;
+    private final static Dimension TOGGLE_HIGHLIGHT_BUTTONS_SIZE = new Dimension(60,30);
 
     public void OpenFilterBox() {
         OpenFilterBoxInvisible();
@@ -106,11 +107,22 @@ public class FilterPanel extends JPanel {
         
         JPanel southPanel = new JPanel(new BorderLayout());
         JButton filterBoxToggle = new JButton(FilterBox.GetInstance() == null ? "v" : "^");
+        filterBoxToggle.setPreferredSize(TOGGLE_HIGHLIGHT_BUTTONS_SIZE);
         filterBoxToggle.addMouseListener(new ToggleButtonListener(filterBoxToggle, FilterBox.GetInstance() == null, (e, active) -> {
             ToggleFilterBox();
             filterBoxToggle.setText(active ? "v" : "^");
         }));
-        southPanel.add(filterBoxToggle, BorderLayout.WEST);
+        southPanel.add(filterBoxToggle, BorderLayout.EAST);
+
+              //highlight popup button
+
+        JButton selectedProductsPopup = new JButton("💼");
+        selectedProductsPopup.setPreferredSize(TOGGLE_HIGHLIGHT_BUTTONS_SIZE);
+        selectedProductsPopup.addMouseListener(new ButtonListener(selectedProductsPopup, (e) -> {
+            PopupManager.RemoveAll();
+            PopupManager.Show(Popups.SelectedProduct);
+        }));
+        southPanel.add(selectedProductsPopup, BorderLayout.WEST);
         add(southPanel, BorderLayout.SOUTH);
     }
 }

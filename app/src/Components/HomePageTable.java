@@ -54,7 +54,6 @@ public class HomePageTable extends JTable {
             products = new ArrayList<Product>();
         }
         
-        Integer[] selects = new Integer[products.size()];
         
         final List<Product> fProducts = products;
         DefaultTableModel dataModel = new DefaultTableModel() {
@@ -96,7 +95,7 @@ public class HomePageTable extends JTable {
             
             public Object getValueAt(int row, int col) {
                 if(col == 0)
-                    return selects[row];
+                    return HighlightManager.GetAmount(fProducts.get(row).GetId());
                 if(col > attributeList.size())
                     return fProducts.get(row).GetId();
                 return fProducts.get(row).GetObject(attributeList.get(col - LEFT_COL_COUNT));
@@ -104,7 +103,11 @@ public class HomePageTable extends JTable {
             
             public void setValueAt(Object value, int row, int col) {
                 if(col == 0) { //Highlight
-                    selects[row] = value == null ? null : (Integer) value;
+                    if(value == null)
+                        HighlightManager.RemoveProduct((Integer) getValueAt(row, LEFT_COL_COUNT + attributeList.size()));
+                    else 
+                        HighlightManager.AddProduct((Integer) getValueAt(row, LEFT_COL_COUNT + attributeList.size()),(Integer) value);
+                    
                     return;
                 }
                 if(col > attributeList.size()) //Details

@@ -34,7 +34,7 @@ public class QueryConfig {
     private LinkedHashMap<Attribute, Boolean> sortMap;
     private AttributeFilterMap filterMap;
     
-    private static final int SHOW_LIST_SIZE = 7;
+    public static final int SHOW_LIST_SIZE = 7;
     
     public QueryConfig() {
         showList = new ArrayList<Attribute>(SHOW_LIST_SIZE);
