@@ -8,6 +8,7 @@ import java.util.*;
 
 public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> {
     private JTextField deliveryDate;
+    private static final Dimension DELIVERY_DATE_FIELD_SIZE = new Dimension(100, 20);
 
     public SupplierOrderPageTopPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierOrderPage orderPage, Attribute priceAttribute) {
         super(order, querier, orderPage, priceAttribute);
@@ -51,7 +52,7 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
                 }
             }
         });
-        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, new Dimension(100, 20)));
+        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, DELIVERY_DATE_FIELD_SIZE));
     }
     
     private LocalDate ReadDeliveryDate() {

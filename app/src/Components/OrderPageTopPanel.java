@@ -1,7 +1,3 @@
-//TODO:
-//  stopEditing
-
-
 import java.awt.*;
 import java.awt.event.*;
 import java.net.URI;
@@ -40,6 +36,9 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     public static final int COUNT_COLUMN = 4;
     
     public static final int COLUMN_COUNT = 5;
+    
+    private static final Dimension ORDER_NUMBER_FIELD_SIZE = new Dimension(50, 20);
+    private static final Dimension DATE_FIELD_SIZE = new Dimension(100, 20);
     
     public OrderPageTopPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage, Attribute priceAttribute) {
         super(new BorderLayout());
@@ -208,11 +207,11 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
         orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
         orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel(headerNames[0], orderNumber, new Dimension(50, 20)));
+        header.add(HeaderTextFieldPanel(headerNames[0], orderNumber, ORDER_NUMBER_FIELD_SIZE));
 
         orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
         orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel(headerNames[1], orderDate, new Dimension(100, 20)));
+        header.add(HeaderTextFieldPanel(headerNames[1], orderDate, DATE_FIELD_SIZE));
     }
     
     

@@ -40,8 +40,11 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
     }
     
     protected OrderPageTable<CustomerOrder> GetTable(OrderQuerier<CustomerOrder> querier, CustomerOrder draftOrder) {
+        //The table has an abstract method that is implemented here, that requests what the table model for the table should be.
         return new OrderPageTable<CustomerOrder>(querier, draftOrder, this) {
+
             public OrderPageTableModel<CustomerOrder> GetTableModel(List<CustomerOrder> orders) {
+
                 return new OrderPageTableModel<CustomerOrder>(orders);
             }
         };
