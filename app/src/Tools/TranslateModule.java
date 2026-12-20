@@ -167,9 +167,9 @@ public class TranslateModule {
 
 
       case Text.INFORMATION_BUTTONSCOUNT_LABEL:
-        return new String[] {"Mængde knapper leverandøren forventes at have"};
+        return new String[] {"Leverandørens forventede mængde knapper"};
       case Text.INFORMATION_LABELSCOUNT_LABEL:
-        return new String[] {"Mængde etiketter leverandøren forventes at have"};
+        return new String[] {"Leverandørens forventede mængde etiketter"};
       case Text.INFORMATION_BUY_EU_LABEL:
         return new String[] {"Total Lager Værdi (Købspris), EUR"};
       case Text.INFORMATION_BUY_DK_LABEL:
@@ -183,9 +183,9 @@ public class TranslateModule {
       case Text.INFORMATION_LABELSCOUNT_FAIL:
         return new String[] {"Fejl i optælling af databasen."};
       case Text.INFORMATION_BUY_EU_FAIL: case Text.INFORMATION_BUY_DK_FAIL:
-        return new String[] {"Ingen produkter med købspris", "Fejl i optælling af databasen"};
+        return new String[] {"Fejl i optælling af databasen"};
       case Text.INFORMATION_SELL_EU_FAIL: case Text.INFORMATION_SELL_DK_FAIL:
-        return new String[] {"Ingen produkter med salgspris", "Fejl i optælling af databasen"};
+        return new String[] {"Fejl i optælling af databasen"};
       case Text.INFORMATION_BUTTONSADD_BUTTON:
         return new String[] {"Tilføj"};
       case Text.INFORMATION_LABELSADD_BUTTON:

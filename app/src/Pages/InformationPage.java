@@ -125,10 +125,8 @@ public class InformationPage extends JPanel {
     String[] buyEuLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_FAIL);
     String[] buyDkLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_FAIL);
 
-    buyEuStockLabel.setText(pricesFailed ? buyEuLabelFailText[0]
-        : inventoryBuyPriceEu.compareTo(new BigDecimal(0)) == 0 ? buyEuLabelFailText[1] : inventoryBuyPriceEu.toPlainString());
-    buyDkStockLabel.setText(pricesFailed ? buyDkLabelFailText[0]
-        : inventoryBuyPriceDk.compareTo(new BigDecimal(0)) == 0 ? buyDkLabelFailText[1] : inventoryBuyPriceDk.toPlainString());
+    buyEuStockLabel.setText(pricesFailed ? buyEuLabelFailText[0] : inventoryBuyPriceEu.toPlainString());
+    buyDkStockLabel.setText(pricesFailed ? buyDkLabelFailText[0] : inventoryBuyPriceDk.toPlainString());
 
     // SWINGIN'
     buyStockPanel.add(buyEuStockName);
@@ -157,10 +155,8 @@ public class InformationPage extends JPanel {
 
     String[] sellDkLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_FAIL);
     String[] sellEuLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_FAIL);
-    sellEuStockLabel.setText(pricesFailed ? sellEuLabelFailText[0]
-        : inventorySellPriceEu.compareTo(new BigDecimal(0)) == 0 ? sellEuLabelFailText[1] : inventorySellPriceEu.toPlainString());
-    sellDkStockLabel.setText(pricesFailed ? sellDkLabelFailText[0]
-        : inventorySellPriceDk.compareTo(new BigDecimal(0)) == 0 ? sellDkLabelFailText[1] : inventorySellPriceDk.toPlainString());
+    sellEuStockLabel.setText(pricesFailed ? sellEuLabelFailText[0] : inventorySellPriceEu.toPlainString());
+    sellDkStockLabel.setText(pricesFailed ? sellDkLabelFailText[0] : inventorySellPriceDk.toPlainString());
 
     // SWINGIN'
     sellStockPanel.add(sellEuStockName);
@@ -239,8 +235,7 @@ public class InformationPage extends JPanel {
         stm.setInt(1, buttonAmount);
         Querier.GetInstance().Execute(stm);
       } catch (java.sql.SQLException sqlE) {
-        // ErrorManager.ShowError(sqlE.getMessage());
-        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+        ErrorManager.ShowError(sqlE.getMessage());
       }
       PageSwitcher.switchPage(Pages.INFORMATION);
     }));
@@ -248,8 +243,7 @@ public class InformationPage extends JPanel {
     buttonsAddPanel.add(buttonsAddField);
     buttonsAddPanel.add(buttonsAddButton);
 
-    String[] buttonsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSRESET_BUTTON);
-    JLabel buttonsResetButton = new JLabel(buttonsResetText[0], SwingConstants.CENTER);
+    String[] buttonsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSRESET_BUTTON); JLabel buttonsResetButton = new JLabel(buttonsResetText[0], SwingConstants.CENTER);
     buttonsResetButton.setFont(new Font("Times New Roman", Font.BOLD, 18));
     buttonsResetButton.setOpaque(false);
     buttonsResetButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
@@ -262,13 +256,10 @@ public class InformationPage extends JPanel {
       if (choice != JOptionPane.YES_OPTION) 
         return;
       try {
-        String setSql = "UPDATE Supplier SET button_stock = ? WHERE supplier_id = 0;";
-        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
-        stm.setInt(1, 0);
-        Querier.GetInstance().Execute(stm);
+        String setSql = "UPDATE Supplier SET button_stock = 0 WHERE supplier_id = 0;";
+        Querier.GetInstance().Execute(setSql);
       } catch (java.sql.SQLException sqlE) {
-        // ErrorManager.ShowError(sqlE.getMessage());
-        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+        ErrorManager.ShowError(sqlE.getMessage());
       }
       PageSwitcher.switchPage(Pages.INFORMATION);
     }));
@@ -348,13 +339,12 @@ public class InformationPage extends JPanel {
 
       if (choice != JOptionPane.YES_OPTION) 
         return;
-        String setSql = "UPDATE Supplier SET label_stock = label_stock + ? WHERE supplier_id = 0;";
-        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
-        stm.setInt(1, labelAmount);
-        Querier.GetInstance().Execute(stm);
+      String setSql = "UPDATE Supplier SET label_stock = label_stock + ? WHERE supplier_id = 0;";
+      PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+      stm.setInt(1, labelAmount);
+      Querier.GetInstance().Execute(stm);
       } catch (java.sql.SQLException sqlE) {
-        // ErrorManager.ShowError(sqlE.getMessage());
-        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+        ErrorManager.ShowError(sqlE.getMessage());
       }
       PageSwitcher.switchPage(Pages.INFORMATION);
     }));
@@ -376,13 +366,10 @@ public class InformationPage extends JPanel {
 
         if (choice != JOptionPane.YES_OPTION) 
           return;
-        String setSql = "UPDATE Supplier SET label_stock = ? WHERE supplier_id = 0;";
-        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
-        stm.setInt(1, 0);
-        Querier.GetInstance().Execute(stm);
+        String setSql = "UPDATE Supplier SET label_stock = 0 WHERE supplier_id = 0;";
+        Querier.GetInstance().Execute(setSql);
       } catch (java.sql.SQLException sqlE) {
-        // ErrorManager.ShowError(sqlE.getMessage());
-        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+        ErrorManager.ShowError(sqlE.getMessage());
       }
       PageSwitcher.switchPage(Pages.INFORMATION);
     }));
