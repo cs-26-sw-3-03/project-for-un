@@ -1,0 +1,136 @@
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterAll;
+
+public class TestOrderQuerier {
+    
+    @AfterAll
+    static void testResult() {
+        System.out.println("TestOrderQuerier succeeded!");
+    }
+
+    @Test
+    void testCustomerOrder() throws SQLException {
+
+        AttributeValueMap map = new AttributeValueMap();
+        map.Put(Attribute.ID, "OT1");
+        map.Put(Attribute.NAME, "order test product");
+        map.Put(Attribute.MATERIAL_ID, "test-mat");
+        map.Put(Attribute.SIZE, "M");
+        map.Put(Attribute.COUNT, 5);
+        map.Put(Attribute.HIDDEN, false);
+        map.Put(Attribute.CATEGORY, "TEST");
+
+        Product product = ProductQuerier.MakeProduct(map);
+
+        LocalDate date = LocalDate.now();
+        CustomerOrder order = new CustomerOrder(date);
+
+        Transaction transaction1 = new Transaction(product.GetId(), product.GetString(Attribute.ID), product.GetString(Attribute.NAME), 3, new BigDecimal("49.95"));
+
+        order.AddTransaction(transaction1);
+
+        CustomerOrderQuerier querier = new CustomerOrderQuerier();
+
+        CustomerOrder created = querier.MakeOrder(order, OrderStatus.ONGOING);
+
+        CustomerOrder fetched = querier.GetOrder(created.GetId());
+
+        assertNotNull(fetched);
+        assertEquals(created.GetId(), fetched.GetId());
+        assertEquals(OrderStatus.ONGOING, fetched.GetStatus());
+        assertEquals(date, fetched.GetDate());
+
+
+        assertEquals(1, fetched.GetTransactions().size());
+
+        Transaction fetchedTransaction = fetched.GetTransactions().get(0);
+
+        assertEquals(product.GetId(), fetchedTransaction.GetIntId());
+        assertEquals(3, fetchedTransaction.GetCount());
+        assertEquals(new BigDecimal("49.95"), fetchedTransaction.GetPrice());
+    }
+
+    @Test
+    void testDeleteOrder() throws SQLException {
+
+        AttributeValueMap map = new AttributeValueMap();
+        map.Put(Attribute.ID, "OTD1");
+        map.Put(Attribute.NAME, "delete test product");
+        map.Put(Attribute.MATERIAL_ID, "test-mat");
+        map.Put(Attribute.SIZE, "M");
+        map.Put(Attribute.COUNT, 5);
+        map.Put(Attribute.HIDDEN, false);
+        map.Put(Attribute.CATEGORY, "TEST");
+
+        Product product = ProductQuerier.MakeProduct(map);
+
+        LocalDate date = LocalDate.now();
+        CustomerOrder order = new CustomerOrder(date);
+
+        Transaction transaction2 = new Transaction(product.GetId(), product.GetString(Attribute.ID), product.GetString(Attribute.NAME), 3, new BigDecimal("49.95"));
+
+        order.AddTransaction(transaction2);
+
+        CustomerOrderQuerier querier = new CustomerOrderQuerier();
+
+        CustomerOrder created = querier.MakeOrder(order, OrderStatus.ONGOING);
+        int orderId = created.GetId();
+
+        assertNotNull(querier.GetOrder(orderId));
+        assertEquals(1, querier.GetTransactions(orderId).size());
+
+        querier.DeleteOrder(orderId);
+
+        assertNull(querier.GetOrder(orderId));
+        assertTrue(querier.GetTransactions(orderId).isEmpty());
+    }
+
+    @Test
+    void testGroupedTransactions() throws SQLException {
+
+        AttributeValueMap map = new AttributeValueMap();
+        map.Put(Attribute.ID, "OTG1");
+        map.Put(Attribute.NAME, "grouped test product");
+        map.Put(Attribute.MATERIAL_ID, "test-mat");
+        map.Put(Attribute.SIZE, "M");
+        map.Put(Attribute.COUNT, 5);
+        map.Put(Attribute.HIDDEN, false);
+        map.Put(Attribute.CATEGORY, "TEST");
+
+        Product product = ProductQuerier.MakeProduct(map);
+
+        LocalDate date = LocalDate.now();
+        CustomerOrder order = new CustomerOrder(date);
+
+        Transaction transaction3 = new Transaction(product.GetId(), product.GetString(Attribute.ID), product.GetString(Attribute.NAME), 2, new BigDecimal("49.95"));
+
+        Transaction transaction4 = new Transaction(product.GetId(), product.GetString(Attribute.ID), product.GetString(Attribute.NAME), 3, new BigDecimal("49.95"));
+
+
+        order.AddTransaction(transaction3);
+        order.AddTransaction(transaction4);
+
+        CustomerOrderQuerier querier = new CustomerOrderQuerier();
+
+        CustomerOrder created = querier.MakeOrder(order, OrderStatus.ONGOING);
+        CustomerOrder fetched = querier.GetOrder(created.GetId());
+
+        assertNotNull(fetched);
+        assertEquals(1, fetched.GetTransactions().size());
+
+        Transaction groupedTransaction = fetched.GetTransactions().get(0);
+
+        assertEquals(product.GetId(), groupedTransaction.GetIntId());
+        assertEquals(5, groupedTransaction.GetCount());
+        assertEquals(new BigDecimal("49.95"), groupedTransaction.GetPrice());
+    }
+}
