@@ -40,11 +40,10 @@ public class SupplierOrderPage extends OrderPage<SupplierOrder> {
     }
     
     protected OrderPageTable<SupplierOrder> GetTable(OrderQuerier<SupplierOrder> querier, SupplierOrder draftOrder) {
-        //The table has an abstract method that is implemented here, that requests what the table model for the table should be.
+        //The table that should be shown
         return new OrderPageTable<SupplierOrder>(querier, draftOrder, this) {
-        
+            //The model of the table is set by implementing this abstract method
             public SupplierOrderPageTableModel GetTableModel(List<SupplierOrder> orders) {
-            
                 return new SupplierOrderPageTableModel(orders);
             }
         };
