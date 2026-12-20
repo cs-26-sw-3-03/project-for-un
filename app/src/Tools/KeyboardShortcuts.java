@@ -36,7 +36,7 @@ public class KeyboardShortcuts {
           return false;
 
         // Looks at settings to see if the selected products popup should be toggled on or shown until the key is released
-        if (Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE").equals("toggle"))
+        if (!Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE").equals("Hold"))
           return PopupManager.Toggle(Popups.SelectedProduct);
         else 
           return PopupManager.Show(Popups.SelectedProduct);
@@ -79,7 +79,7 @@ public class KeyboardShortcuts {
 
         // if toggle mode is "hold" then hide popup 
         // (as "hold" means the menu is open when the key is being held down, and closes after release).
-        if (!Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE").equals("toggle"))
+        if (Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE").equals("Hold"))
           return PopupManager.Hide(Popups.SelectedProduct);
         return true;
     }
