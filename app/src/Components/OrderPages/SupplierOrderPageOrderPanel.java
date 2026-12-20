@@ -6,11 +6,11 @@ import java.time.LocalDate;
 import java.time.format.*;
 import java.util.*;
 
-public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> {
+public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrder> {
     private JTextField deliveryDate;
     private static final Dimension DELIVERY_DATE_FIELD_SIZE = new Dimension(100, 20);
 
-    public SupplierOrderPageTopPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierOrderPage orderPage, Attribute priceAttribute) {
+    public SupplierOrderPageOrderPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierOrderPage orderPage, Attribute priceAttribute) {
         super(order, querier, orderPage, priceAttribute);
     }
     

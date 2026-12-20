@@ -35,8 +35,8 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
         return new CustomerOrder();
     }
     
-    protected CustomerOrderPageTopPanel GetNewTopPanel(CustomerOrder order) {
-        return new CustomerOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    protected OrderPageTopPanel<CustomerOrder> GetNewTopPanel(CustomerOrder order) {
+        return new CustomerOrderPageOrderPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
     }
     
     protected OrderPageTable<CustomerOrder> GetTable(OrderQuerier<CustomerOrder> querier, CustomerOrder draftOrder) {
