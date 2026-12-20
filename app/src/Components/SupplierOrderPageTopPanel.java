@@ -26,10 +26,9 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
         String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
         
         deliveryDate = new JTextField(order.GetDeliveryDate() == null ? "" : order.GetDeliveryDate().toString());
-        deliveryDate.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
+        deliveryDate.addKeyListener(new KeyAdapter() {
+            public void keyReleased(KeyEvent e) {
                 order.SetDeliveryDate(ReadDeliveryDate());
-                System.out.println("Actioning " + ReadDeliveryDate());
             }
         });
         header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, new Dimension(100, 20)));
