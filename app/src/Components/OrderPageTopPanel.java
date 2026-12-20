@@ -3,6 +3,7 @@
 
 
 import java.awt.*;
+import java.awt.event.*;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,6 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     
     private JLabel orderNumber;
     private JLabel orderDate;
-    private JTextField deliveryDate;
     
     private TableColumn buttonColumn;
     
@@ -60,17 +60,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         
         JPanel header = new JPanel(new WrapLayout(FlowLayout.LEFT));
 
-        String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
-        orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
-        orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel(headerNames[0], orderNumber, new Dimension(50, 20)));
-
-        orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
-        orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel(headerNames[1], orderDate, new Dimension(100, 20)));
-
-        deliveryDate = new JTextField();
-        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, new Dimension(100, 20)));
+        AddTextFieldsToHeader(header);
         
         add(header, BorderLayout.NORTH);
         
@@ -200,7 +190,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     }
     
     //For the text fields at the top
-    private JPanel HeaderTextFieldPanel(String attributeText, JComponent valueField, Dimension valueFieldSize) {
+    protected JPanel HeaderTextFieldPanel(String attributeText, JComponent valueField, Dimension valueFieldSize) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
         panel.add(new JLabel(attributeText));
@@ -212,6 +202,19 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         panel.add(valuePanel);
         return panel;
     }
+    
+    
+    protected void AddTextFieldsToHeader(JPanel header) {
+        String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
+        orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
+        orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
+        header.add(HeaderTextFieldPanel(headerNames[0], orderNumber, new Dimension(50, 20)));
+
+        orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
+        orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
+        header.add(HeaderTextFieldPanel(headerNames[1], orderDate, new Dimension(100, 20)));
+    }
+    
     
     protected abstract O SaveDraft() throws SQLException;
     protected void SaveOrder() throws SQLException {
@@ -244,15 +247,6 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
             e.printStackTrace();
             String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_ORDER_DELETION_FAIL);
             JOptionPane.showMessageDialog(this, errorMessage[0] + e.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
-        }
-    }
-    
-    protected LocalDate ReadDeliveryDate() {
-        try {
-            return LocalDate.parse(deliveryDate.getText().trim());
-        } catch (DateTimeParseException e) {
-            e.printStackTrace();
-            return null;
         }
     }
     

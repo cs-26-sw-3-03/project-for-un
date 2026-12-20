@@ -276,6 +276,7 @@ public abstract class OrderQuerier<O extends Order> {
         Querier querier = Querier.GetInstance();
 
         String sql = GetInsertSql();
+        System.out.println(sql);
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
             InsertToInsertStatement(order, status, stmt);
 

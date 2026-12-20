@@ -26,7 +26,7 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
     
     protected void InsertToUpdateStatement(CustomerOrder order, PreparedStatement stmt) throws SQLException {
         stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
-        stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
+        stmt.setBoolean(2, order.GetStatus() == OrderStatus.COMPLETED);
         stmt.setInt(3, order.GetId());
     }
 

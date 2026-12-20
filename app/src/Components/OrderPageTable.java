@@ -51,7 +51,7 @@ public class OrderPageTable<O extends Order> extends JTable {
                     case ORDER_DATE_COLUMN:
                         return o.GetDate() == null ? "" : o.GetDate();
                     case DELIVERY_DATE_COLUMN:
-                        return o.GetDeliveryDate() == null ? "" : o.GetDeliveryDate();
+                        return null; //o.GetDeliveryDate() == null ? "" : o.GetDeliveryDate();
                     default:
                         return null;
                 }

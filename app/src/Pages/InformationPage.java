@@ -1,4 +1,7 @@
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.BorderLayout;
 import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
@@ -87,14 +90,6 @@ public class InformationPage extends JPanel {
     // Get and calculate inventory values from db:
     // Button count, label count, buy+sell prices in dkk+eur
 
-    // Starts with product count from db.
-    int productCount = 0;
-    try {
-      productCount = ProductQuerier.CountProducts();
-    } catch (java.sql.SQLException sqlE) {
-      sqlE.printStackTrace(System.out);
-    }
-
     int buttonsCount = 0;
     int labelsCount = 0;
     BigDecimal inventoryBuyPriceDk  = new BigDecimal(0);
@@ -103,7 +98,7 @@ public class InformationPage extends JPanel {
     BigDecimal inventorySellPriceEu = new BigDecimal(0);
 
     // QueryConfig for which attributes wanted from db
-    QueryConfig qc = new QueryConfig(0, productCount);
+    QueryConfig qc = new QueryConfig();
     qc.ShowCollection(
         new ArrayList<Attribute>(Arrays.asList(
             Attribute.COUNT, 
@@ -116,7 +111,7 @@ public class InformationPage extends JPanel {
         )));
     try {
       // Get all products from db with specified attributees.
-      Product[] products = ProductQuerier.GetProducts(qc);
+      List<Product> products = ProductQuerier.GetProducts(qc);
       for (Product p : products) {
         int count   = p.GetInt(Attribute.COUNT);
         int buttons = p.GetInt(Attribute.BUTTON_COST);

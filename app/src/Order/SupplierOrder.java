@@ -41,9 +41,9 @@ public class SupplierOrder extends Order {
     public SupplierOrder clone() {
         SupplierOrder out;
         if(super.status == OrderStatus.DRAFT)
-            out = new SupplierOrder(super.date);
+            out = new SupplierOrder(super.date, this.deliveryDate);
         else
-            out = new SupplierOrder(super.id, super.date, super.status == OrderStatus.COMPLETED);
+            out = new SupplierOrder(super.id, super.date, this.deliveryDate, super.status == OrderStatus.COMPLETED);
         
         for (Transaction t : super.transactions)
             out.AddTransaction(t == null ? null : t.clone());
