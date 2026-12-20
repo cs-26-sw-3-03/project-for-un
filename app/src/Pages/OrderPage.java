@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
+import java.util.*;
 
 import javax.swing.*;
 
@@ -91,5 +91,34 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     
     protected O getDraftOrder() {
         return draftOrder;
+    }
+
+    public void AddToDraftOrder(int[] id, int[] count, Attribute priceAttribute){
+        O draft = getDraftOrder();
+
+        for(int i = 0; i < id.length; i++){          
+            Product p = FetchProduct(id[i], priceAttribute);
+                
+            Transaction t = new Transaction(id[i], p.GetString(Attribute.ID), p.GetString(Attribute.NAME), count[i], p.GetDecimal(priceAttribute));
+            
+            draft.AddTransaction(t);
+        }
+        ReloadTopPanel();
+    }
+
+    protected Product FetchProduct(int id, Attribute priceAttribute) {
+        try {
+            Set<Attribute> wantedAttributes = new HashSet<Attribute>();
+            wantedAttributes.add(Attribute.NAME);
+            wantedAttributes.add(Attribute.ID);
+            wantedAttributes.add(priceAttribute);
+        
+            Product product = ProductQuerier.GetProduct(id, wantedAttributes);
+            
+            return product;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }
