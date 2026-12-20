@@ -27,6 +27,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     protected abstract OrderQuerier<O> GetQuerier();
     protected abstract O GetNewDraftOrder();
     protected abstract OrderPageTopPanel<O> GetNewTopPanel(O order);
+    protected abstract OrderPageTable<O> GetTable(OrderQuerier<O> querier, O draftOrder);
     protected abstract O CloneOrder(O order);
     
     public void ResetDraftOrder() {
@@ -45,7 +46,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     }
     
     private void ReloadTableHidden() {
-        table = new OrderPageTable<O>(GetQuerier(), draftOrder, this);
+        table = GetTable(GetQuerier(), draftOrder);
         tablePane.setViewportView(table);
     }
     

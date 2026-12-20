@@ -30,11 +30,21 @@ public class SupplierOrderPage extends OrderPage<SupplierOrder> {
             querier = new SupplierOrderQuerier();
         return querier;
     }
+    
     protected SupplierOrder GetNewDraftOrder() {
         return new SupplierOrder();
     }
+    
     protected SupplierOrderPageTopPanel GetNewTopPanel(SupplierOrder order) {
         return new SupplierOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    }
+    
+    protected OrderPageTable<SupplierOrder> GetTable(OrderQuerier<SupplierOrder> querier, SupplierOrder draftOrder) {
+        return new OrderPageTable<SupplierOrder>(querier, draftOrder, this) {
+            public SupplierOrderPageTableModel GetTableModel(List<SupplierOrder> orders) {
+                return new SupplierOrderPageTableModel(orders);
+            }
+        };
     }
     
     protected SupplierOrder CloneOrder(SupplierOrder order) {

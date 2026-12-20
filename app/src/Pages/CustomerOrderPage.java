@@ -30,11 +30,21 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
             querier = new CustomerOrderQuerier();
         return querier;
     }
+    
     protected CustomerOrder GetNewDraftOrder() {
         return new CustomerOrder();
     }
+    
     protected CustomerOrderPageTopPanel GetNewTopPanel(CustomerOrder order) {
         return new CustomerOrderPageTopPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    }
+    
+    protected OrderPageTable<CustomerOrder> GetTable(OrderQuerier<CustomerOrder> querier, CustomerOrder draftOrder) {
+        return new OrderPageTable<CustomerOrder>(querier, draftOrder, this) {
+            public OrderPageTableModel<CustomerOrder> GetTableModel(List<CustomerOrder> orders) {
+                return new OrderPageTableModel<CustomerOrder>(orders);
+            }
+        };
     }
     
     protected CustomerOrder CloneOrder(CustomerOrder order) {
