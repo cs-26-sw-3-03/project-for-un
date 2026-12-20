@@ -6,11 +6,8 @@ import java.util.HashMap;
 public class CustomTheme {
   public static HashMap<String, HashMap<String, java.awt.Color>> themes = new HashMap<>();
   // Usage: 
-  // HashMap<String, java.awt.Color> themeColors = CustomTheme.getTheme());
-  // Color primary = themeColors.get("primær_baggrund");
+  // Color primary = CustomTheme.GetColor("primær_baggrund");
   // - Se alle farver på app/settings/Temaer.json
-  //
-  // Dependencies: java.util.HashMap;
   //
   // Example: 
   // public class foo extends JPanel {
@@ -19,40 +16,30 @@ public class CustomTheme {
   //     setBackground(CustomTheme.GetColor("primær_baggrund"));
   //
   //     JLabel labelButton = new JLabel("Press me!");
-  //     labelButton.setBackground(themeColors.get("normal_knap_standard"));
+  //     labelButton.setBackground(CustomTheme.GetColor("normal_knap_standard"));
   //
   //     add(labelButton);
   //   }
   // }
   //
-  // Colors:
-  //
-  // Standard & brugerdefineret er lige pt. det samme
-  //
-  // "normal_knap_standard":           "#FFFFFF", Hvid
-  // "normal_knap_fremhævet":          "#FFAAAA", Meget lys rød
-  // "normal_knap_tryk":               "#FF4444", Lidt lys rød
-  // "filter_knap_aktiv_standard":     "#AAFFAA", Meget lys grøn
-  // "filter_knap_aktiv_fremhævet":    "#66FF66", Lidt lys grøn
-  // "filter_knap_aktiv_tryk":         "#11FF11", Grøn
-  // "filter_knap_inaktiv_standard":   "#FFAAAA", Meget lys rød
-  // "filter_knap_inaktiv_fremhævet":  "#FF6666", Forholdsvis lys rød
-  // "filter_knap_inaktiv_tryk":       "#FF1111", Rød
-  // "primær_baggrund":                "#DDDDDD", Meget lys grå
-  // "sekundær_baggrund":              "#BBBBBB", Lidt lys grå
-  // "accent_farve":                   "#BBCCDD", Pastel baby blå(?)
-  //
   
+  // Returns the color from the current preset
   public static java.awt.Color GetColor(String color) {
-    return themes.get(Settings.GetSetting("THEME")).get(color);
+    java.awt.Color c = themes.get(Settings.GetSetting("THEME")).get(color);
+    if (c != null) return c;
+    System.out.println("Cannot get color " + color + " from theme " + Settings.GetSetting("THEME"));
+    return null;
   }
 
+  // Reads the file in resourcees/Temaer.txt which is a custom json-inspired format that is easy to parse
   public static void ReadThemesFromThemefile() {
+    // First tries to get file
     String data = "";
     Path path = Path.of("resources/Temaer.txt");
     if (!Files.exists(path)) return;
 
     try {
+      // try to read the file and write the file into the string 'data'
       data = new String(Files.readString(path));
     } catch (java.io.IOException e) {
       ErrorManager.ShowError("Temaer.txt kunne ikke findes");
@@ -60,6 +47,7 @@ public class CustomTheme {
       return;
     }
 
+    // remove "pretty-fying" characters
     data = data.replace(" ", "");
     data = data.replace("\n", "");
     data = data.replace("\r", "");
@@ -67,25 +55,28 @@ public class CustomTheme {
     data = data.replace(",", "");
     data = data.replace("\"\"", "\"");
 
+    // Splits into seperate themes
     String[] dataPiece = data.split("[{//}]");
     int i = 0;
     String themeName = "";
+    // Loops over each theme
     for (String wholeThemeString: dataPiece) {
       // Differentiate between themeName and themeMap
+      // Basically just switching between reading themeName and themeMap between each iteration
       if (i++%2==0) {
         themeName = wholeThemeString.replace("\"","");
         continue;
       }
       HashMap<String, java.awt.Color> colorMap = new HashMap<>();
 
-      //Replace " 's around the string
+      // Remove unnecessary " 's which is "clamping" around the entire datapiece 
       wholeThemeString = wholeThemeString.substring(1, wholeThemeString.length()-1);
       String[] themePieces = wholeThemeString.split("[\"]");
 
       int j = 0;
       String colorName = "";
       for (String colorPiece: themePieces) {
-        // Differentiate between colorName and colorValue
+        // Differentiate between colorName and colorValue, same principle as last modulo operation
         if (j++%2==0) {
           colorName = colorPiece;
           continue;

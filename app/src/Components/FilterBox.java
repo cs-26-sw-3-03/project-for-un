@@ -96,12 +96,14 @@ public class FilterBox extends JPanel {
         JPanel southPanel = new JPanel(new BorderLayout());
         JPanel filterButtonsPanel = new JPanel(new BorderLayout());
 
-        JButton saveButton = new JButton("Gem");
+        String[] saveButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRESETBOX_SAVEBUTTON);
+        JButton saveButton = new JButton(saveButtonText[0]);
         saveButton.addMouseListener(new ButtonListener(saveButton, "godkend", (e) -> {
             Save();
         }));
         
-        JButton deleteButton = new JButton("Slet");
+        String[] deleteButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_PRESETBOX_DELETEBUTTON);
+        JButton deleteButton = new JButton(deleteButtonText[0]);
         deleteButton.addMouseListener(new ButtonListener(deleteButton, (e) -> {
             FilterManager.GetInstance().RemoveCurrentPreset();
             HomePage.GetInstance().ReloadFilterPanel();
@@ -125,7 +127,7 @@ public class FilterBox extends JPanel {
             //The panel responsible for showing name and input panel and such of one attribute
             JPanel attributePanel = new JPanel(new BorderLayout());
             
-            JLabel nameLabel = new JLabel(AttributeDescriber.DkNameOf(attribute), SwingConstants.RIGHT);
+            JLabel nameLabel = new JLabel(AttributeDescriber.NameOf(attribute), SwingConstants.RIGHT);
             nameLabel.setPreferredSize(new Dimension(FILTER_INPUT_WIDTH, FILTER_INPUT_HEIGHT));
             nameLabel.addMouseListener(new RadioButtonListener(nameLabel, buttonSet, (active) -> {
                 FilterBox box = FilterBox.GetInstance();
