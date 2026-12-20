@@ -8,6 +8,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.*;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.lang.Throwable;
 import javax.swing.*;
 import javax.swing.border.*;
@@ -59,22 +60,18 @@ public class InformationPage extends JPanel {
 
 
     // Get and calculate inventory values from db:
-    // Button count, label count, buy+sell prices in dkk+eur
-
-    int buttonsCount = 0;
-    int labelsCount = 0;
+    // buy+sell prices in dkk+eur
     BigDecimal inventoryBuyPriceDk  = new BigDecimal(0);
     BigDecimal inventoryBuyPriceEu  = new BigDecimal(0);
     BigDecimal inventorySellPriceDk = new BigDecimal(0);
     BigDecimal inventorySellPriceEu = new BigDecimal(0);
+    Boolean pricesFailed = false;
 
     // QueryConfig for which attributes wanted from db
     QueryConfig qc = new QueryConfig();
     qc.ShowCollection(
         new ArrayList<Attribute>(Arrays.asList(
             Attribute.COUNT, 
-            Attribute.BUTTON_COST, 
-            Attribute.LABEL_COST,
             Attribute.BUY_PRICE_DKK,
             Attribute.SELL_PRICE_DKK,
             Attribute.BUY_PRICE_EUR,
@@ -85,16 +82,12 @@ public class InformationPage extends JPanel {
       List<Product> products = ProductQuerier.GetProducts(qc);
       for (Product p : products) {
         int count   = p.GetInt(Attribute.COUNT);
-        int buttons = p.GetInt(Attribute.BUTTON_COST);
-        int labels  = p.GetInt(Attribute.LABEL_COST);
         BigDecimal sellEu  = p.GetDecimal(Attribute.SELL_PRICE_EUR);
         BigDecimal sellDk  = p.GetDecimal(Attribute.SELL_PRICE_DKK);
         BigDecimal buyEu   = p.GetDecimal(Attribute.BUY_PRICE_EUR);
         BigDecimal buyDk   = p.GetDecimal(Attribute.BUY_PRICE_DKK);
 
         // Calculates counts+costs with count of said product multiplied with its' values.
-        buttonsCount          += count * buttons;
-        labelsCount           += count * labels;
         inventoryBuyPriceDk   = inventoryBuyPriceDk .add(buyDk.multiply(BigDecimal.valueOf(count)));
         inventoryBuyPriceEu   = inventoryBuyPriceEu .add(buyEu.multiply(BigDecimal.valueOf(count)));
         inventorySellPriceDk  = inventorySellPriceDk.add(sellDk.multiply(BigDecimal.valueOf(count)));
@@ -103,8 +96,6 @@ public class InformationPage extends JPanel {
     } catch (java.sql.SQLException sqlE) {
       // Error handling - defaults all values to 0 and marks panels with red background.
       ErrorManager.ShowError(sqlE.getMessage());
-      buttonsCount = 0;
-      labelsCount = 0;
       inventoryBuyPriceDk = new BigDecimal(0);
       inventoryBuyPriceEu = new BigDecimal(0);
       inventorySellPriceDk = new BigDecimal(0);
@@ -114,6 +105,7 @@ public class InformationPage extends JPanel {
       buyStockPanel.setBackground(Color.RED);
       sellStockPanel.setBackground(Color.RED);
       sqlE.printStackTrace(System.out);
+      pricesFailed = true;
     }
     // Puts values into the labels
 
@@ -131,16 +123,18 @@ public class InformationPage extends JPanel {
     // VALUES
     JLabel buyEuStockLabel = standardLabel();
     JLabel buyDkStockLabel = standardLabel();
+    buyEuStockLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
+    buyDkStockLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
 
 
     // INSERTING VALUES
     String[] buyEuLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_FAIL);
     String[] buyDkLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_FAIL);
 
-    buyEuStockLabel.setText(inventoryBuyPriceEu.compareTo(new BigDecimal(0)) == 0
-        ? buyEuLabelFailText[0] : inventoryBuyPriceEu.toPlainString());
-    buyDkStockLabel.setText(inventoryBuyPriceDk.compareTo(new BigDecimal(0)) == 0
-        ? buyDkLabelFailText[0] : inventoryBuyPriceDk.toPlainString());
+    buyEuStockLabel.setText(pricesFailed ? buyEuLabelFailText[0]
+        : inventoryBuyPriceEu.compareTo(new BigDecimal(0)) == 0 ? buyEuLabelFailText[1] : inventoryBuyPriceEu.toPlainString());
+    buyDkStockLabel.setText(pricesFailed ? buyDkLabelFailText[0]
+        : inventoryBuyPriceDk.compareTo(new BigDecimal(0)) == 0 ? buyDkLabelFailText[1] : inventoryBuyPriceDk.toPlainString());
 
     // SWINGIN'
     buyStockPanel.add(buyEuStockName);
@@ -164,14 +158,15 @@ public class InformationPage extends JPanel {
     // VALUES
     JLabel sellEuStockLabel = standardLabel();
     JLabel sellDkStockLabel = standardLabel();
+    sellEuStockLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
+    sellDkStockLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
 
     String[] sellDkLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_FAIL);
     String[] sellEuLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_FAIL);
-    sellEuStockLabel.setText(inventorySellPriceEu.compareTo(new BigDecimal(0)) == 0
-        ? sellEuLabelFailText[0] : inventorySellPriceEu.toPlainString());
-
-    sellDkStockLabel.setText(inventorySellPriceDk.compareTo(new BigDecimal(0)) == 0
-        ? sellDkLabelFailText[0] : inventorySellPriceDk.toPlainString());
+    sellEuStockLabel.setText(pricesFailed ? sellEuLabelFailText[0]
+        : inventorySellPriceEu.compareTo(new BigDecimal(0)) == 0 ? sellEuLabelFailText[1] : inventorySellPriceEu.toPlainString());
+    sellDkStockLabel.setText(pricesFailed ? sellDkLabelFailText[0]
+        : inventorySellPriceDk.compareTo(new BigDecimal(0)) == 0 ? sellDkLabelFailText[1] : inventorySellPriceDk.toPlainString());
 
     // SWINGIN'
     sellStockPanel.add(sellEuStockName);
@@ -191,6 +186,22 @@ public class InformationPage extends JPanel {
     // | Amount  | Reset   | Add amount |
     // |--------------------------------|
 
+    int labelsCount = 0;
+    int buttonsCount = 0;
+    Boolean consumableCountError = false;
+    try {
+      String sql = "SELECT label_stock AS labelsCount, button_stock AS buttonsCount FROM Supplier WHERE supplier_id=0;";
+      ResultSet res = Querier.GetInstance().ExecuteQuery(sql);
+      while (res.next()) {
+        labelsCount = res.getInt("labelsCount");
+        buttonsCount = res.getInt("buttonsCount");
+      }
+    } catch (java.sql.SQLException sqlE) {
+      ErrorManager.ShowError(sqlE.getMessage());
+      consumableCountError = true;
+    }
+
+
     // HEADER
     JLabel buttonsName = standardName();
     String[] buttonsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_LABEL);
@@ -202,16 +213,19 @@ public class InformationPage extends JPanel {
     GridBagConstraints buttonsGbc = new GridBagConstraints();
     // PANEL 1: AMOUNT
     JLabel buttonsLabel = dualLineStandardLabel();
+    buttonsLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
     String[] buttonsLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_FAIL);
-    buttonsLabel.setText(buttonsCount == 0 ? buttonsLabelFailText[0] : String.valueOf(buttonsCount));
+    buttonsLabel.setText(consumableCountError ? buttonsLabelFailText[0] : String.valueOf(buttonsCount));
 
     // PANEL 2: ADD AMOUNT
     JPanel buttonsAddPanel = new JPanel(new GridLayout(2,1,6,6));
     JTextField buttonsAddField = new IntTextField("0");
+    buttonsAddField.setFont(new Font("Times New Roman", Font.BOLD, 18));
     buttonsAddField.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
 
     String[] buttonsAddText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSADD_BUTTON);
     JLabel buttonsAddButton = new JLabel(buttonsAddText[0], SwingConstants.CENTER);
+    buttonsAddButton.setFont(new Font("Times New Roman", Font.BOLD, 18));
     buttonsAddButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     buttonsAddButton.setOpaque(false);
     buttonsAddButton.addMouseListener(new ButtonListener(buttonsAddButton, "primær", e -> {
@@ -229,11 +243,12 @@ public class InformationPage extends JPanel {
         String setSql = "UPDATE Supplier SET button_stock = button_stock + ? WHERE supplier_id = 0;";
         PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
         stm.setInt(1, buttonAmount);
-        Querier.GetInstance().ExecuteNoCommit(stm);
+        Querier.GetInstance().Execute(stm);
       } catch (java.sql.SQLException sqlE) {
         // ErrorManager.ShowError(sqlE.getMessage());
         JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
       }
+      PageSwitcher.switchPage(Pages.INFORMATION);
     }));
 
     buttonsAddPanel.add(buttonsAddField);
@@ -241,18 +256,27 @@ public class InformationPage extends JPanel {
 
     String[] buttonsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSRESET_BUTTON);
     JLabel buttonsResetButton = new JLabel(buttonsResetText[0], SwingConstants.CENTER);
+    buttonsResetButton.setFont(new Font("Times New Roman", Font.BOLD, 18));
     buttonsResetButton.setOpaque(false);
     buttonsResetButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     buttonsResetButton.addMouseListener(new ButtonListener(buttonsResetButton, "primær", e -> {
+      String[] buttonsResetConfirmText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_RESET_OPTIONS);
+      UIManager.put("OptionPane.yesButtonText", buttonsResetConfirmText[0]); // Yes option
+      UIManager.put("OptionPane.noButtonText", buttonsResetConfirmText[1]); // No option
+      int choice = JOptionPane.showConfirmDialog(this, buttonsResetConfirmText[2], buttonsResetConfirmText[3], JOptionPane.YES_NO_OPTION);
+
+      if (choice != JOptionPane.YES_OPTION) 
+        return;
       try {
         String setSql = "UPDATE Supplier SET button_stock = ? WHERE supplier_id = 0;";
         PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
         stm.setInt(1, 0);
-        Querier.GetInstance().ExecuteNoCommit(stm);
+        Querier.GetInstance().Execute(stm);
       } catch (java.sql.SQLException sqlE) {
         // ErrorManager.ShowError(sqlE.getMessage());
         JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
       }
+      PageSwitcher.switchPage(Pages.INFORMATION);
     }));
 
     // GridBagConstraints settings
@@ -295,16 +319,20 @@ public class InformationPage extends JPanel {
     GridBagConstraints labelsGbc = new GridBagConstraints();
     // PANEL 1: AMOUNT
     JLabel labelsLabel = dualLineStandardLabel();
+    labelsLabel.setFont(new Font("Times New Roman", Font.BOLD, 18));
+
     String[] labelsLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_FAIL);
-    labelsLabel.setText(labelsCount == 0 ? labelsLabelFailText[0] : String.valueOf(labelsCount));
+    labelsLabel.setText(consumableCountError ? labelsLabelFailText[0] : String.valueOf(labelsCount));
 
     // PANEL 2: ADD AMOUNT
     JPanel labelsAddPanel = new JPanel(new GridLayout(2,1,6,6));
     JTextField labelsAddField = new IntTextField("0");
+    labelsAddField.setFont(new Font("Times New Roman", Font.BOLD, 18));
     labelsAddField.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
 
     String[] labelsAddText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSADD_BUTTON);
     JLabel labelsAddButton = new JLabel(labelsAddText[0], SwingConstants.CENTER);
+    labelsAddButton.setFont(new Font("Times New Roman", Font.BOLD, 18));
     labelsAddButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     labelsAddButton.setOpaque(false);
     labelsAddButton.addMouseListener(new ButtonListener(labelsAddButton, "primær", e -> {
@@ -319,14 +347,22 @@ public class InformationPage extends JPanel {
       labelsAddField.setText("0");
 
       try {
+      String[] labelsResetConfirmText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_RESET_OPTIONS);
+      UIManager.put("OptionPane.yesButtonText", labelsResetConfirmText[0]); // Yes option
+      UIManager.put("OptionPane.noButtonText", labelsResetConfirmText[1]); // No option
+      int choice = JOptionPane.showConfirmDialog(this, labelsResetConfirmText[2], labelsResetConfirmText[3], JOptionPane.YES_NO_OPTION);
+
+      if (choice != JOptionPane.YES_OPTION) 
+        return;
         String setSql = "UPDATE Supplier SET label_stock = label_stock + ? WHERE supplier_id = 0;";
         PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
         stm.setInt(1, labelAmount);
-        Querier.GetInstance().ExecuteNoCommit(stm);
+        Querier.GetInstance().Execute(stm);
       } catch (java.sql.SQLException sqlE) {
         // ErrorManager.ShowError(sqlE.getMessage());
         JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
       }
+      PageSwitcher.switchPage(Pages.INFORMATION);
     }));
 
     labelsAddPanel.add(labelsAddField);
@@ -334,18 +370,27 @@ public class InformationPage extends JPanel {
 
     String[] labelsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSRESET_BUTTON);
     JLabel labelsResetButton = new JLabel(labelsResetText[0], SwingConstants.CENTER);
+    labelsResetButton.setFont(new Font("Times New Roman", Font.BOLD, 18));
     labelsResetButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     labelsResetButton.setOpaque(false);
     labelsResetButton.addMouseListener(new ButtonListener(labelsResetButton, "primær", e -> {
       try {
+        String[] labelsResetConfirmText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_RESET_OPTIONS);
+        UIManager.put("OptionPane.yesButtonText", labelsResetConfirmText[0]); // Yes option
+        UIManager.put("OptionPane.noButtonText", labelsResetConfirmText[1]); // No option
+        int choice = JOptionPane.showConfirmDialog(this, labelsResetConfirmText[2], labelsResetConfirmText[3], JOptionPane.YES_NO_OPTION);
+
+        if (choice != JOptionPane.YES_OPTION) 
+          return;
         String setSql = "UPDATE Supplier SET label_stock = ? WHERE supplier_id = 0;";
         PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
         stm.setInt(1, 0);
-        Querier.GetInstance().ExecuteNoCommit(stm);
+        Querier.GetInstance().Execute(stm);
       } catch (java.sql.SQLException sqlE) {
         // ErrorManager.ShowError(sqlE.getMessage());
         JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
       }
+      PageSwitcher.switchPage(Pages.INFORMATION);
     }));
 
     // GridBagConstraints settings
@@ -389,6 +434,7 @@ public class InformationPage extends JPanel {
     // With actionlistener for overwriting with other option.
     String[] toggleOptionsName = TranslateModule.GetTranslatedString(TranslateModule.Text.SETTING_SELECTED_PRODUCT_OPENING_TYPES);
     JComboBox toggleModesDropdown = new JComboBox(toggleOptionsName);
+    toggleModesDropdown.setFont(new Font("Times New Roman", Font.BOLD, 18));
     toggleModesDropdown.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     toggleModesDropdown.setSelectedItem(Settings.GetSetting("SELECTED_PRODUCTS_TOGGLE_MODE"));
     toggleModesDropdown.addActionListener(e -> {
@@ -413,6 +459,7 @@ public class InformationPage extends JPanel {
     // JComboBox dropdown with language options (saved in settings file)
     String[] languageOptions = TranslateModule.GetTranslatedString(TranslateModule.Text.SETTING_LANGUAGE_OPTIONS);
     JComboBox languageOptionsDropdown = new JComboBox(languageOptions);
+    languageOptionsDropdown.setFont(new Font("Times New Roman", Font.BOLD, 18));
     languageOptionsDropdown.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     languageOptionsDropdown.setSelectedItem(Settings.GetSetting("LANGUAGE"));
     languageOptionsDropdown.addActionListener(e -> {
