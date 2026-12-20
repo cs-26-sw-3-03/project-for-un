@@ -194,10 +194,10 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
         panel.add(new JLabel(attributeText));
+        panel.add(Box.createHorizontalStrut(5), BorderLayout.WEST);
         JPanel valuePanel = new JPanel(new BorderLayout());
         valuePanel.setPreferredSize(valueFieldSize);
         valuePanel.setBackground(new Color(211, 211, 211));
-        valuePanel.add(Box.createHorizontalStrut(5), BorderLayout.WEST);
         valuePanel.add(valueField, BorderLayout.CENTER);
         panel.add(valuePanel);
         return panel;
