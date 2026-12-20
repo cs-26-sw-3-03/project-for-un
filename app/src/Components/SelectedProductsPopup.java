@@ -18,7 +18,7 @@ public class SelectedProductsPopup extends JPanel {
   final static int PRODUCTS_MARGIN = FONT_SIZE * 2 + 10;
   final static int PRODUCT_WIDTH = (int) (PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE + PRODUCT_AMOUNT_TEXTFIELD_COLUMNS * FONT_SIZE + PRODUCT_TO_AMOUNT_DISTANCE * 2); //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
 
-  final static Font PRODUCT_FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
+  final static Font PRODUCT_FONT = new Font("Times New Roman", Font.PLAIN, FONT_SIZE);
   final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, (int) (FONT_SIZE * 0.8));
   final static Font SMALL_BUTTON_FONT = new Font("Calibri", Font.BOLD, (int) (FONT_SIZE * 0.6));
 
@@ -54,16 +54,13 @@ public class SelectedProductsPopup extends JPanel {
 
   private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, int amount){
     if(amount < 1) { // i.e. no products selected
-      JLabel warningText = new JLabel();
-      warningText.setText("Tilføj produker ved at bruge makerknappen i venstre side af 'Produker'-siden");
-      warningText.setFont(new Font("times new roman", Font.BOLD, FONT_SIZE));
-      warningText.setForeground(Color.WHITE);
-
-      productsLayout.putConstraint(SpringLayout.WEST, warningText, FIRST_PRODUCT_X_AXIS, SpringLayout.WEST, productsPanel);
-      productsLayout.putConstraint(SpringLayout.NORTH, warningText, FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
+      String[] warningText = TranslateModule.GetTranslatedString(TranslateModule.Text.MARKEDLIST_NO_MARKED_FAIL);
+      JLabel warningLabel = new JLabel(warningText[0], SwingConstants.CENTER);
+      warningLabel.setFont(new Font("Times New Roman", Font.BOLD, 28));
+      warningLabel.setForeground(Color.WHITE);
 
       productsPanel.setLayout(new BorderLayout());
-      productsPanel.add(warningText, BorderLayout.NORTH);
+      productsPanel.add(warningLabel, BorderLayout.CENTER);
       return;
     }
 
@@ -229,7 +226,8 @@ public class SelectedProductsPopup extends JPanel {
   private JPanel CreateButtonPanel(){
     JPanel buttonPanel = new JPanel();
 
-    JButton returnButton = new JButton("Tilbage");
+    String[] returnText = TranslateModule.GetTranslatedString(TranslateModule.Text.MARKEDLIST_RETURN);
+    JButton returnButton = new JButton(returnText[0]);
     returnButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
@@ -238,7 +236,8 @@ public class SelectedProductsPopup extends JPanel {
 
     });
 
-    JButton costumerButton = new JButton("Tilføj til kundeordre");
+    String[] toCustomerText = TranslateModule.GetTranslatedString(TranslateModule.Text.MARKEDLIST_ADD_CUSTOMERORDER);
+    JButton costumerButton = new JButton(toCustomerText[0]);
     costumerButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
@@ -254,7 +253,8 @@ public class SelectedProductsPopup extends JPanel {
 
     });
 
-    JButton supplierButton = new JButton("Tilføj til leverandørordre");
+    String[] toSupplierText = TranslateModule.GetTranslatedString(TranslateModule.Text.MARKEDLIST_ADD_SUPPLIERORDER);
+    JButton supplierButton = new JButton(toSupplierText[0]);
     supplierButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {

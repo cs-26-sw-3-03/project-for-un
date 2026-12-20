@@ -79,6 +79,11 @@ public class TranslateModule {
     ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON,
     ORDERPAGES_EDITABLE_DELETE_BUTTON,
     ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON,
+
+    MARKEDLIST_NO_MARKED_FAIL,
+    MARKEDLIST_RETURN,
+    MARKEDLIST_ADD_CUSTOMERORDER,
+    MARKEDLIST_ADD_SUPPLIERORDER
   }
 
   public static String[] GetTranslatedString(Text name) {
@@ -198,6 +203,14 @@ public class TranslateModule {
         return new String[] {"Ja", "Nej", "Er du sikker på, at du vil nulstille antal knapper for leverandøren?", "Bekræftelse"};
       case INFORMATION_LABELSCOUNT_RESET_OPTIONS:
         return new String[] {"Ja", "Nej", "Er du sikker på, at du vil nulstille antal etiketter for leverandøren?", "Bekræftelse"};
+      case Text.MARKEDLIST_NO_MARKED_FAIL:
+        return new String [] {"Tilføj produker ved at bruge makerknappen i venstre side af 'Produker'-siden"};
+      case Text.MARKEDLIST_RETURN:
+        return new String [] {"Tilbage"};
+      case Text.MARKEDLIST_ADD_CUSTOMERORDER:
+        return new String [] {"Tilføj til en kunde-ordre"};
+      case Text.MARKEDLIST_ADD_SUPPLIERORDER:
+        return new String [] {"Tilføj til en leverandør-ordre"};  
       default:
         return new String[] {"DIALOG EKSISTERER IKKE"};
     }
@@ -307,6 +320,14 @@ public class TranslateModule {
         return new String[] {"Yes", "No", "Are you sure you want to reset buttons count for the supplier?", "Confirmation"};
       case INFORMATION_LABELSCOUNT_RESET_OPTIONS:
         return new String[] {"Yes", "No", "Are you sure you want to reset labels count for the supplier?", "Confirmation"};
+      case Text.MARKEDLIST_NO_MARKED_FAIL:
+        return new String [] {"Add products by marking them on the 'Products' page"};
+      case Text.MARKEDLIST_RETURN:
+        return new String [] {"Back"};
+      case Text.MARKEDLIST_ADD_CUSTOMERORDER:
+        return new String [] {"Add to a customer order"};
+      case Text.MARKEDLIST_ADD_SUPPLIERORDER:
+        return new String [] {"Add to a supplier order"};  
       default:
         return new String[] {"DIALOG DOESN'T EXIST"};
     }
