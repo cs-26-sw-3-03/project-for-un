@@ -65,7 +65,11 @@ tasks.named<Test>("test") {
     systemProperty("database.path", layout.buildDirectory.file("test-database/Database").get().asFile.path)
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
-    testLogging { showStandardStreams = true }
+    testLogging { 
+        showStandardStreams = true 
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        events("standardOut", "standardError", "passed", "skipped", "failed")
+        }
     outputs.upToDateWhen { false }
 }
 
