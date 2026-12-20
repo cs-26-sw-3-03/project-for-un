@@ -73,6 +73,11 @@ public class TranslateModule {
     ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON,
     ORDERPAGES_EDITABLE_DELETE_BUTTON,
     ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON,
+
+    MARKEDLIST_NO_MARKED_FAIL,
+    MARKEDLIST_RETURN,
+    MARKEDLIST_ADD_CUSTOMERORDER,
+    MARKEDLIST_ADD_SUPPLIERORDER
   }
 
   public static String[] GetTranslatedString(Text name) {
@@ -184,6 +189,14 @@ public class TranslateModule {
         return new String[] {"Ingen produkter med salgspris eller fejl i optælling af databasen"};
       case Text.INFORMATION_SELL_EU_FAIL:
         return new String[] {"Ingen produkter med salgspris eller fejl i optælling af databasen"};
+      case Text.MARKEDLIST_NO_MARKED_FAIL:
+        return new String [] {"Tilføj produker ved at bruge makerknappen i venstre side af 'Produker'-siden"};
+      case Text.MARKEDLIST_RETURN:
+        return new String [] {"Tilbage"};
+      case Text.MARKEDLIST_ADD_CUSTOMERORDER:
+        return new String [] {"Tilføj til en kunde-ordre"};
+      case Text.MARKEDLIST_ADD_SUPPLIERORDER:
+        return new String [] {"Tilføj til en leverandør-ordre"};
       default:
         return new String[] {"DIALOG EKSISTERER IKKE"};
     }
@@ -281,6 +294,14 @@ public class TranslateModule {
         return new String[] {"No products with a buy price or error in counting in database."};
       case Text.INFORMATION_SELL_DK_FAIL: case Text.INFORMATION_SELL_EU_FAIL:
         return new String[] {"No products with a sell price or error in counting in database."};
+      case Text.MARKEDLIST_NO_MARKED_FAIL:
+        return new String [] {"Add products by marking them on the 'Products' page"};
+      case Text.MARKEDLIST_RETURN:
+        return new String [] {"Back"};
+      case Text.MARKEDLIST_ADD_CUSTOMERORDER:
+        return new String [] {"Add to a customer order"};
+      case Text.MARKEDLIST_ADD_SUPPLIERORDER:
+        return new String [] {"Add to a supplier order"};
       default:
         return new String[] {"DIALOG DOESN'T EXIST"};
     }

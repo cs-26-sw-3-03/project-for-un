@@ -81,8 +81,7 @@ public class HighlightManager {
 		try {
 			return ProductQuerier.GetProduct(product, set).GetString(Attribute.ID);
     } catch (java.sql.SQLException e) {
-        System.out.println(e);
-        ErrorManager.ShowError("Databasen fejlede med at give productets stringId.");
+        ErrorManager.ShowError(e.getMessage());
 		    return null;
         }
 	}
