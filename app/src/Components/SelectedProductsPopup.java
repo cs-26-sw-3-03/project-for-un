@@ -49,8 +49,8 @@ public class SelectedProductsPopup extends JPanel {
     
     add(scrollPane, BorderLayout.CENTER);
     add(buttonPanel, BorderLayout.SOUTH);
-
   }
+
 
   private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, int amount){
     if(amount < 1) { // i.e. no products selected
@@ -97,6 +97,7 @@ public class SelectedProductsPopup extends JPanel {
     CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);      
   }
 
+
   private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, int[] intIds){
     for(int number = 0; number < productsArr.length; number++){
       final int i = number;// used to make number effectively final. needed for line 12 and line 30 of this function
@@ -115,8 +116,8 @@ public class SelectedProductsPopup extends JPanel {
 
           PopupManager.Hide(Popups.SelectedProduct);
 
-          if(Main.GetCurrentPage() == Pages.HOME_PAGE) PageSwitcher.switchPage(Main.GetCurrentPage());  //reloads homepage to avoid highlighted products being 
-                                                                                                        //different in Homepage compared to the popup.
+          if(Main.GetCurrentPage() == Pages.HOME_PAGE)      //reloads homepage to avoid highlighted products being 
+            PageSwitcher.switchPage(Main.GetCurrentPage()); //different in Homepage compared to the popup.
           PopupManager.Show(Popups.SelectedProduct);
           }
       });
@@ -207,6 +208,7 @@ public class SelectedProductsPopup extends JPanel {
           
   }
 
+
   private void IncreaseProductCount(IntTextField productsAmount, int intId){
     int count = Integer.parseInt(productsAmount.getText());
     count++;
@@ -214,12 +216,15 @@ public class SelectedProductsPopup extends JPanel {
     productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intId)));
   }
 
+
   private void DecreaseProductCount(IntTextField productsAmount, int intId){
     int count = Integer.parseInt(productsAmount.getText());
-    if (count > 0) count--;
+    if (count > 0) 
+      count--;
     HighlightManager.AddProduct(intId, count);
     productsAmount.setText(Integer.toString(HighlightManager.GetAmount(intId)));
   }
+
 
   private JPanel CreateButtonPanel(){
     JPanel buttonPanel = new JPanel();

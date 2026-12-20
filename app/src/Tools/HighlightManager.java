@@ -17,7 +17,7 @@ public class HighlightManager {
 	/* RemoveProduct
 	Removes a product from hashMap with the given row
 	*/
-	public static void RemoveProduct(Integer id){
+	public static void RemoveProduct(int id){
 		productAmountMap.remove(id);
 	}
 
@@ -25,14 +25,14 @@ public class HighlightManager {
 	Checks if the given intId is contained in the hashmap.
 	Returns true, if true, false if false.
 	*/
-	public static boolean Exists(Integer id){
+	public static boolean Exists(int id){
     return productAmountMap.containsKey(id);
 	}
 					
 	/* GetAmount
 	Returns the amount of a product associated with the given intId.
 	*/
-	public static Integer GetAmount(Integer id){
+	public static Integer GetAmount(int id){
 		return productAmountMap.get(id);
 	}
 										
@@ -74,7 +74,7 @@ public class HighlightManager {
 	/* ToStringId
 		Returns the intId associated with the given intId
 	*/
-	public static String ToStringId(Integer product){
+	public static String ToStringId(int product){
 		HashSet<Attribute> set = new HashSet<Attribute>();
 		set.add(Attribute.ID);
 

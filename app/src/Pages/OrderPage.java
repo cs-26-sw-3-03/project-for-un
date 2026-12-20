@@ -105,7 +105,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
         ReloadTopPanel();
     }
 
-    protected Product FetchProduct(Integer id, Attribute priceAttribute) {
+    protected Product FetchProduct(int id, Attribute priceAttribute) {
         try {
             Set<Attribute> wantedAttributes = new HashSet<Attribute>();
             wantedAttributes.add(Attribute.NAME);

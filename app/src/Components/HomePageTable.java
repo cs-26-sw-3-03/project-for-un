@@ -95,7 +95,7 @@ public class HomePageTable extends JTable {
             
             public Object getValueAt(int row, int col) {
                 if(col == 0)
-                    return HighlightManager.GetAmount(fProducts[row].GetId());
+                    return HighlightManager.GetAmount(fProducts.get(row).GetId());
                 if(col > attributeList.size())
                     return fProducts.get(row).GetId();
                 return fProducts.get(row).GetObject(attributeList.get(col - LEFT_COL_COUNT));
