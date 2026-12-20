@@ -100,15 +100,4 @@ public class HighlightManager {
 		}
 		return arr;
 	}
-
-	/* ProductsDebug
-	Debug function, prints out all the intIds contained in the hashMap
-	*/
-	public static void ProductsDebug(){
-		System.out.println(" ");
-		for (Integer i : productAmountMap.keySet()){
-			System.out.println(i);
-		}
-		System.out.println("/");
-	}
 }
