@@ -211,7 +211,6 @@ public class ProductQuerier {
         
         sql += "ORDER BY ";
         sql = AddAttributeNamesToSQL(sql, config.GetSortMap().keySet(), ((a) -> {return config.IsAscending(a) ? " ASC, " : " DESC, ";}));   
-        //Remove the last comma
         sql += " int_id ASC;";
         
         List<Product> out = new ArrayList<Product>();
