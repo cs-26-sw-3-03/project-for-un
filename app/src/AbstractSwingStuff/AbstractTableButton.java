@@ -16,8 +16,8 @@ public abstract class AbstractTableButton extends AbstractCellEditor implements 
     }
     
     public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focus, final int row, final int column) {
-        JPanel p = new JPanel();
-        p.add(new JLabel(buttonText));
+        JPanel p = new JPanel(new BorderLayout());
+        p.add(new JLabel(buttonText, JLabel.CENTER));
         return p;
     }
     
