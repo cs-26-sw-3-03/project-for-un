@@ -14,9 +14,9 @@ public class SelectedProductsPopup extends JPanel {
   final static int PRODUCT_AMOUNT_TEXTFIELD_COLUMNS = 2;
   final static int PRODUCT_TO_AMOUNT_DISTANCE = 5;
   final static int FONT_SIZE = 20;
-  final static int ROW_AMOUNT = 11;
+  final static int ROW_AMOUNT = 9;
   final static int PRODUCTS_MARGIN = FONT_SIZE * 2 + 10;
-  final static int PRODUCT_WIDTH = (int) (PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE * 1.3); //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
+  final static int PRODUCT_WIDTH = (int) (PRODUCT_TEXTFIELD_COLUMNS * FONT_SIZE + PRODUCT_AMOUNT_TEXTFIELD_COLUMNS * FONT_SIZE + PRODUCT_TO_AMOUNT_DISTANCE * 2); //eyeballing :) //width *should* work based on font size and textfield column amount, hopefully.
 
   final static Font PRODUCT_FONT = new Font("times new roman", Font.PLAIN, FONT_SIZE);
   final static Font BUTTON_FONT = new Font("Calibri", Font.BOLD, (int) (FONT_SIZE * 0.8));
@@ -53,7 +53,6 @@ public class SelectedProductsPopup extends JPanel {
   }
 
   private void CreateProductLabels(JPanel productsPanel, SpringLayout productsLayout, int amount){
-
     if(amount < 1) { // i.e. no products selected
       JLabel warningText = new JLabel();
       warningText.setText("Tilføj produker ved at bruge makerknappen i venstre side af 'Produker'-siden");
@@ -70,49 +69,35 @@ public class SelectedProductsPopup extends JPanel {
 
     JTextField[] productsArr = new JTextField[amount];
     String[] productIds = HighlightManager.GetStringIds();
-    int[] intIds = HighlightManager.GetIntIds();
     
     int offset = 0;
-
-    for(int i = 0; i < amount; i += ROW_AMOUNT) {
-
-      productsArr[i] = new JTextField(productIds[i], PRODUCT_TEXTFIELD_COLUMNS);
-
-      productsArr[i].setEditable(false);
-      productsArr[i].setFont(PRODUCT_FONT);
-
-      productsLayout.putConstraint(SpringLayout.WEST, productsArr[i], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
-      productsLayout.putConstraint(SpringLayout.NORTH, productsArr[i], FIRST_PRODUCT_Y_AXIS, SpringLayout.NORTH, productsPanel);
-
-      productsPanel.add(productsArr[i]);
-         
-      int lastProductInColumn; //makes sure that the correct amount of labels are created, and that there are no more than five rows at a time
-      if (amount - i < ROW_AMOUNT) {
-        lastProductInColumn = amount - i;
-      } else {
-        lastProductInColumn = ROW_AMOUNT;
-      }
-
-      for (int row = 1; row < lastProductInColumn; row++) {
+    boolean firstTime = true;
+    
+    for (int count = 0; count < amount; count++) {
       
-        productsArr[i + row] = new JTextField(productIds[i + row], PRODUCT_TEXTFIELD_COLUMNS);
+      productsArr[count] = new JTextField(productIds[count], PRODUCT_TEXTFIELD_COLUMNS);
       
-        productsArr[i + row].setEditable(false);
-        productsArr[i + row].setFont(PRODUCT_FONT);
+      productsArr[count].setEditable(false);
+      productsArr[count].setFont(PRODUCT_FONT);
 
-        productsLayout.putConstraint(SpringLayout.WEST, productsArr[i + row], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
-        productsLayout.putConstraint(SpringLayout.NORTH, productsArr[i + row], PRODUCTS_MARGIN, SpringLayout.SOUTH, productsArr[i + row-1]);
+      productsLayout.putConstraint(SpringLayout.WEST, productsArr[count], FIRST_PRODUCT_X_AXIS + offset, SpringLayout.WEST, productsPanel);
+      productsLayout.putConstraint(SpringLayout.NORTH, productsArr[count], PRODUCTS_MARGIN, firstTime ? SpringLayout.NORTH : SpringLayout.SOUTH, firstTime ? productsPanel : productsArr[count - 1]);
       
-        productsPanel.add(productsArr[i + row]);
-      }
-      offset += PRODUCT_WIDTH; //next column
+      productsPanel.add(productsArr[count]);
+    
+      if((count + 1) % ROW_AMOUNT == 0){
+        offset += PRODUCT_WIDTH; //next column
+        firstTime = true;
+      } else
+        firstTime = false;
     }
+
+    int[] intIds = HighlightManager.GetIntIds();
     CreateProductButtons(productsPanel, productsLayout, productsArr, intIds);
     CreateProductAmounts(productsPanel, productsLayout, productsArr, intIds);      
   }
 
   private void CreateProductButtons(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, int[] intIds){
-  
     for(int number = 0; number < productsArr.length; number++){
       final int i = number;// used to make number effectively final. needed for line 12 and line 30 of this function
       JButton removeProductButton = new JButton("X");
@@ -163,7 +148,6 @@ public class SelectedProductsPopup extends JPanel {
   Gives each product a IntTextField showing the current amount, and icons to decrease/increase it.
   */
   private void CreateProductAmounts(JPanel productsPanel, SpringLayout productsLayout, JTextField[] productsArr, int[] intIds){
-
     for(int i = 0; i < productsArr.length; i++){
       final int fi = i;
 
@@ -248,18 +232,17 @@ public class SelectedProductsPopup extends JPanel {
       }
 
     });
-    //prepares the highlighted products for the order page.
-    String[] stringIds = HighlightManager.GetStringIds();
-    int[] amounts = HighlightManager.GetAmounts();
 
     JButton costumerButton = new JButton("Tilføj til kundeordre");
     costumerButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
-
+        //prepares the highlighted products for the order page.
+        int[] intIds = HighlightManager.GetIntIds();
+        int[] amounts = HighlightManager.GetAmounts();
         //Add highighlighted products and amounts to new/ongoing customer order
-        if (stringIds.length >= 1)
-          CustomerOrderPage.GetInstance().AddToDraftOrder(stringIds, amounts, Attribute.SELL_PRICE_DKK);
+        if (intIds.length >= 1)
+          CustomerOrderPage.GetInstance().AddToDraftOrder(intIds, amounts, Attribute.SELL_PRICE_DKK);
 
         PageSwitcher.switchPage(Pages.CUSTOMER_ORDERS);
       }
@@ -270,10 +253,12 @@ public class SelectedProductsPopup extends JPanel {
     supplierButton.addMouseListener(new MouseAdapter() {
       
       public void mouseClicked(MouseEvent e) {
-
+        //prepares the highlighted products for the order page.
+        int[] intIds = HighlightManager.GetIntIds();
+        int[] amounts = HighlightManager.GetAmounts();
         //Add highighlighted products and amounts to new/ongoing supplier order
-        if (stringIds.length >= 1)
-          SupplierOrderPage.GetInstance().AddToDraftOrder(stringIds, amounts, Attribute.BUY_PRICE_EUR);
+        if (intIds.length >= 1)
+          SupplierOrderPage.GetInstance().AddToDraftOrder(intIds, amounts, Attribute.BUY_PRICE_EUR);
 
         PageSwitcher.switchPage(Pages.SUPPLIER_ORDERS);
       }

@@ -32,7 +32,7 @@ public class HighlightManager {
 	/* GetAmount
 	Returns the amount of a product associated with the given intId.
 	*/
-	public static int GetAmount(Integer id){
+	public static Integer GetAmount(Integer id){
 		return productAmountMap.get(id);
 	}
 										
