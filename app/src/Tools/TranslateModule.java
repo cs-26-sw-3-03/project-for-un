@@ -42,6 +42,10 @@ public class TranslateModule {
     INFORMATION_BUY_DK_FAIL,
     INFORMATION_SELL_DK_FAIL,
     INFORMATION_SELL_EU_FAIL,
+    INFORMATION_BUTTONSADD_BUTTON,
+    INFORMATION_BUTTONSRESET_BUTTON,
+    INFORMATION_LABELSADD_BUTTON,
+    INFORMATION_LABELSRESET_BUTTON,
 
     NEWPRODUCT_CONFIRM_LABEL,
     NEWPRODUCT_CREATEPRODUCT_FAIL,
@@ -173,9 +177,9 @@ public class TranslateModule {
       case Text.INFORMATION_SELL_EU_LABEL:
         return new String[] {"Total Lager Værdi (Salgspris), EUR"};
       case Text.INFORMATION_BUTTONSCOUNT_FAIL:
-        return new String[] {"Ingen produkter kræver knapper eller fejl i optælling af databasen"};
+        return new String[] {"<html>Ingen produkter kræver knapper <br/>eller fejl i optælling af databasen</html"};
       case Text.INFORMATION_LABELSCOUNT_FAIL:
-        return new String[] {"Ingen produkter kræver etiketter eller fejl i optælling af databasen"};
+        return new String[] {"<html>Ingen produkter kræver etiketter <br/>eller fejl i optælling af databasen</html"};
       case Text.INFORMATION_BUY_EU_FAIL:
         return new String[] {"Ingen produkter med købspris eller fejl i optælling af databasen"};
       case Text.INFORMATION_BUY_DK_FAIL:
@@ -184,6 +188,14 @@ public class TranslateModule {
         return new String[] {"Ingen produkter med salgspris eller fejl i optælling af databasen"};
       case Text.INFORMATION_SELL_EU_FAIL:
         return new String[] {"Ingen produkter med salgspris eller fejl i optælling af databasen"};
+      case Text.INFORMATION_BUTTONSADD_BUTTON:
+        return new String[] {"Tilføj"};
+      case Text.INFORMATION_LABELSADD_BUTTON:
+        return new String[] {"Tilføj"};
+      case Text.INFORMATION_BUTTONSRESET_BUTTON:
+        return new String[] {"Nulstil"};
+      case Text.INFORMATION_LABELSRESET_BUTTON:
+        return new String[] {"Nulstil"};
       default:
         return new String[] {"DIALOG EKSISTERER IKKE"};
     }
@@ -274,13 +286,21 @@ public class TranslateModule {
       case Text.INFORMATION_SELL_EU_LABEL:
         return new String[] {"Inventory Value (As Sold), EUR"};
       case Text.INFORMATION_BUTTONSCOUNT_FAIL:
-        return new String[] {"No products require buttons, or error in counting in database."};
+        return new String[] {"<html>No products require buttons, <br/>or error in counting in database.</html"};
       case Text.INFORMATION_LABELSCOUNT_FAIL:
-        return new String[] {"No products require labels, or error in counting in database."};
+        return new String[] {"<html>No products require labels, <br/>or error in counting in database.</html"};
       case Text.INFORMATION_BUY_EU_FAIL: case Text.INFORMATION_BUY_DK_FAIL:
         return new String[] {"No products with a buy price or error in counting in database."};
       case Text.INFORMATION_SELL_DK_FAIL: case Text.INFORMATION_SELL_EU_FAIL:
         return new String[] {"No products with a sell price or error in counting in database."};
+      case Text.INFORMATION_BUTTONSADD_BUTTON:
+        return new String[] {"Add"};
+      case Text.INFORMATION_LABELSADD_BUTTON:
+        return new String[] {"Add"};
+      case Text.INFORMATION_BUTTONSRESET_BUTTON:
+        return new String[] {"Reset"};
+      case Text.INFORMATION_LABELSRESET_BUTTON:
+        return new String[] {"Reset"};
       default:
         return new String[] {"DIALOG DOESN'T EXIST"};
     }

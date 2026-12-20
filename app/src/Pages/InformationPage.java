@@ -1,8 +1,14 @@
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.GridLayout;
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.GridBagLayout;
+import java.awt.GridBagConstraints;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.event.*;
+import java.sql.PreparedStatement;
+import java.lang.Throwable;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.util.*;
@@ -35,56 +41,21 @@ public class InformationPage extends JPanel {
     mainPanel.setBorder(new EmptyBorder(60,60,60,60));
     
 
-    // Panel with button count
-    JPanel buttonsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
-    buttonsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
-
-    String[] buttonsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_LABEL);
-    JLabel buttonsName = standardName();
-    buttonsName.setText(buttonsCountLabelText[0]);
-
-    JLabel buttonsLabel = standardLabel();
-
-
-    // Panel with labels count
-    JPanel labelsPanel = new JPanel(new GridLayout(2, 1, 10, 10));
-    labelsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
-
-    String[] labelsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_LABEL);
-    JLabel labelsName = standardName();
-    labelsName.setText(labelsCountLabelText[0]);
-
-    JLabel labelsLabel = standardLabel();
-
-
     // Panel with Buy Stock
     JPanel buyStockPanel = new JPanel(new GridLayout(2, 2, 10, 10));
     buyStockPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
-
-    String[] buyEuLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_LABEL);
-    String[] buyDkLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_LABEL);
-    JLabel buyEuStockName = standardName();
-    JLabel buyDkStockName = standardName();
-    buyEuStockName.setText(buyEuLabelText[0]);
-    buyDkStockName.setText(buyDkLabelText[0]);
-
-    JLabel buyEuStockLabel = standardLabel();
-    JLabel buyDkStockLabel = standardLabel();
-
 
     // Panel with Sell Stock
     JPanel sellStockPanel = new JPanel(new GridLayout(2, 2, 10, 10));
     sellStockPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
-    String[] sellDkLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_LABEL);
-    String[] sellEuLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_LABEL);
-    JLabel sellEuStockName = standardName();
-    JLabel sellDkStockName = standardName();
-    sellEuStockName.setText(sellEuLabelText[0]);
-    sellDkStockName.setText(sellDkLabelText[0]);
+    // Panel with button count
+    JPanel buttonsPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+    buttonsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
-    JLabel sellEuStockLabel = standardLabel();
-    JLabel sellDkStockLabel = standardLabel();
+    // Panel with labels count
+    JPanel labelsPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+    labelsPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
 
 
     // Get and calculate inventory values from db:
@@ -145,50 +116,266 @@ public class InformationPage extends JPanel {
       sqlE.printStackTrace(System.out);
     }
     // Puts values into the labels
-    String[] buttonsLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_FAIL);
-    String[] labelsLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_FAIL);
-    String[] buyEuLabelFailText   = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_FAIL);
-    String[] buyDkLabelFailText   = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_FAIL);
-    String[] sellDkLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_FAIL);
-    String[] sellEuLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_FAIL);
-    buttonsLabel.setText(buttonsCount == 0 
-        ? buttonsLabelFailText[0] : String.valueOf(buttonsCount));
 
-    labelsLabel.setText(labelsCount == 0 
-        ? labelsLabelFailText[0] : String.valueOf(labelsCount));
+
+    // BUY PANELS
+    // HEADERS
+    JLabel buyEuStockName = standardName();
+    JLabel buyDkStockName = standardName();
+
+    String[] buyEuLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_LABEL);
+    String[] buyDkLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_LABEL);
+    buyEuStockName.setText(buyEuLabelText[0]);
+    buyDkStockName.setText(buyDkLabelText[0]);
+
+    // VALUES
+    JLabel buyEuStockLabel = standardLabel();
+    JLabel buyDkStockLabel = standardLabel();
+
+
+    // INSERTING VALUES
+    String[] buyEuLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_EU_FAIL);
+    String[] buyDkLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUY_DK_FAIL);
 
     buyEuStockLabel.setText(inventoryBuyPriceEu.compareTo(new BigDecimal(0)) == 0
         ? buyEuLabelFailText[0] : inventoryBuyPriceEu.toPlainString());
-
     buyDkStockLabel.setText(inventoryBuyPriceDk.compareTo(new BigDecimal(0)) == 0
         ? buyDkLabelFailText[0] : inventoryBuyPriceDk.toPlainString());
 
+    // SWINGIN'
+    buyStockPanel.add(buyEuStockName);
+    buyStockPanel.add(buyDkStockName);
+    buyStockPanel.add(buyEuStockLabel);
+    buyStockPanel.add(buyDkStockLabel);
+
+    mainPanel.add(buyStockPanel);
+
+
+    // SELL PANELS
+    // HEADERS
+    JLabel sellEuStockName = standardName();
+    JLabel sellDkStockName = standardName();
+
+    String[] sellDkLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_LABEL);
+    String[] sellEuLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_LABEL);
+    sellEuStockName.setText(sellEuLabelText[0]);
+    sellDkStockName.setText(sellDkLabelText[0]);
+
+    // VALUES
+    JLabel sellEuStockLabel = standardLabel();
+    JLabel sellDkStockLabel = standardLabel();
+
+    String[] sellDkLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_DK_FAIL);
+    String[] sellEuLabelFailText  = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_SELL_EU_FAIL);
     sellEuStockLabel.setText(inventorySellPriceEu.compareTo(new BigDecimal(0)) == 0
         ? sellEuLabelFailText[0] : inventorySellPriceEu.toPlainString());
 
     sellDkStockLabel.setText(inventorySellPriceDk.compareTo(new BigDecimal(0)) == 0
         ? sellDkLabelFailText[0] : inventorySellPriceDk.toPlainString());
 
-    buttonsPanel.add(buttonsName);
-    buttonsPanel.add(buttonsLabel);
-
-    labelsPanel.add(labelsName);
-    labelsPanel.add(labelsLabel);
-
-    buyStockPanel.add(buyEuStockName);
-    buyStockPanel.add(buyDkStockName);
-    buyStockPanel.add(buyEuStockLabel);
-    buyStockPanel.add(buyDkStockLabel);
-
+    // SWINGIN'
     sellStockPanel.add(sellEuStockName);
     sellStockPanel.add(sellDkStockName);
     sellStockPanel.add(sellEuStockLabel);
     sellStockPanel.add(sellDkStockLabel);
 
-    mainPanel.add(buyStockPanel);
     mainPanel.add(sellStockPanel);
+
+
+    // Buttons & label stock panels
+    //
+    // |--------------------------------|
+    // |   BUTTON/LABEL STOCK           |
+    // |--------------------------------|
+    // |         |         |  ________  |
+    // | Amount  | Reset   | Add amount |
+    // |--------------------------------|
+
+    // HEADER
+    JLabel buttonsName = standardName();
+    String[] buttonsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_LABEL);
+    buttonsName.setText(buttonsCountLabelText[0]);
+    
+    // VALUES
+    JPanel buttonsSubPanel = new JPanel(new GridBagLayout());
+    buttonsSubPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
+    GridBagConstraints buttonsGbc = new GridBagConstraints();
+    // PANEL 1: AMOUNT
+    JLabel buttonsLabel = dualLineStandardLabel();
+    String[] buttonsLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSCOUNT_FAIL);
+    buttonsLabel.setText(buttonsCount == 0 ? buttonsLabelFailText[0] : String.valueOf(buttonsCount));
+
+    // PANEL 2: ADD AMOUNT
+    JPanel buttonsAddPanel = new JPanel(new GridLayout(2,1,6,6));
+    JTextField buttonsAddField = new IntTextField("0");
+    buttonsAddField.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+
+    String[] buttonsAddText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSADD_BUTTON);
+    JLabel buttonsAddButton = new JLabel(buttonsAddText[0], SwingConstants.CENTER);
+    buttonsAddButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    buttonsAddButton.setOpaque(false);
+    buttonsAddButton.addMouseListener(new ButtonListener(buttonsAddButton, "primær", e -> {
+      String value = buttonsAddField.getText();
+      if (value.equals("0")) return;
+      int buttonAmount = 0;
+      try {
+        buttonAmount = Integer.parseInt(value);
+      } catch (java.lang.NumberFormatException numE) {
+        ErrorManager.ShowError(numE.getMessage());
+      }
+      buttonsAddField.setText("0");
+
+      try {
+        String setSql = "UPDATE Supplier SET button_stock = button_stock + ? WHERE supplier_id = 0;";
+        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+        stm.setInt(1, buttonAmount);
+        Querier.GetInstance().ExecuteNoCommit(stm);
+      } catch (java.sql.SQLException sqlE) {
+        // ErrorManager.ShowError(sqlE.getMessage());
+        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+      }
+    }));
+
+    buttonsAddPanel.add(buttonsAddField);
+    buttonsAddPanel.add(buttonsAddButton);
+
+    String[] buttonsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSRESET_BUTTON);
+    JLabel buttonsResetButton = new JLabel(buttonsResetText[0], SwingConstants.CENTER);
+    buttonsResetButton.setOpaque(false);
+    buttonsResetButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    buttonsResetButton.addMouseListener(new ButtonListener(buttonsResetButton, "primær", e -> {
+      try {
+        String setSql = "UPDATE Supplier SET button_stock = ? WHERE supplier_id = 0;";
+        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+        stm.setInt(1, 0);
+        Querier.GetInstance().ExecuteNoCommit(stm);
+      } catch (java.sql.SQLException sqlE) {
+        // ErrorManager.ShowError(sqlE.getMessage());
+        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+      }
+    }));
+
+    // GridBagConstraints settings
+    buttonsGbc.gridy = 0;
+    buttonsGbc.weighty = 1;
+    buttonsGbc.insets = new Insets(2,2,2,2);
+    buttonsGbc.fill = GridBagConstraints.BOTH;
+
+    buttonsLabel.setPreferredSize(new Dimension(0,0));
+    buttonsAddPanel.setPreferredSize(new Dimension(0,0));
+    buttonsResetButton.setPreferredSize(new Dimension(0,0));
+
+    // SWINGIN'
+    buttonsGbc.gridx = 0;
+    buttonsGbc.weightx = 0.3;
+    buttonsSubPanel.add(buttonsLabel, buttonsGbc);
+
+    buttonsGbc.gridx = 1;
+    buttonsGbc.weightx = 0.4;
+    buttonsSubPanel.add(buttonsAddPanel, buttonsGbc);
+
+    buttonsGbc.gridx = 2;
+    buttonsGbc.weightx = 0.3;
+    buttonsSubPanel.add(buttonsResetButton, buttonsGbc);
+
+    buttonsPanel.add(buttonsName);
+    buttonsPanel.add(buttonsSubPanel);
+
     mainPanel.add(buttonsPanel);
+
+    // LABELS PANEL
+    // HEADER
+    JLabel labelsName = standardName();
+    String[] labelsCountLabelText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_LABEL);
+    labelsName.setText(labelsCountLabelText[0]);
+    
+    // VALUES
+    JPanel labelsSubPanel = new JPanel(new GridBagLayout());
+    labelsSubPanel.setBackground(CustomTheme.GetColor("primær_baggrund"));
+    GridBagConstraints labelsGbc = new GridBagConstraints();
+    // PANEL 1: AMOUNT
+    JLabel labelsLabel = dualLineStandardLabel();
+    String[] labelsLabelFailText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSCOUNT_FAIL);
+    labelsLabel.setText(labelsCount == 0 ? labelsLabelFailText[0] : String.valueOf(labelsCount));
+
+    // PANEL 2: ADD AMOUNT
+    JPanel labelsAddPanel = new JPanel(new GridLayout(2,1,6,6));
+    JTextField labelsAddField = new IntTextField("0");
+    labelsAddField.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+
+    String[] labelsAddText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSADD_BUTTON);
+    JLabel labelsAddButton = new JLabel(labelsAddText[0], SwingConstants.CENTER);
+    labelsAddButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    labelsAddButton.setOpaque(false);
+    labelsAddButton.addMouseListener(new ButtonListener(labelsAddButton, "primær", e -> {
+      String value = labelsAddField.getText();
+      if (value.equals("0")) return;
+      int labelAmount = 0;
+      try {
+        labelAmount = Integer.parseInt(value);
+      } catch (java.lang.NumberFormatException numE) {
+        ErrorManager.ShowError(numE.getMessage());
+      }
+      labelsAddField.setText("0");
+
+      try {
+        String setSql = "UPDATE Supplier SET label_stock = label_stock + ? WHERE supplier_id = 0;";
+        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+        stm.setInt(1, labelAmount);
+        Querier.GetInstance().ExecuteNoCommit(stm);
+      } catch (java.sql.SQLException sqlE) {
+        // ErrorManager.ShowError(sqlE.getMessage());
+        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+      }
+    }));
+
+    labelsAddPanel.add(labelsAddField);
+    labelsAddPanel.add(labelsAddButton);
+
+    String[] labelsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_LABELSRESET_BUTTON);
+    JLabel labelsResetButton = new JLabel(labelsResetText[0], SwingConstants.CENTER);
+    labelsResetButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    labelsResetButton.setOpaque(false);
+    labelsResetButton.addMouseListener(new ButtonListener(labelsResetButton, "primær", e -> {
+      try {
+        String setSql = "UPDATE Supplier SET label_stock = ? WHERE supplier_id = 0;";
+        PreparedStatement stm = Querier.GetInstance().MakePreparedStatement(setSql);
+        stm.setInt(1, 0);
+        Querier.GetInstance().ExecuteNoCommit(stm);
+      } catch (java.sql.SQLException sqlE) {
+        // ErrorManager.ShowError(sqlE.getMessage());
+        JOptionPane.showMessageDialog(null, sqlE.getMessage(), "Error Window", JOptionPane.ERROR_MESSAGE);
+      }
+    }));
+
+    // GridBagConstraints settings
+    labelsGbc.gridy = 0;
+    labelsGbc.weighty = 1.0;
+    labelsGbc.insets = new Insets(2,2,2,2);
+    labelsGbc.fill = GridBagConstraints.BOTH;
+
+    labelsLabel.setPreferredSize(new Dimension(0,0));
+    labelsAddPanel.setPreferredSize(new Dimension(0,0));
+    labelsResetButton.setPreferredSize(new Dimension(0,0));
+
+    // SWINGIN'
+    labelsGbc.gridx = 0;
+    labelsGbc.weightx = 0.3;
+    labelsSubPanel.add(labelsLabel, labelsGbc);
+
+    labelsGbc.gridx = 1;
+    labelsGbc.weightx = 0.4;
+    labelsSubPanel.add(labelsAddPanel, labelsGbc);
+
+    labelsGbc.gridx = 2;
+    labelsGbc.weightx = 0.3;
+    labelsSubPanel.add(labelsResetButton, labelsGbc);
+
+    labelsPanel.add(labelsName);
+    labelsPanel.add(labelsSubPanel);
+
     mainPanel.add(labelsPanel);
+
 
     // Setting for marked products list popup opening mode
     JPanel toggleModesPanel = new JPanel(new GridLayout(2, 1, 10, 10));
@@ -246,7 +433,7 @@ public class InformationPage extends JPanel {
   }
 
   private JLabel standardName() {
-    JLabel someName= new JLabel();
+    JLabel someName = new JLabel();
     someName.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     someName.setBackground(CustomTheme.GetColor("accent_farve"));
     someName.setOpaque(true);
@@ -255,7 +442,13 @@ public class InformationPage extends JPanel {
   }
   
   private JLabel standardLabel() {
-    JLabel someLabel= new JLabel();
+    JLabel someLabel = new JLabel();
+    someLabel.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
+    someLabel.setOpaque(true);
+    return someLabel;
+  }
+  private JLabel dualLineStandardLabel() {
+    JLabel someLabel = new JLabel("", SwingConstants.CENTER);
     someLabel.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
     someLabel.setOpaque(true);
     return someLabel;
