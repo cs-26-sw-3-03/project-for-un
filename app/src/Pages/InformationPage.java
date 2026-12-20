@@ -243,7 +243,8 @@ public class InformationPage extends JPanel {
     buttonsAddPanel.add(buttonsAddField);
     buttonsAddPanel.add(buttonsAddButton);
 
-    String[] buttonsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSRESET_BUTTON); JLabel buttonsResetButton = new JLabel(buttonsResetText[0], SwingConstants.CENTER);
+    String[] buttonsResetText = TranslateModule.GetTranslatedString(TranslateModule.Text.INFORMATION_BUTTONSRESET_BUTTON); 
+    JLabel buttonsResetButton = new JLabel(buttonsResetText[0], SwingConstants.CENTER);
     buttonsResetButton.setFont(new Font("Times New Roman", Font.BOLD, 18));
     buttonsResetButton.setOpaque(false);
     buttonsResetButton.setBorder(BorderFactory.createMatteBorder(2,2,2,2,Color.GRAY));
