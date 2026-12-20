@@ -73,6 +73,7 @@ public class TranslateModule {
     ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON,
     ORDERPAGES_EDITABLE_DELETE_BUTTON,
     ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON,
+    ORDERPAGES_UPDATE_DELIVERY_DATE_FAIL,
   }
 
   public static String[] GetTranslatedString(Text name) {
@@ -184,6 +185,8 @@ public class TranslateModule {
         return new String[] {"Ingen produkter med salgspris eller fejl i optælling af databasen"};
       case Text.INFORMATION_SELL_EU_FAIL:
         return new String[] {"Ingen produkter med salgspris eller fejl i optælling af databasen"};
+      case Text.ORDERPAGES_UPDATE_DELIVERY_DATE_FAIL:
+        return new String[] {"Kunne ikke gemme leveringsdatoen i databasen. Tjek evt. formateringen.", "Fejl"};
       default:
         return new String[] {"DIALOG EKSISTERER IKKE"};
     }
@@ -281,6 +284,8 @@ public class TranslateModule {
         return new String[] {"No products with a buy price or error in counting in database."};
       case Text.INFORMATION_SELL_DK_FAIL: case Text.INFORMATION_SELL_EU_FAIL:
         return new String[] {"No products with a sell price or error in counting in database."};
+      case Text.ORDERPAGES_UPDATE_DELIVERY_DATE_FAIL:
+        return new String[] {"Could not save the delivery date to the database. Try checking the formatting of the date.", "Error window"};
       default:
         return new String[] {"DIALOG DOESN'T EXIST"};
     }

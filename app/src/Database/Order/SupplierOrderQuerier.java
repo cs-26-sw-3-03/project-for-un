@@ -15,7 +15,6 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
     }
     
     protected void InsertToInsertStatement(SupplierOrder order, OrderStatus status, PreparedStatement stmt) throws SQLException {
-        System.out.println("Delivery date is " + order.GetDeliveryDate());
         stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
         stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
         stmt.setBoolean(3, status == OrderStatus.COMPLETED);

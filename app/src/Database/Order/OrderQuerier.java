@@ -187,7 +187,7 @@ public abstract class OrderQuerier<O extends Order> {
     }
 
     // updates an orders date and status in db
-    public void UpdateOrder(O order) throws SQLException {
+    private void UpdateOrderAttributesNoCommit(O order) throws SQLException {
         if (order.GetId() == null) {throw new IllegalStateException("can not update an order without an ID");}
 
         if (order.GetStatus() != OrderStatus.ONGOING && order.GetStatus() != OrderStatus.COMPLETED) {
@@ -199,10 +199,7 @@ public abstract class OrderQuerier<O extends Order> {
         String sql = GetUpdateSql();
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
-
-            stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
-            stmt.setBoolean(2, order.GetStatus() == OrderStatus.COMPLETED);
-            stmt.setInt(3, order.GetId());
+            InsertToUpdateStatement(order, stmt);
 
             querier.ExecuteNoCommit(stmt);
         }
@@ -210,19 +207,16 @@ public abstract class OrderQuerier<O extends Order> {
             querier.Rollback();
             throw e;
         }
-
-        // Update stock count of products, labels and buttons
-        List<Transaction> orderTransactions = order.GetTransactionsToDB();
-        for (Transaction t : orderTransactions) {
-            try {
-                UpdateProductCount(t);
-                UpdateConsumableCount(t);
-            } catch (SQLException sqlE) {
-                querier.Rollback();
-                throw sqlE;
-            }
-        }
-        querier.Commit();
+    }
+    
+    public void UpdateOrderAttributes(O order) throws SQLException {
+        UpdateOrderAttributesNoCommit(order);
+        Querier.GetInstance().Commit();
+    }
+    
+    public void UpdateOrder(O order) throws SQLException {
+        UpdateOrderAttributesNoCommit(order);
+        UpdateOrderTransactions(order);
     }
 
     protected void UpdateProductCount(Transaction t) throws SQLException {
@@ -276,7 +270,6 @@ public abstract class OrderQuerier<O extends Order> {
         Querier querier = Querier.GetInstance();
 
         String sql = GetInsertSql();
-        System.out.println(sql);
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
             InsertToInsertStatement(order, status, stmt);
 

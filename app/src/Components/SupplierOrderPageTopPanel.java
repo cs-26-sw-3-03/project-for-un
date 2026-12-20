@@ -4,6 +4,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.time.LocalDate;
 import java.time.format.*;
+import java.util.*;
 
 public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> {
     private JTextField deliveryDate;
@@ -28,7 +29,26 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
         deliveryDate = new JTextField(order.GetDeliveryDate() == null ? "" : order.GetDeliveryDate().toString());
         deliveryDate.addKeyListener(new KeyAdapter() {
             public void keyReleased(KeyEvent e) {
+                LocalDate date = ReadDeliveryDate();
+                //Objects.equals checks equality for two nullable objects
+                LocalDate oldDate = order.GetDeliveryDate();
+                if(Objects.equals(date, oldDate))
+                    return;
+
                 order.SetDeliveryDate(ReadDeliveryDate());
+                if(order.GetStatus() == OrderStatus.DRAFT)
+                    orderPage.ReloadTable();
+                else {
+                    try {
+                        querier.UpdateOrderAttributes(order);
+                        orderPage.ReloadTable();
+                    }
+                    catch (SQLException ex) {
+                        String[] errorStrings = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_UPDATE_DELIVERY_DATE_FAIL);
+                        JOptionPane.showMessageDialog(null, errorStrings[0] + "\n" + ex.getMessage(), errorStrings[1], JOptionPane.ERROR_MESSAGE);
+                        order.SetDeliveryDate(oldDate);
+                    }
+                }
             }
         });
         header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, new Dimension(100, 20)));

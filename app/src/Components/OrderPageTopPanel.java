@@ -219,7 +219,6 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     protected abstract O SaveDraft() throws SQLException;
     protected void SaveOrder() throws SQLException {
         querier.UpdateOrder(order);
-        querier.UpdateOrderTransactions(order);
     }
     
     protected void CancelDraftOrder() {
