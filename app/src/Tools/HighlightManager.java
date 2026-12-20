@@ -26,7 +26,7 @@ public class HighlightManager {
 	Returns true, if true, false if false.
 	*/
 	public static boolean Exists(int id){
-    return productAmountMap.containsKey(id);
+        return productAmountMap.containsKey(id);
 	}
 					
 	/* GetAmount
@@ -81,11 +81,10 @@ public class HighlightManager {
 		try {
 			return ProductQuerier.GetProduct(product, set).GetString(Attribute.ID);
     } catch (java.sql.SQLException e) {
-      System.out.println(e);
-      ErrorManager.ShowError("Databasen fejlede med at give productets stringId.");
-
-			return null;
-    }
+        System.out.println(e);
+        ErrorManager.ShowError("Databasen fejlede med at give productets stringId.");
+		    return null;
+        }
 	}
 
 	/* getAmounts
