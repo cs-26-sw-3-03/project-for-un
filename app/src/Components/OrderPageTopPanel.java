@@ -8,7 +8,8 @@ import java.time.LocalDate;
 import java.time.format.*;
 import java.util.*;
 import java.util.List;
-
+import java.math.BigDecimal;
+import java.lang.NumberFormatException;
 import javax.swing.*;
 import javax.swing.table.*;
 
@@ -87,7 +88,7 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
                     case NAME_COLUMN:
                         return t.GetProductName();
                     case PRICE_COLUMN:
-                        return t.GetPrice();
+                        return t.GetPrice().toString().replace(".", ",");
                     case COUNT_COLUMN:
                         return t.GetCount();
                     default:
@@ -100,9 +101,9 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
                 switch(column) {
                     case BUTTON_COLUMN: case ID_COLUMN:
                         return editable;
-                    case COUNT_COLUMN:
+                    case COUNT_COLUMN: case PRICE_COLUMN:
                         return order.GetTransactions().get(row) != null && editable;
-                    case NAME_COLUMN: case PRICE_COLUMN:
+                    case NAME_COLUMN:
                         return false;
                     default:
                         System.out.println("Asked for editability of non-existant column");
@@ -138,6 +139,14 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
                     case COUNT_COLUMN:
                         //Error handling missing
                         order.GetTransactions().get(row).SetCount(Integer.valueOf((String) value));
+                        
+                    case PRICE_COLUMN:
+                        try {
+                            order.GetTransactions().get(row).SetPrice(new BigDecimal(((String) value).replace(",", ".")));
+                        }
+                        catch(NumberFormatException e) {
+                            e.printStackTrace();
+                        }
                 }
             }
             
@@ -405,98 +414,132 @@ public abstract class OrderPageTopPanel<O extends Order> extends JPanel {
     
     private void ReloadButtonRow() {
         buttonRow.removeAll();
-    
-        JPanel rightButtons = new JPanel(new WrapLayout(FlowLayout.RIGHT));
-        
-        if(order.GetStatus() == OrderStatus.DRAFT) {
-            String[] confirmButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CONFIRM_BUTTON);
-            JButton confirmButton = new JButton(confirmButtonText[0]);
 
-            confirmButton.addActionListener(e -> {
-                StopEditing();
-                if (!CanMakeOrder())
-                    return;
-                
-                MakeEmail();
-                try {
-                    this.order.SetDate(LocalDate.now());
-                    RemoveDraftTransaction();
-                    this.order = SaveDraft();
-                    orderPage.OpenOrder(this.order);
-                }
-                catch(SQLException ex) {
-                    ex.printStackTrace();
-                    String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CREATION_FAIL);
-                    JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
-                }
-            });
-            rightButtons.add(confirmButton);
-        }
-        else if(editable) {
-            String[] saveButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTON);
-            JButton saveButton = new JButton(saveButtonText[0]);
-            saveButton.addActionListener(e -> {
-                StopEditing();
-                if (!CanMakeOrder())
-                    return;
-                if(order.GetStatus() == OrderStatus.ONGOING)
-                    MakeEmail();
-                try {    
-                    RemoveDraftTransaction();
-                    SaveOrder();
-                    orderPage.OpenOrder(this.order); //?
-                }
-                catch(SQLException ex) {
-                    ex.printStackTrace();
-                    String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_SAVE_FAILED);
-                    JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
-                }
-            });
-            rightButtons.add(saveButton);
-            
-            String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CANCEL_BUTTON);
-            JButton cancelButton = new JButton(cancelButtonText[0]);
-            cancelButton.addActionListener(e -> {
-                orderPage.ReloadTopPanel();
-            });
-            rightButtons.add(cancelButton);
-            
-        }
-        else {
-            String[] editButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON);
-            JButton editButton = new JButton(editButtonText[0]);
-            editButton.addActionListener(e -> {
-                editable = true;
-                ReloadButtonRow();
-                table.addColumn(buttonColumn);
-                table.moveColumn(4, 0);
-                AddDraftTransaction();
-            });
-            rightButtons.add(editButton);
-        }
+        JPanel rightButtons = new JPanel(new WrapLayout(FlowLayout.RIGHT));
+        if(order.GetStatus() == OrderStatus.DRAFT)
+            AddRightDraftButtons(rightButtons);
+        else if(editable)
+            AddRightEditButtons(rightButtons);
+        else
+            AddRightOrderButtons(rightButtons);
         
         buttonRow.add(rightButtons, BorderLayout.EAST);        
 
-
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-        if(editable) {
-            if(order.status == OrderStatus.DRAFT) {
-                String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON);
-                JButton cancelButton = new JButton(cancelButtonText[0]);
-                cancelButton.addActionListener(e -> CancelDraftOrder());
-                leftButtons.add(cancelButton);
-            }
-            else {
-                String[] deleteButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_EDITABLE_DELETE_BUTTON);
-                JButton deleteButton = new JButton(deleteButtonText[0]);
-                deleteButton.addActionListener(e -> DeleteOrder());
-                leftButtons.add(deleteButton);
-            }
-        }
+        if(order.GetStatus() == OrderStatus.DRAFT)
+            AddLeftDraftButtons(leftButtons);
+        else if(editable)
+            AddLeftEditButtons(leftButtons);
+        else
+            AddLeftOrderButtons(leftButtons);
         
         buttonRow.add(leftButtons, BorderLayout.WEST);
+        
         buttonRow.revalidate();
         buttonRow.repaint();
     }
+    
+    //Following methods are intended to be overwritten by subclasses if they want to add more buttons
+    protected void AddRightDraftButtons(JPanel buttonPanel) {
+        String[] confirmButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CONFIRM_BUTTON);
+        JButton confirmButton = new JButton(confirmButtonText[0]);
+
+        confirmButton.addActionListener(e -> {
+            StopEditing();
+            if (!CanMakeOrder())
+                return;
+            if (this instanceof SupplierOrderPageTopPanel) //Temporary deadline fix)
+                MakeEmail();
+            try {
+                this.order.SetDate(LocalDate.now());
+                RemoveDraftTransaction();
+                this.order = SaveDraft();
+                orderPage.OpenOrder(this.order);
+            }
+            catch(SQLException ex) {
+                ex.printStackTrace();
+                String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CREATION_FAIL);
+                JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        buttonPanel.add(confirmButton);
+    }
+    
+    protected void AddRightEditButtons(JPanel buttonPanel) {
+        String[] saveButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_SAVE_BUTTON);
+        JButton saveButton = new JButton(saveButtonText[0]);
+        saveButton.addActionListener(e -> {
+            StopEditing();
+            if (!CanMakeOrder())
+                return;
+            if(order.GetStatus() == OrderStatus.ONGOING && this instanceof SupplierOrderPageTopPanel) //Temporary deadline fix
+                MakeEmail();
+            try {    
+                RemoveDraftTransaction();
+                SaveOrder();
+                orderPage.OpenOrder(this.order); //?
+            }
+            catch(SQLException ex) {
+                ex.printStackTrace();
+                String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_SAVE_FAILED);
+                JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        buttonPanel.add(saveButton);
+        
+        String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CANCEL_BUTTON);
+        JButton cancelButton = new JButton(cancelButtonText[0]);
+        cancelButton.addActionListener(e -> {
+            orderPage.ReloadTopPanel();
+        });
+        buttonPanel.add(cancelButton);
+    }
+    
+    protected void AddRightOrderButtons(JPanel buttonPanel) {
+        String[] editButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON);
+        JButton editButton = new JButton(editButtonText[0]);
+        editButton.addActionListener(e -> {
+            editable = true;
+            ReloadButtonRow();
+            table.addColumn(buttonColumn);
+            table.moveColumn(4, 0);
+            AddDraftTransaction();
+        });
+        buttonPanel.add(editButton);
+        
+        if(order.GetStatus() == OrderStatus.ONGOING) {
+            String[] completeButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_ONGOING_COMPLETE_BUTTON);
+            JButton completeButton = new JButton(completeButtonText[0]);
+            completeButton.addActionListener(e -> {
+                try {
+                    order.SetDone();
+                    querier.UpdateOrderAttributes(order);
+                    orderPage.OpenOrder(order);
+                }
+                catch (SQLException ex) {
+                    String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_ORDER_COMPLETION_FAIL);
+                    JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
+                    order.SetOngoing();
+                    orderPage.OpenOrder(order);
+                }
+            });
+            buttonPanel.add(completeButton);
+        }
+    }
+    
+    protected void AddLeftDraftButtons(JPanel buttonPanel) {
+        String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON);
+        JButton cancelButton = new JButton(cancelButtonText[0]);
+        cancelButton.addActionListener(e -> CancelDraftOrder());
+        buttonPanel.add(cancelButton);
+    }
+    
+    protected void AddLeftEditButtons(JPanel buttonPanel) {
+        String[] deleteButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_EDITABLE_DELETE_BUTTON);
+        JButton deleteButton = new JButton(deleteButtonText[0]);
+        deleteButton.addActionListener(e -> DeleteOrder());
+        buttonPanel.add(deleteButton);
+    }
+    
+    protected void AddLeftOrderButtons(JPanel buttonPanel) {}
 }

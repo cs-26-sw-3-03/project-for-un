@@ -63,6 +63,7 @@ public class TranslateModule {
     ORDERPAGES_HEADER_FIELDS,
     ORDERPAGES_DRAFT_COLUMN_NAMES,
     ORDERPAGES_ORDER_DELETION_FAIL,
+    ORDERPAGES_ORDER_COMPLETION_FAIL,
     ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAIL,
     ORDERPAGES_CANCEL_ORDER_CONFIRM,
     ORDERPAGES_DRAFT_CONFIRM_BUTTON,
@@ -71,6 +72,7 @@ public class TranslateModule {
     ORDERPAGES_DRAFT_SAVE_FAILED,
     ORDERPAGES_DRAFT_CANCEL_BUTTON,
     ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON,
+    ORDERPAGES_ONGOING_COMPLETE_BUTTON,
     ORDERPAGES_EDITABLE_DELETE_BUTTON,
     ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON,
     ORDERPAGES_UPDATE_DELIVERY_DATE_FAIL,
@@ -101,6 +103,8 @@ public class TranslateModule {
         return new String[] {"Fjern", "Produkt-id", "Produktnavn", "Antal"};
       case Text.ORDERPAGES_ORDER_DELETION_FAIL:
         return new String[] {"Der opstod en fejl med at slette ordren:\r\n", "Fejl"};
+      case Text.ORDERPAGES_ORDER_COMPLETION_FAIL:
+        return new String[] {"Der opstod en fejl med at gennemføre ordren:\r\n", "Fejl"};
       case Text.ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAIL:
         return new String[] {"Tilføj mindst én vare til ordren"};
       case Text.ORDERPAGES_CANCEL_ORDER_CONFIRM:
@@ -117,6 +121,8 @@ public class TranslateModule {
         return new String[] {"Annuler"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON:
         return new String[] {"Rediger"};
+      case Text.ORDERPAGES_ONGOING_COMPLETE_BUTTON:
+        return new String[] {"Gennemfør ordre"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON:
         return new String[] {"Annuler ordre"};
       case Text.ORDERPAGES_EDITABLE_DELETE_BUTTON:
@@ -204,6 +210,8 @@ public class TranslateModule {
         return new String[] {"Remove", "Product-id", "Product name", "Count"};
       case Text.ORDERPAGES_ORDER_DELETION_FAIL:
         return new String[] {"An error occurred while deleting the order:\r\n", "Error window"};
+      case Text.ORDERPAGES_ORDER_COMPLETION_FAIL:
+        return new String[] {"An error occurred while confirming the order:\r\n", "Error window"};
       case Text.ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAIL:
         return new String[] {"Please add at least 1 product to the order"};
       case Text.ORDERPAGES_CANCEL_ORDER_CONFIRM:
@@ -220,6 +228,8 @@ public class TranslateModule {
         return new String[] {"Cancel"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON:
         return new String[] {"Edit"};
+      case Text.ORDERPAGES_ONGOING_COMPLETE_BUTTON:
+        return new String[] {"Complete order"};
       case Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON:
         return new String[] {"Annuler ordre"};
       case Text.ORDERPAGES_EDITABLE_DELETE_BUTTON:
