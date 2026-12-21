@@ -13,22 +13,21 @@ import java.lang.NumberFormatException;
 import javax.swing.*;
 import javax.swing.table.*;
 
-public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopPanel<O> {
+public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder> extends OrderPageTopPanel<O> {
     private JTable table;
     private AbstractTableModel tableModel;
     
     protected O order;
     protected OrderQuerier<O> querier;
-    private boolean editable;
-    protected OrderPage<O> orderPage;
+    protected OrderPage<O, R> orderPage;
     private Attribute priceAttribute;
+
+    private boolean editable;
     
-    private JLabel orderNumber;
-    private JLabel orderDate;
+    private JLabel orderNumberField;
+    private JLabel orderDateField;
     
     private TableColumn buttonColumn;
-    
-    private JPanel buttonRow;
     
     public static final int BUTTON_COLUMN = 0;
     public static final int ID_COLUMN = 1;
@@ -38,10 +37,10 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
     
     public static final int COLUMN_COUNT = 5;
     
-    private static final Dimension ORDER_NUMBER_FIELD_SIZE = new Dimension(50, 20);
-    private static final Dimension DATE_FIELD_SIZE = new Dimension(100, 20);
+    protected static final Dimension ORDER_NUMBER_FIELD_SIZE = new Dimension(50, 20);
+    protected static final Dimension DATE_FIELD_SIZE = new Dimension(100, 20);
     
-    public OrderPageOrderPanel(O order, OrderQuerier<O> querier, OrderPage<O> orderPage, Attribute priceAttribute) {
+    public OrderPageOrderPanel(O order, OrderQuerier<O> querier, OrderPage<O, R> orderPage, Attribute priceAttribute) {
         setLayout(new BorderLayout());
         if(order == null) {
             String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_NO_ORDER_FAIL);
@@ -59,13 +58,10 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
         this.priceAttribute = priceAttribute;
         
         JPanel header = new JPanel(new WrapLayout(FlowLayout.LEFT));
-
         AddTextFieldsToHeader(header);
-        
         add(header, BorderLayout.NORTH);
         
         table = new JTable();
-        
         tableModel = new AbstractTableModel() {
             public int getRowCount() {
                 return order.GetTransactions().size();
@@ -147,6 +143,9 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
                         catch(NumberFormatException e) {
                             e.printStackTrace();
                         }
+                    default:
+                        System.out.println("Tried to edit non-existant/uneditable column");
+                        return;
                 }
             }
             
@@ -169,7 +168,6 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
                 }
             }
         };
-
         table.setModel(tableModel);
         
         buttonColumn = table.getColumnModel().getColumn(BUTTON_COLUMN);
@@ -186,43 +184,24 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
         if(!editable)
             table.removeColumn(buttonColumn);
         
-        JScrollPane scrollPane = new JScrollPane(table);
-        add(scrollPane, BorderLayout.CENTER);
-        
+        add(new JScrollPane(table), BorderLayout.CENTER);
         
         buttonRow = new JPanel(new BorderLayout());
         ReloadButtonRow();
-        
-
         add(buttonRow, BorderLayout.SOUTH);
     }
     
-    //For the text fields at the top
-    protected JPanel HeaderTextFieldPanel(String attributeText, JComponent valueField, Dimension valueFieldSize) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
-        panel.add(new JLabel(attributeText));
-        panel.add(Box.createHorizontalStrut(5), BorderLayout.WEST);
-        JPanel valuePanel = new JPanel(new BorderLayout());
-        valuePanel.setPreferredSize(valueFieldSize);
-        valuePanel.setBackground(new Color(211, 211, 211));
-        valuePanel.add(valueField, BorderLayout.CENTER);
-        panel.add(valuePanel);
-        return panel;
-    }
-    
-    
     protected void AddTextFieldsToHeader(JPanel header) {
         String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
-        orderNumber = new JLabel(order.GetId() == null ? "" : order.GetId().toString());
-        orderNumber.setFont(orderNumber.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel(headerNames[0], orderNumber, ORDER_NUMBER_FIELD_SIZE));
-
-        orderDate = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
-        orderDate.setFont(orderDate.getFont().deriveFont(Font.PLAIN));
-        header.add(HeaderTextFieldPanel(headerNames[1], orderDate, DATE_FIELD_SIZE));
+        
+        orderNumberField = new JLabel(order.GetId() == null ? null : order.GetId().toString());
+        orderNumberField.setFont(orderNumberField.getFont().deriveFont(Font.PLAIN));
+        header.add(HeaderTextFieldPanel(headerNames[0], orderNumberField, ORDER_NUMBER_FIELD_SIZE));
+        
+        orderDateField = new JLabel(order.GetDate() == null ? "" : order.GetDate().toString());
+        orderDateField.setFont(orderDateField.getFont().deriveFont(Font.PLAIN));
+        header.add(HeaderTextFieldPanel(headerNames[1], orderDateField, DATE_FIELD_SIZE));
     }
-    
     
     protected abstract O SaveDraft() throws SQLException;
     protected void SaveOrder() throws SQLException {
@@ -260,19 +239,18 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
     
     protected boolean CanMakeOrder() {
         boolean hasValidProduct = false;
-        for (int row = 0; row < order.GetTransactions().size(); row++) {
-            if (order.GetTransactions().get(row) == null)
-                continue;
+        for (Transaction t : order.GetTransactions()) {
             //Mangler pris?
-            hasValidProduct = true;
+            if (t != null && t.GetCount() > 0)
+                hasValidProduct = true;
+            break;
         }
         
         if (!hasValidProduct) {
             String[] needProductErrorMesssage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_MAKE_ORDER_NO_PRODUCT_FAIL);
             JOptionPane.showMessageDialog(this, needProductErrorMesssage[0]);
-            return false;
         }
-        return true;
+        return hasValidProduct;
     }
     
     protected void MakeEmail() {
@@ -280,8 +258,7 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
             table.getCellEditor().stopCellEditing();
 
         String body = "Kære Supplier\n\nJeg vil gerne bestille følgende produkter:\n\n";
-        for (int row = 0; row < order.GetTransactions().size(); row++) {
-            Transaction t = order.GetTransactions().get(row);
+        for (Transaction t : order.GetTransactions()) {
             if(t == null)
                 continue;
 
@@ -299,67 +276,6 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
             e.printStackTrace();
         }
     }
-    
-    /*
-    
-    private boolean createReturnOrder() {
-        if (table.isEditing())
-            table.getCellEditor().stopCellEditing();
-
-        DefaultTableModel draft = (DefaultTableModel) table.getModel();
-        String body = "Kære Supplier\n\nJeg vil gerne returnerer følgende produkter:\n\n";
-        boolean anyReturned = false;
-        for (int i = 0; i < draft.getRowCount(); i++) {
-            Object name = draft.getValueAt(i, 0);
-            Object orderedObject = draft.getValueAt(i, 1);
-            Object returnedObject = draft.getValueAt(i, 2);
-            if (name == null || returnedObject == null)
-                continue;
-
-            int ordered;
-            int returned;
-            try {
-                ordered = Integer.parseInt(orderedObject.toString().trim());
-                returned = Integer.parseInt(returnedObject.toString().trim());
-            } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(this,
-                        "Ugyldigt antal for \"" + name + "\"", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
-
-            if (returned < 0 || returned > ordered) {
-                JOptionPane.showMessageDialog(this, "Du kan ikke returnere " + returned + " stk. af \"" + name
-                        + "\" - der er kun bestilt " + ordered + " stk. " + "\"", "Fejl", JOptionPane.ERROR_MESSAGE);
-                return false;
-            }
-
-            if (returned > 0) {
-                body += "- " + name + ": " + returned + " stk.\n";
-                anyReturned = true;
-            }
-        }
-
-        if (!anyReturned) {
-            JOptionPane.showMessageDialog(this, "Vælg mindst én vare at returnere.");
-            return false;
-        }
-
-        body += "\nMed venlig hilsen\nU&N";
-
-        try {
-            String mail = "mailto:steven852@live.dk" + "?subject=ordre" + "&body="
-                    + URLEncoder.encode(body, StandardCharsets.UTF_8).replace("+", "%20");
-            Desktop.getDesktop().mail(new URI(mail));
-        } catch (Exception e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Kunne ikke åbne op for e-mailprogrammet"
-                    + "\"", "Fejl", JOptionPane.ERROR_MESSAGE);
-            return false;
-        }
-        return true;
-    }
-    
-    */
     
     //Close the table
     protected void CancelOrder() {
@@ -400,7 +316,6 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
         if (table.isEditing()) table.getCellEditor().stopCellEditing();
     }
     
-        
     private void AddDraftTransaction() {
         List<Transaction> transactions = order.GetTransactions();
         if(transactions.size() == 0 || transactions.get(transactions.size() - 1) != null)
@@ -412,27 +327,25 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
         transactions.remove(null);
     }
     
-    private void ReloadButtonRow() {
+    protected void ReloadButtonRow() {
         buttonRow.removeAll();
 
         JPanel rightButtons = new JPanel(new WrapLayout(FlowLayout.RIGHT));
-        if(order.GetStatus() == OrderStatus.DRAFT)
-            AddRightDraftButtons(rightButtons);
-        else if(editable)
-            AddRightEditButtons(rightButtons);
-        else
-            AddRightOrderButtons(rightButtons);
-        
-        buttonRow.add(rightButtons, BorderLayout.EAST);        
-
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        if(order.GetStatus() == OrderStatus.DRAFT)
+        if(order.GetStatus() == OrderStatus.DRAFT) {
+            AddRightDraftButtons(rightButtons);
             AddLeftDraftButtons(leftButtons);
-        else if(editable)
+        }
+        else if(editable) {
+            AddRightEditButtons(rightButtons);
             AddLeftEditButtons(leftButtons);
-        else
-            AddLeftOrderButtons(leftButtons);
+        }
+        else {
+            AddRightDefaultButtons(rightButtons);
+            AddLeftDefaultButtons(leftButtons);
+        }
         
+        buttonRow.add(rightButtons, BorderLayout.EAST);
         buttonRow.add(leftButtons, BorderLayout.WEST);
         
         buttonRow.revalidate();
@@ -448,7 +361,7 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
             StopEditing();
             if (!CanMakeOrder())
                 return;
-            if (this instanceof SupplierOrderPageOrderPanel) //Temporary deadline fix)
+            if (this instanceof SupplierOrderPageOrderPanel) //Temporary deadline fix
                 MakeEmail();
             try {
                 this.order.SetDate(LocalDate.now());
@@ -495,14 +408,15 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
         buttonPanel.add(cancelButton);
     }
     
-    protected void AddRightOrderButtons(JPanel buttonPanel) {
+    protected void AddRightDefaultButtons(JPanel buttonPanel) {
         String[] editButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_EDIT_BUTTON);
         JButton editButton = new JButton(editButtonText[0]);
         editButton.addActionListener(e -> {
             editable = true;
             ReloadButtonRow();
+            //Very sketchy, but you can only add columns to the end, so I move it
             table.addColumn(buttonColumn);
-            table.moveColumn(4, 0);
+            table.moveColumn(COLUMN_COUNT - 1, 0);
             AddDraftTransaction();
         });
         buttonPanel.add(editButton);
@@ -541,5 +455,5 @@ public abstract class OrderPageOrderPanel<O extends Order> extends OrderPageTopP
         buttonPanel.add(deleteButton);
     }
     
-    protected void AddLeftOrderButtons(JPanel buttonPanel) {}
+    protected void AddLeftDefaultButtons(JPanel buttonPanel) {}
 }

@@ -1,6 +1,6 @@
 import java.sql.SQLException;
 
-public class CustomerOrderPageOrderPanel extends OrderPageOrderPanel<CustomerOrder> {
+public class CustomerOrderPageOrderPanel extends OrderPageOrderPanel<CustomerOrder, CustomerReturnOrder> {
     public CustomerOrderPageOrderPanel(CustomerOrder order, CustomerOrderQuerier querier, CustomerOrderPage orderPage, Attribute priceAttribute) {
         super(order, querier, orderPage, priceAttribute);
     }

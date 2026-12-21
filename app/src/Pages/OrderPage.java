@@ -10,11 +10,12 @@ import java.util.*;
 import javax.swing.*;
 
 
-public abstract class OrderPage<O extends Order> extends JPanel {
+public abstract class OrderPage<O extends Order, R extends ReturnOrder> extends JPanel {
     private OrderPageTable table;
     private JScrollPane tablePane;
     private O draftOrder;
     private O openOrder;
+    private R openReturn;
     private JPanel topPanel;
     
     protected OrderPage() {
@@ -25,10 +26,13 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     }
     
     protected abstract OrderQuerier<O> GetQuerier();
+    protected abstract ReturnQuerier<R> GetReturnQuerier();
     protected abstract O GetNewDraftOrder();
-    protected abstract OrderPageTopPanel<O> GetNewTopPanel(O order);
+    protected abstract OrderPageOrderPanel<O, R> GetNewOrderPanel(O order);
+    protected abstract OrderPageReturnPanel<R> GetNewReturnPanel(R returnOrder);
     protected abstract OrderPageTable<O> GetTable(OrderQuerier<O> querier, O draftOrder);
     protected abstract O CloneOrder(O order);
+    protected abstract R CloneReturn(R returnOrder);
     
     public void ResetDraftOrder() {
         draftOrder = GetNewDraftOrder();
@@ -41,7 +45,11 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     private void ReloadTopPanelHidden() {
         if(topPanel != null)
             remove(topPanel);
-        topPanel = GetNewTopPanel(openOrder.GetStatus() == OrderStatus.DRAFT ? openOrder : CloneOrder(openOrder));
+        if(openReturn == null)
+            //Draft orders do not give a clone to the top panel, as modifying the draft in the panel should save automatically
+            topPanel = GetNewOrderPanel(openOrder.GetStatus() == OrderStatus.DRAFT ? openOrder : CloneOrder(openOrder));
+        else
+            topPanel = GetNewReturnPanel(openReturn);
         add(topPanel, BorderLayout.NORTH);
     }
     
@@ -63,6 +71,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
     }
     
     public void OpenOrder(O order) {
+        openReturn = null;
         if(order.GetStatus() == OrderStatus.DRAFT) {        
             openOrder = order;
             draftOrder = order;
@@ -75,17 +84,34 @@ public abstract class OrderPage<O extends Order> extends JPanel {
         repaint();
     }
     
+    public void OpenReturn(R returnOrder) {
+        openReturn = returnOrder;
+        ReloadTopPanelHidden();
+        ReloadTableHidden();
+        revalidate();
+        repaint();
+    }
+    
     public void OpenOrder(Integer orderId) {
-        if(orderId == null)
-            OpenOrder(draftOrder);
-        else {
+        if(orderId != null) {
             try {
                 OpenOrder(GetQuerier().GetOrder(orderId));
+                return;
             }
             catch (SQLException e) {
                 e.printStackTrace();
-                OpenOrder(draftOrder);
             }
+        }
+        OpenOrder(draftOrder);
+    }
+    
+    public void OpenReturn(int orderId, int returnNum) {
+        try {
+            OpenReturn(GetReturnQuerier().GetReturnOrder(orderId, returnNum));
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+            OpenOrder(draftOrder);
         }
     }
     
@@ -93,6 +119,7 @@ public abstract class OrderPage<O extends Order> extends JPanel {
         return draftOrder;
     }
 
+    //Entry point for the selected products popup
     public void AddToDraftOrder(int[] id, int[] count, Attribute priceAttribute){
         O draft = getDraftOrder();
 

@@ -14,7 +14,7 @@ import javax.swing.table.*;
 public abstract class OrderPageTable<O extends Order> extends JTable {
     private Integer highlightedRow;
     private OrderQuerier<O> querier;
-    private OrderPage<O> orderPage;
+    private OrderPage<O, ?> orderPage;
     private List<O> orders;
     
     private static final int STATUS_COLUMN = 0;
@@ -22,7 +22,7 @@ public abstract class OrderPageTable<O extends Order> extends JTable {
     private static final int ORDER_DATE_COLUMN = 2;
     private static final int DELIVERY_DATE_COLUMN = 3;
 
-    public OrderPageTable(OrderQuerier<O> querier, O draftOrder, OrderPage<O> orderPage) {
+    public OrderPageTable(OrderQuerier<O> querier, O draftOrder, OrderPage<O, ?> orderPage) {
         super();
         this.querier = querier;
         orders = FetchOrders();

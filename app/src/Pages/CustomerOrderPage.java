@@ -10,8 +10,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 
-public class CustomerOrderPage extends OrderPage<CustomerOrder> {
+public class CustomerOrderPage extends OrderPage<CustomerOrder, CustomerReturnOrder> {
     CustomerOrderQuerier querier;
+    CustomerReturnQuerier returnQuerier;
     
     private static CustomerOrderPage INSTANCE;
     
@@ -31,12 +32,22 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
         return querier;
     }
     
+    protected CustomerReturnQuerier GetReturnQuerier() {
+        if(returnQuerier == null)
+            returnQuerier = new CustomerReturnQuerier();
+        return returnQuerier;
+    }
+    
     protected CustomerOrder GetNewDraftOrder() {
         return new CustomerOrder();
     }
     
-    protected OrderPageTopPanel<CustomerOrder> GetNewTopPanel(CustomerOrder order) {
+    protected OrderPageOrderPanel<CustomerOrder, CustomerReturnOrder> GetNewOrderPanel(CustomerOrder order) {
         return new CustomerOrderPageOrderPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+    }
+    
+    protected OrderPageReturnPanel<CustomerReturnOrder> GetNewReturnPanel(CustomerReturnOrder returnOrder) {
+        return new OrderPageReturnPanel<CustomerReturnOrder>(returnOrder, GetReturnQuerier(), this, Attribute.SELL_PRICE_DKK);
     }
     
     protected OrderPageTable<CustomerOrder> GetTable(OrderQuerier<CustomerOrder> querier, CustomerOrder draftOrder) {
@@ -51,5 +62,9 @@ public class CustomerOrderPage extends OrderPage<CustomerOrder> {
     
     protected CustomerOrder CloneOrder(CustomerOrder order) {
         return order == null ? null : order.clone();
+    }
+    
+    protected CustomerReturnOrder CloneReturn(CustomerReturnOrder returnOrder) {
+        return returnOrder == null ? null : returnOrder.clone();
     }
 }

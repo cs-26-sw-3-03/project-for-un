@@ -6,9 +6,8 @@ import java.time.LocalDate;
 import java.time.format.*;
 import java.util.*;
 
-public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrder> {
-    private JTextField deliveryDate;
-    private static final Dimension DELIVERY_DATE_FIELD_SIZE = new Dimension(100, 20);
+public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrder, SupplierReturnOrder> {
+    private JTextField deliveryDateField;
 
     public SupplierOrderPageOrderPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierOrderPage orderPage, Attribute priceAttribute) {
         super(order, querier, orderPage, priceAttribute);
@@ -27,8 +26,8 @@ public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrd
         
         String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
         
-        deliveryDate = new JTextField(order.GetDeliveryDate() == null ? "" : order.GetDeliveryDate().toString());
-        deliveryDate.addKeyListener(new KeyAdapter() {
+        deliveryDateField = new JTextField(order.GetDeliveryDate() == null ? "" : order.GetDeliveryDate().toString());
+        deliveryDateField.addKeyListener(new KeyAdapter() {
             public void keyReleased(KeyEvent e) {
                 LocalDate date = ReadDeliveryDate();
                 //Objects.equals checks equality for two nullable objects
@@ -36,7 +35,7 @@ public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrd
                 if(Objects.equals(date, oldDate))
                     return;
 
-                order.SetDeliveryDate(ReadDeliveryDate());
+                order.SetDeliveryDate(date);
                 if(order.GetStatus() == OrderStatus.DRAFT)
                     orderPage.ReloadTable();
                 else {
@@ -52,12 +51,12 @@ public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrd
                 }
             }
         });
-        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, DELIVERY_DATE_FIELD_SIZE));
+        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDateField, DATE_FIELD_SIZE));
     }
     
     private LocalDate ReadDeliveryDate() {
         try {
-            return LocalDate.parse(deliveryDate.getText().trim());
+            return LocalDate.parse(deliveryDateField.getText().trim());
         } catch (DateTimeParseException e) {
             //TODO warn
             return null;
