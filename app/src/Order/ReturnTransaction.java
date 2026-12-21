@@ -17,5 +17,7 @@ public class ReturnTransaction extends Transaction {
         this.returnedCount = returnedCount;
     }
 
-
+    public ReturnTransaction clone() {
+        return new ReturnTransaction(super.intId, super.stringId, super.productName, super.count, super.price, returnedCount);
+    }
 }

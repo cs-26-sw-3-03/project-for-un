@@ -1,57 +1,43 @@
 import java.time.LocalDate;
 import java.util.*;
 
-public abstract class Order {
+public abstract class Order extends AbstractOrder<Transaction> {
     protected Integer id;
-    protected ArrayList<Transaction> transactions;
     protected OrderStatus status;
-    protected LocalDate date;
 
 
     public Order() {
+        super();
         this.id = null;
-        this.transactions = new ArrayList<>();
         this.status = OrderStatus.DRAFT;
-        this.date = null;
     }
 
     public Order(int id, OrderStatus status) {
+        super();
         this.id = id;
-        this.transactions = new ArrayList<>();
         this.status = status;
-        this.date = null;
     }
 
     public Order(LocalDate date) {
+        super(date);
         this.id = null;
-        this.transactions = new ArrayList<>();
         this.status = OrderStatus.DRAFT;
-        this.date = date;
     }
 
     public Order(int id, OrderStatus status, LocalDate date) {
+        super(date);
         this.id = id;
-        this.transactions = new ArrayList<>();
         this.status = status;
-        this.date = date;
     }
 
     public Integer GetId() {
         return id;
     }
     
-    public List<Transaction> GetTransactions() {
-        return transactions;
-    }
-    
     public abstract List<Transaction> GetTransactionsToDB();
 
     public OrderStatus GetStatus() {
         return status;
-    }
-
-    public LocalDate GetDate() {
-        return date;
     }
 
     // Sets the order id and changes its status to ONGOING
@@ -92,17 +78,5 @@ public abstract class Order {
         this.status = OrderStatus.COMPLETED;
     }
 
-    public void SetDate(LocalDate date) {
-        this.date = date;
-    }
-
-    public void AddTransaction(Transaction transaction) {
-        transactions.add(transaction);
-    }
-    
     public abstract void AddTransactionFromDB(Transaction transaction);
-
-    public void RemoveTransaction(Transaction transaction) {
-        transactions.remove(transaction);
-    }
 }
