@@ -78,7 +78,7 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
                     case RETURN_COUNT_COLUMN:
                         return t.GetReturnedCount();
                     case REMAINING_COUNT_COLUMN:
-                        return t.GetCount();
+                        return t.GetRemainingCount();
                     default:
                         System.out.println("Asked for value of non-existant column");
                         return null;
@@ -98,11 +98,16 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
             }
             
             public void setValueAt(Object value, int row, int column) {
+                ReturnTransaction t = returnOrder.GetTransactions().get(row);
                 switch(column) {
                     case RETURN_COUNT_COLUMN:
-                        //Error handling missing
-                        //Must not return more than possible TODO
-                        returnOrder.GetTransactions().get(row).SetReturnedCount(Integer.valueOf((String) value));
+                        //Error handling missing //TODO
+                        int returnCount = Integer.valueOf((String) value);
+                        
+                        if(t.GetRemainingCount() < returnCount || returnCount < 0)
+                            return;
+                        t.SetReturnedCount(returnCount);
+                        return;
                     default:
                         System.out.println("Tried to edit non-existant/uneditable column");
                         return;
@@ -121,7 +126,7 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
                     case RETURN_COUNT_COLUMN:
                         return headerNames[3];
                     case REMAINING_COUNT_COLUMN:
-                        return headerNames[4];
+                        return "";//headerNames[4];
                     default:
                         System.out.println("Asked for name of non-existant column");
                         return "";
@@ -253,7 +258,7 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
             try {
                 this.returnOrder.SetDate(LocalDate.now());
                 returnQuerier.MakeReturnOrder(returnOrder);
-                orderPage.OpenReturn(this.returnOrder);
+                orderPage.OpenReturn(null);
             }
             catch(SQLException ex) {
                 ex.printStackTrace();
@@ -288,9 +293,7 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
         
         String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_CANCEL_BUTTON); //TODO
         JButton cancelButton = new JButton(cancelButtonText[0]);
-        cancelButton.addActionListener(e -> {
-            orderPage.OpenReturn(null);
-        });
+        cancelButton.addActionListener(e -> orderPage.OpenReturn(null));
         buttonPanel.add(cancelButton);
     }
     
@@ -318,5 +321,10 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
         buttonPanel.add(deleteButton);
     }
     
-    protected void AddLeftDefaultButtons(JPanel buttonPanel) {}
+    protected void AddLeftDefaultButtons(JPanel buttonPanel) {
+        String[] backButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_EDITABLE_DELETE_BUTTON); //TODO
+        JButton backButton = new JButton(backButtonText[0]);
+        backButton.addActionListener(e -> orderPage.OpenReturn(null));
+        buttonPanel.add(backButton);
+    }
 }

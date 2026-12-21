@@ -43,7 +43,7 @@ public class SupplierOrderPage extends OrderPage<SupplierOrder, SupplierReturnOr
     }
     
     protected OrderPageOrderPanel<SupplierOrder, SupplierReturnOrder> GetNewOrderPanel(SupplierOrder order) {
-        return new SupplierOrderPageOrderPanel(order, GetQuerier(), this, Attribute.SELL_PRICE_DKK);
+        return new SupplierOrderPageOrderPanel(order, GetQuerier(), GetReturnQuerier(), this, Attribute.SELL_PRICE_DKK);
     }
     
     protected OrderPageReturnPanel<SupplierReturnOrder> GetNewReturnPanel(SupplierReturnOrder returnOrder) {

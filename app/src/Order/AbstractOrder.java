@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.util.List;
 import java.util.ArrayList;
 
 
@@ -23,6 +24,9 @@ public abstract class AbstractOrder<T extends Transaction> {
     public ArrayList<T> GetTransactions() {
         return transactions;
     }
+    
+    // Some transactions are negative in the database, so it is flipped for some
+    public abstract List<T> GetTransactionsToDB();
 
     public void SetDate(LocalDate date) {
         this.date = date;
@@ -31,6 +35,9 @@ public abstract class AbstractOrder<T extends Transaction> {
     public void AddTransaction(T transaction) {
         transactions.add(transaction);
     }
+    
+    // Some transactions are negative in the database, so it is flipped for some
+    public abstract void AddTransactionFromDB(T transaction);
 
     public void RemoveTransaction(T transaction) {
         transactions.remove(transaction);

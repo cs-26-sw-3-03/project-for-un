@@ -33,8 +33,6 @@ public abstract class Order extends AbstractOrder<Transaction> {
     public Integer GetId() {
         return id;
     }
-    
-    public abstract List<Transaction> GetTransactionsToDB();
 
     public OrderStatus GetStatus() {
         return status;
@@ -77,6 +75,4 @@ public abstract class Order extends AbstractOrder<Transaction> {
 
         this.status = OrderStatus.COMPLETED;
     }
-
-    public abstract void AddTransactionFromDB(Transaction transaction);
 }

@@ -9,8 +9,8 @@ import java.util.*;
 public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrder, SupplierReturnOrder> {
     private JTextField deliveryDateField;
 
-    public SupplierOrderPageOrderPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierOrderPage orderPage, Attribute priceAttribute) {
-        super(order, querier, orderPage, priceAttribute);
+    public SupplierOrderPageOrderPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierReturnQuerier returnQuerier, SupplierOrderPage orderPage, Attribute priceAttribute) {
+        super(order, querier, returnQuerier, orderPage, priceAttribute);
     }
     
     public SupplierOrder SaveDraft() throws SQLException {
@@ -18,6 +18,15 @@ public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrd
         SupplierOrder out = super.querier.MakeOrder(super.order.clone(), OrderStatus.ONGOING);
         super.orderPage.ResetDraftOrder();
         return out;
+    }
+    
+    protected void OpenDraftReturn() throws SQLException {
+        SupplierReturnOrder returnOrder = new SupplierReturnOrder(super.order.GetId(), LocalDate.now());
+        for (Transaction t : super.order.GetTransactions()) {
+            returnOrder.AddTransaction(new ReturnTransaction(t.GetIntId(), t.GetStringId(), t.GetProductName(), t.GetCount(), t.GetPrice(), 0,
+                                                             t.GetCount() - super.returnQuerier.GetPreviouslyReturnedCount(super.order.GetId(), t.GetIntId(), t.GetPrice())));
+        }
+        super.orderPage.OpenReturn(returnOrder);
     }
     
     @Override

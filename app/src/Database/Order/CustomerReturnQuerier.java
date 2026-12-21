@@ -6,7 +6,7 @@ import java.util.*;
 
 public class CustomerReturnQuerier extends ReturnQuerier<CustomerReturnOrder> {
     public CustomerReturnQuerier() {
-        super("SupplierOrderReturn", "SupplierTransaction", "supplier_order_id");
+        super("CustomerOrderReturn", "CustomerTransaction", "CustomerReturn", "customer_order_id");
     }
 
     // gets a specific customer return including its transactions

@@ -19,6 +19,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
     
     protected O order;
     protected OrderQuerier<O> querier;
+    protected ReturnQuerier<R> returnQuerier;
     protected OrderPage<O, R> orderPage;
     private Attribute priceAttribute;
 
@@ -40,7 +41,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
     protected static final Dimension ORDER_NUMBER_FIELD_SIZE = new Dimension(50, 20);
     protected static final Dimension DATE_FIELD_SIZE = new Dimension(100, 20);
     
-    public OrderPageOrderPanel(O order, OrderQuerier<O> querier, OrderPage<O, R> orderPage, Attribute priceAttribute) {
+    public OrderPageOrderPanel(O order, OrderQuerier<O> querier, ReturnQuerier<R> returnQuerier, OrderPage<O, R> orderPage, Attribute priceAttribute) {
         setLayout(new BorderLayout());
         if(order == null) {
             String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_NO_ORDER_FAIL);
@@ -50,6 +51,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
         }
         this.order = order;
         this.querier = querier;
+        this.returnQuerier = returnQuerier;
         this.editable = order.GetStatus() == OrderStatus.DRAFT;
         RemoveDraftTransaction();
         if(editable)
@@ -135,6 +137,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
                     case COUNT_COLUMN:
                         //Error handling missing
                         order.GetTransactions().get(row).SetCount(Integer.valueOf((String) value));
+                        return;
                         
                     case PRICE_COLUMN:
                         try {
@@ -143,6 +146,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
                         catch(NumberFormatException e) {
                             e.printStackTrace();
                         }
+                        return;
                     default:
                         System.out.println("Tried to edit non-existant/uneditable column");
                         return;
@@ -236,8 +240,22 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
         }
     }
     
+    protected abstract void OpenDraftReturn() throws SQLException;
     
-    protected boolean CanMakeOrder() {
+    // Takes a return order without loaded transactions as input
+    private void OpenReturn(R returnOrder) {
+        try {
+            R returnWithTransactions = returnQuerier.GetReturnOrder(returnOrder.GetOrderId(), returnOrder.GetReturnNum());
+            orderPage.OpenReturn(returnWithTransactions);
+        }
+        catch(SQLException e) {
+            e.printStackTrace();
+            //TODO
+        }
+    }
+    
+    
+    private boolean CanMakeOrder() {
         boolean hasValidProduct = false;
         for (Transaction t : order.GetTransactions()) {
             //Mangler pris?
@@ -376,6 +394,11 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
             }
         });
         buttonPanel.add(confirmButton);
+        
+        String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON);
+        JButton cancelButton = new JButton(cancelButtonText[0]);
+        cancelButton.addActionListener(e -> CancelDraftOrder());
+        buttonPanel.add(cancelButton);
     }
     
     protected void AddRightEditButtons(JPanel buttonPanel) {
@@ -387,7 +410,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
                 return;
             if(order.GetStatus() == OrderStatus.ONGOING && this instanceof SupplierOrderPageOrderPanel) //Temporary deadline fix
                 MakeEmail();
-            try {    
+            try {
                 RemoveDraftTransaction();
                 SaveOrder();
                 orderPage.OpenOrder(this.order); //?
@@ -442,10 +465,7 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
     }
     
     protected void AddLeftDraftButtons(JPanel buttonPanel) {
-        String[] cancelButtonText = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_DRAFT_EDITABLE_CANCEL_BUTTON);
-        JButton cancelButton = new JButton(cancelButtonText[0]);
-        cancelButton.addActionListener(e -> CancelDraftOrder());
-        buttonPanel.add(cancelButton);
+        
     }
     
     protected void AddLeftEditButtons(JPanel buttonPanel) {
@@ -455,5 +475,35 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
         buttonPanel.add(deleteButton);
     }
     
-    protected void AddLeftDefaultButtons(JPanel buttonPanel) {}
+    protected void AddLeftDefaultButtons(JPanel buttonPanel) {
+        if(order.GetStatus() == OrderStatus.COMPLETED) {
+        
+            JButton newReturnButton = new JButton("Lav returnering"); //TODO
+            newReturnButton.addActionListener(e -> {
+                try {
+                    OpenDraftReturn();
+                }
+                catch (SQLException ex) {
+                    String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_ORDER_COMPLETION_FAIL); //TODO
+                    JOptionPane.showMessageDialog(this, errorMessage[0] + ex.getMessage(), errorMessage[1], JOptionPane.ERROR_MESSAGE);
+                }
+            });
+            buttonPanel.add(newReturnButton);
+            
+            List<R> returnOrders;
+            try {        
+               returnOrders = returnQuerier.GetReturnOrders(order.GetId());
+            }
+            catch(SQLException e) {
+                e.printStackTrace();
+                returnOrders = new ArrayList<R>();
+            }
+            
+            for (R returnOrder : returnOrders) {
+                JButton returnButton = new JButton(returnOrder.GetDate() == null ? String.valueOf(returnOrder.GetOrderId()) : returnOrder.GetDate().toString());
+                returnButton.addActionListener(e -> OpenReturn(returnOrder));
+                buttonPanel.add(returnButton);
+            }
+        }
+    }
 }
