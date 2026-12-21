@@ -148,9 +148,11 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
         }
     }
 
-    // inserts a return order and its transactions into db
+     // Creates a return order in the database, gets the generated return num and inserts the return order's transactions
     public void MakeReturnOrder(R returnOrder) throws SQLException {
         Querier querier = Querier.GetInstance();
+        if (returnOrder.GetReturnNum() != null)
+            throw new IllegalStateException("new return must not have a return num");
 
         try {
             InsertReturnOrderAttributes(returnOrder);
@@ -159,6 +161,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
         }
         catch (SQLException | RuntimeException e) {
             querier.Rollback();
+            returnOrder.SetReturnNum(null);
             throw e;
         }
     }
@@ -166,9 +169,8 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
     // gets a return order and its transactions from the db
     protected boolean GetReturnOrderHelper(R returnOrder) throws SQLException {
 
-        if (returnOrder.GetReturnNum() == null) {
-            throw new IllegalStateException("return must have a return num");
-        }
+        if (returnOrder.GetReturnNum() == null)
+            throw new IllegalStateException("return must have a return num to search for it");
 
         Querier querier = Querier.GetInstance();
 
