@@ -39,6 +39,7 @@ public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrd
         deliveryDateField.addKeyListener(new KeyAdapter() {
             public void keyReleased(KeyEvent e) {
                 LocalDate date = ReadDeliveryDate();
+
                 //Objects.equals checks equality for two nullable objects
                 LocalDate oldDate = order.GetDeliveryDate();
                 if(Objects.equals(date, oldDate))
@@ -67,7 +68,6 @@ public class SupplierOrderPageOrderPanel extends OrderPageOrderPanel<SupplierOrd
         try {
             return LocalDate.parse(deliveryDateField.getText().trim());
         } catch (DateTimeParseException e) {
-            //TODO warn
             return null;
         }
     }
