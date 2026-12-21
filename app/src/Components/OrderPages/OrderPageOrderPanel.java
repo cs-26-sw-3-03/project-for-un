@@ -259,9 +259,10 @@ public abstract class OrderPageOrderPanel<O extends Order, R extends ReturnOrder
         boolean hasValidProduct = false;
         for (Transaction t : order.GetTransactions()) {
             //Mangler pris?
-            if (t != null && t.GetCount() > 0)
+            if (t != null && t.GetCount() > 0) {
                 hasValidProduct = true;
-            break;
+                break;
+            }
         }
         
         if (!hasValidProduct) {
