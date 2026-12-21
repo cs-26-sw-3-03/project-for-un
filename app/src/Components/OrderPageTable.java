@@ -11,10 +11,7 @@ import java.util.List;
 
 import javax.swing.*;
 import javax.swing.table.*;
-public class OrderPageTable<O extends Order> extends JTable {
-
-    private AbstractTableModel tableModel;
-    
+public abstract class OrderPageTable<O extends Order> extends JTable {
     private Integer highlightedRow;
     private OrderQuerier<O> querier;
     private OrderPage<O> orderPage;
@@ -32,50 +29,7 @@ public class OrderPageTable<O extends Order> extends JTable {
         orders.add(0, draftOrder);
         this.orderPage = orderPage;
     
-        AbstractTableModel tableModel = new AbstractTableModel() {
-            public int getRowCount() {
-                return orders.size();
-            }
-            
-            public int getColumnCount() {
-                return 4;
-            }
-            
-            public Object getValueAt(int row, int column) {
-                O o = orders.get(row);
-                switch(column) {
-                    case STATUS_COLUMN:
-                        return o.GetStatus();
-                    case ID_COLUMN:
-                        return o.GetId() == null ? "" : o.GetId();
-                    case ORDER_DATE_COLUMN:
-                        return o.GetDate() == null ? "" : o.GetDate();
-                    case DELIVERY_DATE_COLUMN:
-                        return o.GetDeliveryDate() == null ? "" : o.GetDeliveryDate();
-                    default:
-                        return null;
-                }
-            }
-            
-            public String getColumnName(int column) {
-                String[] columnNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_ORDERS_COLUMN_NAMES);
-                switch(column) {
-                    case STATUS_COLUMN:
-                        return columnNames[0]; // status
-                    case ID_COLUMN:
-                        return columnNames[1]; // ID
-                    case ORDER_DATE_COLUMN:
-                        return columnNames[2]; // Order Date
-                    case DELIVERY_DATE_COLUMN:
-                        return columnNames[3]; // Delivery Date
-                    default:
-                        return "";
-                }
-            }
-        };
-
-        setModel(tableModel);
-        this.tableModel = tableModel;
+        setModel(GetTableModel(orders));
         
         
         this.addMouseListener(new MouseAdapter() {
@@ -86,6 +40,8 @@ public class OrderPageTable<O extends Order> extends JTable {
             }
         });
     }
+    
+    protected abstract OrderPageTableModel GetTableModel(List<O> orders);
     
     @Override
     public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {

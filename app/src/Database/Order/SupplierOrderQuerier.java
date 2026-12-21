@@ -9,13 +9,34 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
     public SupplierOrderQuerier() {
         super("SupplierOrder", "SupplierTransaction", "supplier_order_id");
     }
+    
+    protected String GetInsertSql() {
+        return "INSERT INTO " + TABLE_NAME + " (date, delivery_date, finished) VALUES (?, ?, ?);";
+    }
+    
+    protected void InsertToInsertStatement(SupplierOrder order, OrderStatus status, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
+        stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
+        stmt.setBoolean(3, status == OrderStatus.COMPLETED);
+    }
+    
+    protected String GetUpdateSql() {
+        return "UPDATE " + TABLE_NAME + " SET date = ?, delivery_date = ?, finished = ? WHERE " + ORDER_ID_NAME + " = ?;";
+    }
+    
+    protected void InsertToUpdateStatement(SupplierOrder order, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
+        stmt.setString(2, order.GetDeliveryDate() == null ? null : order.GetDeliveryDate().toString());
+        stmt.setBoolean(3, order.GetStatus() == OrderStatus.COMPLETED);
+        stmt.setInt(4, order.GetId());
+    }
 
-    // Gets an order from the database, including its transactions
+    // Gets an supplier order from the database, including its transactions
     public SupplierOrder GetOrder(int orderId) throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "SELECT date, finished FROM " + super.TABLE_NAME + " WHERE " + super.ORDER_ID_NAME + " = ?";
+        String sql = "SELECT date, delivery_date, finished FROM " + super.TABLE_NAME + " WHERE " + super.ORDER_ID_NAME + " = ?";
 
         SupplierOrder order;
 
@@ -32,10 +53,13 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
 
                 String dateValue = res.getString("date");
                 LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
+                
+                String deliveryDateValue = res.getString("delivery_date");
+                LocalDate deliveryDate = deliveryDateValue == null ? null : LocalDate.parse(deliveryDateValue);
 
                 boolean finished = res.getBoolean("finished");
 
-                order = new SupplierOrder(orderId, date, finished);
+                order = new SupplierOrder(orderId, date, deliveryDate, finished);
             }
         }
 
@@ -56,7 +80,7 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
 
         ArrayList<SupplierOrder> orders = new ArrayList<>();
 
-        String sql = "SELECT " + super.ORDER_ID_NAME + ", date, finished FROM " + super.TABLE_NAME;
+        String sql = "SELECT " + super.ORDER_ID_NAME + ", date, delivery_date, finished FROM " + super.TABLE_NAME;
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -70,9 +94,12 @@ public class SupplierOrderQuerier extends OrderQuerier<SupplierOrder> {
                     String dateValue = res.getString("date");
                     LocalDate date = dateValue == null ? null : LocalDate.parse(dateValue);
 
+                    String deliveryDateValue = res.getString("delivery_date");
+                    LocalDate deliveryDate = deliveryDateValue == null ? null : LocalDate.parse(deliveryDateValue);
+
                     boolean finished = res.getBoolean("finished");
 
-                    SupplierOrder order = new SupplierOrder(orderId, date, finished);
+                    SupplierOrder order = new SupplierOrder(orderId, date, deliveryDate, finished);
 
                     orders.add(order);
                 }
