@@ -59,7 +59,7 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
         try {
             return LocalDate.parse(deliveryDate.getText().trim());
         } catch (DateTimeParseException e) {
-            //TODO warn
+            ErrorManager.ShowError(e.getMessage());
             return null;
         }
     }
