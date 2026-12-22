@@ -56,7 +56,7 @@ public class HomePage extends JPanel {
     
           //dataTable//
     
-    OpenTablePanel();
+    ReloadTablePanel();
     tableScrollPane.getVerticalScrollBar().setUnitIncrement(SCROLL_UNIT_AMOUNT);
     
     mainPanel.add(tableScrollPane, BorderLayout.CENTER);
