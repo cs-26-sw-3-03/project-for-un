@@ -1,6 +1,15 @@
 import java.sql.SQLException;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.time.LocalDate;
+import java.time.format.*;
+import java.util.*;
 
 public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> {
+    private JTextField deliveryDate;
+    private static final Dimension DELIVERY_DATE_FIELD_SIZE = new Dimension(100, 20);
+
     public SupplierOrderPageTopPanel(SupplierOrder order, SupplierOrderQuerier querier, SupplierOrderPage orderPage, Attribute priceAttribute) {
         super(order, querier, orderPage, priceAttribute);
     }
@@ -10,5 +19,48 @@ public class SupplierOrderPageTopPanel extends OrderPageTopPanel<SupplierOrder> 
         SupplierOrder out = super.querier.MakeOrder(super.order.clone(), OrderStatus.ONGOING);
         super.orderPage.ResetDraftOrder();
         return out;
+    }
+    
+    @Override
+    protected void AddTextFieldsToHeader(JPanel header) {
+        super.AddTextFieldsToHeader(header);
+        
+        String[] headerNames = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_HEADER_FIELDS);
+        
+        deliveryDate = new JTextField(order.GetDeliveryDate() == null ? "" : order.GetDeliveryDate().toString());
+        deliveryDate.addKeyListener(new KeyAdapter() {
+            public void keyReleased(KeyEvent e) {
+                LocalDate date = ReadDeliveryDate();
+                //Objects.equals checks equality for two nullable objects
+                LocalDate oldDate = order.GetDeliveryDate();
+                if(Objects.equals(date, oldDate))
+                    return;
+
+                order.SetDeliveryDate(ReadDeliveryDate());
+                if(order.GetStatus() == OrderStatus.DRAFT)
+                    orderPage.ReloadTable();
+                else {
+                    try {
+                        querier.UpdateOrderAttributes(order);
+                        orderPage.ReloadTable();
+                    }
+                    catch (SQLException ex) {
+                        String[] errorStrings = TranslateModule.GetTranslatedString(TranslateModule.Text.ORDERPAGES_UPDATE_DELIVERY_DATE_FAIL);
+                        JOptionPane.showMessageDialog(null, errorStrings[0] + "\n" + ex.getMessage(), errorStrings[1], JOptionPane.ERROR_MESSAGE);
+                        order.SetDeliveryDate(oldDate);
+                    }
+                }
+            }
+        });
+        header.add(HeaderTextFieldPanel(headerNames[2], deliveryDate, DELIVERY_DATE_FIELD_SIZE));
+    }
+    
+    private LocalDate ReadDeliveryDate() {
+        try {
+            return LocalDate.parse(deliveryDate.getText().trim());
+        } catch (DateTimeParseException e) {
+            ErrorManager.ShowError(e.getMessage());
+            return null;
+        }
     }
 }

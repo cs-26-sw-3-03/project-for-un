@@ -13,6 +13,7 @@
 !gradle/wrapper/gradle-wrapper.jar
 
 .vscode/
+.vs/
 .idea/
 
 build/
@@ -24,6 +25,7 @@ gradlew
 app/settings/indstillinger.txt
 app/settings/Presets.dontedit
 
+!libs/sqlite-jdbc-3.54.1.0.jar
 libs/*.jar
 libs/*.jar:Zone.Identifier
 

@@ -17,11 +17,13 @@ public class AttributeValueMap implements IAttributeMap{
     }
     
     public void Put(Attribute attribute, Object value) {
+        // Map is allowed to have null values
         if(value == null) {
             map.put(attribute, value);
             return;
         }
     
+        // if not null value, try finding the type, casting value to said type then adding it.
         try {
             switch(AttributeDescriber.TypeOf(attribute)) {
                 case Type.INT:
@@ -52,6 +54,7 @@ public class AttributeValueMap implements IAttributeMap{
     }
     
     
+    // Returns the correct type for inputted attribute through the 'Object' parent
     public Object GetObject(Attribute attribute) {
         switch(AttributeDescriber.TypeOf(attribute)) {
           case Type.STRING:
@@ -116,14 +119,16 @@ public class AttributeValueMap implements IAttributeMap{
         return map.keySet();
     }
     
+    // Returns true if all required attributes is contained into the map
     public boolean HasAllRequiredAttributes() {
-        for(Attribute attribute : Attribute.values()) {
-            if(AttributeDescriber.Required(attribute) && !Contains(attribute))
-                return false;
-        }
-        return true;
+      for(Attribute attribute : Attribute.values()) {
+          if(AttributeDescriber.Required(attribute) && !Contains(attribute))
+              return false;
+      }
+      return true;
     }
     
+    // sql PreparedStatement formatting stuff - adds attribute to index in sql PreparedStatement
     public int AddToPreparedStatement(PreparedStatement stmt, int i, Attribute attribute) throws SQLException {
         switch(AttributeDescriber.TypeOf(attribute)) {
             case Type.INT:
@@ -136,6 +141,7 @@ public class AttributeValueMap implements IAttributeMap{
                 stmt.setBigDecimal(i, GetDecimal(attribute));
                 break;
             case Type.IMAGE:
+                // Images are not yet implemented
                 //stmt.setImage(i, );
                 break;
             case Type.BOOL:
@@ -147,6 +153,7 @@ public class AttributeValueMap implements IAttributeMap{
         return 1;
     }
 
+    // Returns a clone without the Generated attributes.
     public AttributeValueMap CloneWithoutGeneratedAttributes() {
         AttributeValueMap clone = new AttributeValueMap();
         for (Attribute a : Attribute.values()) {

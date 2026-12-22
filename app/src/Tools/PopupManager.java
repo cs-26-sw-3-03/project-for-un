@@ -5,6 +5,7 @@ import java.util.Arrays;
 public class PopupManager {
   private static boolean[] popupListActive = new boolean[Popups.values().length];
 
+  // Returns true if succeeded and false if not
   public static boolean Show(Popups popup) {
     if (popupListActive[popup.ordinal()]) {
       System.out.println("FAILED ADDING POPUP: " + popup.toString());
@@ -13,9 +14,10 @@ public class PopupManager {
 
     popupListActive[popup.ordinal()] = true;
 
-    switch(popup)
-    {
+    // switch on all types of popups
+    switch(popup) {
       case popup.SelectedProduct:
+        //adds SelectedProductsPopup to the popupPanel
         Main.GetPopupPanel().add(new SelectedProductsPopup());
         break;
       default:
@@ -32,14 +34,13 @@ public class PopupManager {
   }
 
 
+  // Remove the popup from popupPanel and make contextPanel focus again
   public static boolean Hide(Popups popup) {
     if (!popupListActive[popup.ordinal()]) {
       System.out.println("POPUP ALREADY HIDDEN: " + popup.toString());
       return true;
     }
 
-    // Remove from mainPanel.contextpanel.popupPanel
-    
     Main.GetPopupPanel().removeAll();
 
     popupListActive[popup.ordinal()] = false;
@@ -51,6 +52,7 @@ public class PopupManager {
     return true;
   }
 
+  // Returns true if popup is active
   public static boolean Visible(Popups popup) {
     return popupListActive[popup.ordinal()];
   }

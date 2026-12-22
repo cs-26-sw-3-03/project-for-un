@@ -1,7 +1,7 @@
 import javax.swing.*;
 import java.awt.event.*;
 import javax.swing.table.*;
-import java.util.List;
+import java.util.*;
 import java.math.BigDecimal;
 
 
@@ -40,41 +40,25 @@ public class HomePageTable extends JTable {
     }
 
     private HomePageTable() {   
-        int rowCount = 0;
-        try {
-            rowCount = ProductQuerier.CountProducts();
-        } catch (java.sql.SQLException e) {
-            System.out.println(e);
-            ErrorManager.ShowError("Databasen fejlede med at tælle produkter.");
-        }
-
-
         // Getting products from db
         QueryConfig config = FilterManager.GetInstance().GetCurrentPreset();
         List<Attribute> attributeList = config.GetShowList();
         
-        Product[] products = {};
+         List<Product> products;
         try {
             products = ProductQuerier.GetProducts(config);
         } catch (java.sql.SQLException e) {
             System.out.println(e);
-            ErrorManager.ShowError("Databasen fejlede med at finde produkterne.\nTjek evt. dine filtre.");
+            String[] errorMessage = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_GETPRODUCTS_FAIL);
+            ErrorManager.ShowError(errorMessage[0]);
+            products = new ArrayList<Product>();
         }
         
         
-        rowCount = 0;
-        for (Product p : products) {
-            if (p == null) continue;
-            rowCount++;
-        }
-        
-        Integer[] selects = new Integer[products.length];
-        
-        final Product[] fProducts = products;
-        final int fRowCount = rowCount;
+        final List<Product> fProducts = products;
         DefaultTableModel dataModel = new DefaultTableModel() {
             public int getColumnCount() {return LEFT_COL_COUNT + attributeList.size() + RIGHT_COL_COUNT;}
-            public int getRowCount() {return fRowCount;}
+            public int getRowCount() {return fProducts.size();}
             
             public boolean isCellEditable(int row, int col) {
                 if(col == 0 || col == LEFT_COL_COUNT + attributeList.size())
@@ -86,12 +70,13 @@ public class HomePageTable extends JTable {
             }
             
             public String getColumnName(int col) {
+                String[] constantColumnNames = TranslateModule.GetTranslatedString(TranslateModule.Text.HOMEPAGE_CONSTANTCOLUMN_HEADER);
                 if(col == 0)
-                    return "Marker";
+                    return constantColumnNames[0];
                 if(col == LEFT_COL_COUNT + attributeList.size() )
-                    return "Detaljer";
+                    return constantColumnNames[1];
                 Attribute a = attributeList.get(col - LEFT_COL_COUNT);
-                return a == null ? "" : AttributeDescriber.DkNameOf(a);
+                return a == null ? "" : AttributeDescriber.NameOf(a);
             }
             
             public Class getColumnClass(int col) {
@@ -110,22 +95,26 @@ public class HomePageTable extends JTable {
             
             public Object getValueAt(int row, int col) {
                 if(col == 0)
-                    return selects[row];
+                    return HighlightManager.GetAmount(fProducts.get(row).GetId());
                 if(col > attributeList.size())
-                    return fProducts[row].GetId();
-                return fProducts[row].GetObject(attributeList.get(col - LEFT_COL_COUNT));
+                    return fProducts.get(row).GetId();
+                return fProducts.get(row).GetObject(attributeList.get(col - LEFT_COL_COUNT));
             }
             
             public void setValueAt(Object value, int row, int col) {
                 if(col == 0) { //Highlight
-                    selects[row] = value == null ? null : (Integer) value;
+                    if(value == null)
+                        HighlightManager.RemoveProduct((Integer) getValueAt(row, LEFT_COL_COUNT + attributeList.size()));
+                    else 
+                        HighlightManager.AddProduct((Integer) getValueAt(row, LEFT_COL_COUNT + attributeList.size()),(Integer) value);
+                    
                     return;
                 }
                 if(col > attributeList.size()) //Details
                     return;
                 
                 Attribute a = attributeList.get(col - LEFT_COL_COUNT);
-                Product p = fProducts[row];
+                Product p = fProducts.get(row);
                 switch(AttributeDescriber.TypeOf(a)) {
                     case Type.INT:
                         try {

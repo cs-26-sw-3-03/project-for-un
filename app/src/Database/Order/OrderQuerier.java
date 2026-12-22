@@ -56,7 +56,7 @@ public abstract class OrderQuerier<O extends Order> {
         // Here maps each unique product and price combination to its totaly quantity
         HashMap<TransactionKey, Integer> groupedTransactions = new HashMap<>();
 
-        for (Transaction transaction : order.GetTransactions()) {
+        for (Transaction transaction : order.GetTransactionsToDB()) {
             if(transaction == null)
                 continue;
 
@@ -106,7 +106,7 @@ public abstract class OrderQuerier<O extends Order> {
     }
 
     // Get transaction details and product information for a specific order
-    // Each returned row is then converted into a transaction object
+    // Each returned row is then converted into a transaction object that is in "database mode"
     protected ArrayList<Transaction> GetTransactions(int orderId) throws SQLException {
         Querier querier = Querier.GetInstance();
 
@@ -138,12 +138,16 @@ public abstract class OrderQuerier<O extends Order> {
         return transactions;
     }
 
-    // deletes a specific transaction from an order
+    // deletes a specific transaction from an order. The transaction must be in "database mode"
     public void DeleteTransaction(int orderId, Transaction transaction) throws SQLException {
+  
+        transaction.SetCount(-transaction.GetCount());
+        UpdateProductCount(transaction);
+        UpdateConsumableCount(transaction);
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND product_id = ? AND price = ?";
+        String sql = "DELETE FROM " + TRANSACTION_TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND product_id = ? AND price = ?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -162,6 +166,10 @@ public abstract class OrderQuerier<O extends Order> {
     // deletes an order from db using its ID
     public void DeleteOrder(int orderId) throws SQLException {
 
+        for (Transaction t : GetOrder(orderId).GetTransactionsToDB()) {
+            DeleteTransaction(orderId, t);
+        }
+
         Querier querier = Querier.GetInstance();
 
         String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ?";
@@ -179,7 +187,7 @@ public abstract class OrderQuerier<O extends Order> {
     }
 
     // updates an orders date and status in db
-    public void UpdateOrder(O order) throws SQLException {
+    private void UpdateOrderAttributesNoCommit(O order) throws SQLException {
         if (order.GetId() == null) {throw new IllegalStateException("can not update an order without an ID");}
 
         if (order.GetStatus() != OrderStatus.ONGOING && order.GetStatus() != OrderStatus.COMPLETED) {
@@ -188,21 +196,40 @@ public abstract class OrderQuerier<O extends Order> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "UPDATE " + TABLE_NAME + " SET date = ?, finished = ? WHERE " + ORDER_ID_NAME + " = ?";
+        String sql = GetUpdateSql();
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
+            InsertToUpdateStatement(order, stmt);
 
-            stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
-            stmt.setBoolean(2, order.GetStatus() == OrderStatus.COMPLETED);
-            stmt.setInt(3, order.GetId());
-
-            querier.Execute(stmt);
+            querier.ExecuteNoCommit(stmt);
         }
         catch(SQLException e) {
             querier.Rollback();
             throw e;
         }
     }
+    
+    public void UpdateOrderAttributes(O order) throws SQLException {
+        UpdateOrderAttributesNoCommit(order);
+        Querier.GetInstance().Commit();
+    }
+    
+    public void UpdateOrder(O order) throws SQLException {
+        UpdateOrderAttributesNoCommit(order);
+        UpdateOrderTransactions(order);
+    }
+
+    protected void UpdateProductCount(Transaction t) throws SQLException {
+        Set<Attribute> attributeSet = new HashSet<Attribute>(Arrays.asList(Attribute.COUNT));
+        Product p = ProductQuerier.GetProduct(t.GetIntId(), attributeSet);
+
+        AttributeValueMap map = new AttributeValueMap();
+        map.Put(Attribute.COUNT, p.GetInt(Attribute.COUNT) + t.GetCount());
+        
+        ProductQuerier.SetAttributes(t.GetIntId(), map);
+    }
+
+    protected abstract void UpdateConsumableCount(Transaction t) throws SQLException;
 
     // updates an orders transactions by replacing the existing ones (NOT DONE)
     public void UpdateOrderTransactions(O order) throws SQLException {
@@ -242,12 +269,9 @@ public abstract class OrderQuerier<O extends Order> {
 
         Querier querier = Querier.GetInstance();
 
-        String sql = "INSERT INTO " + TABLE_NAME + " (date, finished) VALUES (?, ?)";
-
+        String sql = GetInsertSql();
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql, true)) {
-
-            stmt.setString(1, order.GetDate().toString());
-            stmt.setBoolean(2, status == OrderStatus.COMPLETED);
+            InsertToInsertStatement(order, status, stmt);
 
             try {
                 querier.ExecuteNoCommit(stmt);
@@ -274,15 +298,34 @@ public abstract class OrderQuerier<O extends Order> {
 
                 // Inserts the transactions using the generated order Id
                 InsertTransactions(order);
-
-                querier.Commit();
             }
         }      
+
+        // Update stock count of products, labels and buttons
+        for (Transaction t : order.GetTransactionsToDB()) {
+            try {
+                UpdateProductCount(t);
+                UpdateConsumableCount(t);
+            } catch (SQLException sqlE) {
+                // e.printStackTrace();
+                querier.Rollback();
+                throw sqlE;
+            }
+        }
+        querier.Commit();
 
         return order;
     }
     
+    protected abstract String GetInsertSql();
+
+    protected abstract void InsertToInsertStatement(O order, OrderStatus status, PreparedStatement stmt) throws SQLException;
+    
+    protected abstract String GetUpdateSql();
+    
+    protected abstract void InsertToUpdateStatement(O order, PreparedStatement stmt) throws SQLException;
+
     public abstract O GetOrder(int orderId) throws SQLException;
     
-    public abstract ArrayList<O> GetOrders() throws SQLException;
+    public abstract List<O> GetOrders() throws SQLException;
 }

@@ -2,12 +2,32 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.*;
 import java.time.format.DateTimeFormatter;
 
 public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
     public CustomerOrderQuerier() {
         super("CustomerOrder", "CustomerTransaction", "customer_order_id");
+    }
+
+    protected String GetInsertSql() {
+        return "INSERT INTO " + TABLE_NAME + " (date, finished) VALUES (?, ?);";
+    }
+    
+    protected void InsertToInsertStatement(CustomerOrder order, OrderStatus status, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate().toString());
+        stmt.setBoolean(2, status == OrderStatus.COMPLETED);
+    }
+    
+    
+    protected String GetUpdateSql() {
+        return "UPDATE " + TABLE_NAME + " SET date = ?, finished = ? WHERE " + ORDER_ID_NAME + " = ?;";
+    }
+    
+    protected void InsertToUpdateStatement(CustomerOrder order, PreparedStatement stmt) throws SQLException {
+        stmt.setString(1, order.GetDate() == null ? null : order.GetDate().toString());
+        stmt.setBoolean(2, order.GetStatus() == OrderStatus.COMPLETED);
+        stmt.setInt(3, order.GetId());
     }
 
     // gets a customer order from the database, including its transactions
@@ -40,17 +60,17 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
         } 
 
         // Gets and adds all transactions belonging to the customer order
-        ArrayList<Transaction> transactions = GetTransactions(orderId);
+        List<Transaction> transactions = GetTransactions(orderId);
 
         for (Transaction transaction : transactions) {
-            order.AddTransaction(transaction);
+            order.AddTransactionFromDB(transaction);
         }
 
         return order;
     }
 
     // gets all customer orders from db WITHOUT their transactions
-    public ArrayList<CustomerOrder> GetOrders() throws SQLException {
+    public List<CustomerOrder> GetOrders() throws SQLException {
 
         Querier querier = Querier.GetInstance();
 
@@ -80,5 +100,10 @@ public class CustomerOrderQuerier extends OrderQuerier<CustomerOrder> {
         }
 
         return orders;
+    }
+    
+    //Customer orders do not affect consumable count
+    protected void UpdateConsumableCount(Transaction t) throws SQLException {
+        return;
     }
 }
