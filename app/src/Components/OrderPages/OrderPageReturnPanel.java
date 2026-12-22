@@ -126,7 +126,7 @@ public class OrderPageReturnPanel<R extends ReturnOrder> extends OrderPageTopPan
                     case RETURN_COUNT_COLUMN:
                         return headerNames[3];
                     case REMAINING_COUNT_COLUMN:
-                        return "";//headerNames[4];
+                        return "Remaining count";//headerNames[4];
                     default:
                         System.out.println("Asked for name of non-existant column");
                         return "";
