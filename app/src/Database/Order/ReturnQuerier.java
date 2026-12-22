@@ -7,11 +7,13 @@ import java.util.*;
 
 public abstract class ReturnQuerier<R extends ReturnOrder> {
     protected final String TABLE_NAME;
+    protected final String RETURN_TRANSACTION_TABLE_NAME;
     protected final String TRANSACTION_TABLE_NAME;
     protected final String ORDER_ID_NAME;
 
-    public ReturnQuerier(String tableName, String transactionTableName, String orderIdName) {
+    public ReturnQuerier(String tableName, String returnTransactionTableName, String transactionTableName, String orderIdName) {
         this.TABLE_NAME = tableName;
+        this.RETURN_TRANSACTION_TABLE_NAME = returnTransactionTableName;
         this.TRANSACTION_TABLE_NAME = transactionTableName;
         this.ORDER_ID_NAME = orderIdName;
     }
@@ -60,7 +62,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
         Querier querier = Querier.GetInstance();
 
 
-        String sql = "SELECT COALESCE(SUM(count), 0) FROM " + TABLE_NAME + " WHERE product_id = ? AND price = ? AND " + ORDER_ID_NAME + " =?";
+        String sql = "SELECT COALESCE(SUM(count), 0) FROM " + RETURN_TRANSACTION_TABLE_NAME + " WHERE product_id = ? AND price = ? AND " + ORDER_ID_NAME + " =?";
 
         try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
 
@@ -118,7 +120,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
             return;
         }
 
-        StringBuilder sql = new StringBuilder("INSERT INTO " + TABLE_NAME + " (" + ORDER_ID_NAME + ", product_id, return_num, count, price) VALUES ");
+        StringBuilder sql = new StringBuilder("INSERT INTO " + RETURN_TRANSACTION_TABLE_NAME + " (" + ORDER_ID_NAME + ", product_id, return_num, count, price) VALUES ");
         
         boolean firstTime = true;
 
@@ -207,7 +209,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
 
         String sql = "SELECT Product.int_id, Product.string_id, Product.name, " +
                      "t.count AS original_count, " +
-                     "r.count AS returned_count, r.price FROM " + TABLE_NAME + " r " +
+                     "r.count AS returned_count, r.price FROM " + RETURN_TRANSACTION_TABLE_NAME + " r " +
                      "JOIN Product ON r.product_id = Product.int_id " +
                      "JOIN " + TRANSACTION_TABLE_NAME + " t ON t." + ORDER_ID_NAME + " = r." + ORDER_ID_NAME +
                      " AND t.product_id = r.product_id " + 
@@ -277,7 +279,7 @@ public abstract class ReturnQuerier<R extends ReturnOrder> {
             }
 
 
-            String sql = "DELETE FROM " + TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
+            String sql = "DELETE FROM " + RETURN_TRANSACTION_TABLE_NAME + " WHERE " + ORDER_ID_NAME + " = ? AND return_num = ?";
 
             try (PreparedStatement stmt = querier.MakePreparedStatement(sql)) {
                 stmt.setInt(1, returnOrder.GetOrderId());
